@@ -7,34 +7,36 @@
   <title>Cup Invader</title>
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8ZGVmcz4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0iYmFsbCIgY3g9IjI5JSIgY3k9IjIxJSIgcj0iODIlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIuMiIgc3RvcC1jb2xvcj0iI2ZmZiIvPjxzdG9wIG9mZnNldD0iLjY5IiBzdG9wLWNvbG9yPSIjZjJmN2ZmIi8+PHN0b3Agb2Zmc2V0PSIuNzQiIHN0b3AtY29sb3I9IiNjOWQ2ZTciLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM5MWExYjgiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxnIHN0cm9rZT0iIzE5MjUzOCIgc3Ryb2tlLXdpZHRoPSI1Ij4KICAgIDxwYXRoIGQ9Ik05IDc3QzYgNjEgMzYgNTggNTQgNTdROTYgNTUgOTYgNzRDOTYgOTAgNzEgOTQgNDcgOTRRMTIgOTQgOSA3N1oiIGZpbGw9IiM5NGE5YzQiLz4KICAgIDxlbGxpcHNlIGN4PSI1MyIgY3k9IjcxIiByeD0iNDIiIHJ5PSIxNyIgZmlsbD0iI2UxZWJmNyIvPgogICAgPGVsbGlwc2UgY3g9IjU5IiBjeT0iNzEiIHJ4PSIxNyIgcnk9IjYuOCIgZmlsbD0iIzE5MjUzOCIgc3Ryb2tlPSJub25lIi8+CiAgICA8cGF0aCBkPSJNNTggNzJWOCIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgIDxwYXRoIGQ9Ik01OCAxN3YxMW0wIDEwdjEwbTAgMTF2OSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIzLjgiLz4KICAgIDxwYXRoIGQ9Ik01OSAxMEM3OSA0IDc5IDIyIDk4IDIwUTkxIDM3IDc4IDM1QzcyIDM0IDY3IDI5IDU5IDM0WiIgZmlsbD0iIzIzNjlmNCIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgICA8cGF0aCBkPSJNNjIgMTNxNi0yIDEzIDIiIHN0cm9rZT0iIzk0Y2VmZiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiLz4KICAgIDxjaXJjbGUgY3g9IjU4IiBjeT0iNyIgcj0iNC45IiBmaWxsPSIjZmZiZDM4IiBzdHJva2Utd2lkdGg9IjMuNSIvPgogICAgPGNpcmNsZSBjeD0iMjYiIGN5PSI2NiIgcj0iMjMuNCIgZmlsbD0idXJsKCNiYWxsKSIvPgogIDwvZz4KICA8cGF0aCBkPSJNMTEgNjJxMS03IDEwLTExIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPHBhdGggZmlsbD0iIzgwOTNhYyIgZD0iTTIzIDc1YTIuOCAyLjggMCAxIDAgMCAuMW05LTRhMi44IDIuOCAwIDEgMCAwIC4xbS0yIDlhMi44IDIuOCAwIDEgMCAwIC4xbTgtNGEyLjYgMi42IDAgMSAwIDAgLjFtMi05YTIuNiAyLjYgMCAxIDAgMCAuMW0tNi02YTIuNiAyLjYgMCAxIDAgMCAuMSIvPgogIDxwYXRoIGZpbGw9IiMxZTYwZTUiIGQ9Ik0yNiAzNiAxNiAyMGw5LTMgNSAxOFpNMzMgMzVsMy0yMCA5IDQtOCAxN1pNNDAgMzhsOS0xMCAzIDYtMTAgN1oiLz4KPC9zdmc+Cg==" type="image/svg+xml">
   <style>:root{
- --ink:#1b2638;--muted:#495d76;--paper:#f9fbff;--ice:#e5edf7;
- --accent:#1e60e5;--accent-dark:#103fae;--accent-light:#d5e5ff;
+ --ink:#1b2638;--muted:#495d76;--paper:#f9fbff;--ice:#e5edf7;--rim:#a6b7cc;
+ --accent:#1e60e5;--accent-shadow:#103fae;--shadow:0 2px 3px #14243c15,0 0 0 1px #26374e12;
  --unit:min(93vw,66vh,560px)
 }
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 body{
  margin:0;overflow:hidden;touch-action:none;color:var(--ink);
- background:#d2ddeb;
+ background:#d2ddeb radial-gradient(ellipse at 49% 42%,#edf3fa,#c8d5e7);
  font:600 15px Arial,sans-serif
 }
 h1,h2,h3,p{margin:0}
 svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 button{
  display:flex;align-items:center;justify-content:center;pointer-events:auto;
- background:var(--paper);width:48px;height:48px;flex:none;color:inherit;
- font:inherit;cursor:pointer;padding:0;border:0;border-radius:50px;transition:background-color .16s
+ background:var(--paper);width:48px;height:48px;flex:none;color:inherit;box-shadow:var(--shadow);
+ font:inherit;cursor:pointer;padding:0;border:0;border-radius:50px;transition:transform .16s,background-color .16s
 }
 button:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .action{
- gap:10px;background:var(--accent);color:white;font-weight:700;letter-spacing:-.025em
+ gap:10px;background:var(--accent);color:white;font-weight:700;letter-spacing:-.025em;
+ box-shadow:0 4px 0 var(--accent-shadow),0 7px 14px #103fae30
 }
 .action svg{stroke-width:2.5}
 @media(hover:hover){
- .controls button:hover{background:white;color:var(--accent-dark)}
- .action:hover{background:var(--accent-dark)}
+ button:hover{transform:translateY(-2px);background:white}
+ .action:hover{background:#2669ed}
 }
-button:active{filter:brightness(.85)}
+button:active{transform:scale(.93)}
+.action:active{transform:translateY(2px);box-shadow:0 2px 0 var(--accent-shadow)}
 
 /* The controls occupy the original level header's space in the board stack. */
 .logo,.controls,#audioControls,#meter{display:flex;align-items:center}
@@ -46,7 +48,7 @@ button:active{filter:brightness(.85)}
  position:fixed;left:max(4vw,env(safe-area-inset-left));top:max(32px,env(safe-area-inset-top));
  gap:9px;font-size:31px;font-weight:1000;letter-spacing:-2px;white-space:nowrap
 }
-.logo img{width:1.45em;height:1.45em}
+.logo img{width:1.45em;height:1.45em;filter:drop-shadow(0 1px 1px #18335822)}
 #audioControls{gap:10px}
 [aria-pressed=true] .off,[aria-pressed=false] .on{display:none}
 [aria-pressed=false]{color:#5a6d84;background:#eff4fbbf}
@@ -59,10 +61,10 @@ button:active{filter:brightness(.85)}
 #meter span+span{border-left:1px solid #9bacc2;margin-left:13px;padding-left:13px}
 #guide{
  position:absolute;left:calc(100% + 3px);top:50%;translate:0 -50%;
- width:32px;height:36px;color:var(--muted);background:none
+ width:32px;height:36px;color:var(--muted);box-shadow:none;background:none
 }
 #guide svg{width:17px;height:17px}
-#guide:hover{color:var(--ink)}
+#guide:hover{color:var(--ink);transform:none}
 
 /* The maze and Restart retain their centered anchors. */
 main{
@@ -89,16 +91,19 @@ footer{width:100%;display:grid;justify-items:center;gap:var(--button-gap);flex:n
    motion together so the cue follows the course on every screen. */
 #swipeHint{
  position:absolute;translate:-50% -50%;height:auto;overflow:visible;
- pointer-events:none;fill:var(--accent);stroke:white;stroke-width:7
+ pointer-events:none;fill:var(--accent);stroke:white;stroke-width:7;
+ filter:drop-shadow(0 2px 2px #102f6855)
 }
 #swipeHint path{paint-order:stroke fill}
-header button:disabled{opacity:.38;pointer-events:none}
+header button:disabled{
+ opacity:.38;pointer-events:none;box-shadow:none;transform:none
+}
 #practice{
  margin-top:18px;height:44px;width:100%;gap:8px;
  font:700 15px Arial,sans-serif;letter-spacing:-.02em;
- background:var(--ice);color:var(--accent-dark)
+ background:var(--ice);color:var(--accent-shadow);box-shadow:none
 }
-#practice:hover,#close:hover{background:var(--accent-light)}
+#practice:hover{background:#d5e5ff}
 #practice svg{width:18px;height:18px}
 @media(max-width:540px),(max-height:580px){
  #practice{margin-top:12px;height:38px;font-size:14px}
@@ -243,11 +248,12 @@ dialog{
  position:fixed;max-width:none;width:min(430px,calc(100vw - 28px));
  max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:26px;
  background:var(--paper);color:var(--ink);touch-action:pan-y;
+ box-shadow:0 5px 0 var(--rim),0 22px 54px -12px #13233d60;
  overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin
 }
 dialog::backdrop{background:#18263c68;backdrop-filter:blur(6px)}
 .sheet{padding:26px}
-#close{position:absolute;right:20px;top:20px;width:38px;height:38px;z-index:1;background:var(--ice)}
+#close{position:absolute;right:20px;top:20px;width:38px;height:38px;z-index:1}
 #close svg{width:19px;height:19px;stroke-width:2.6}
 #title{font-size:29px;letter-spacing:-.055em;line-height:1.08;outline:0;margin-right:40px;text-wrap:balance}
 #stats{font-size:15px;color:var(--muted);margin:7px 0 20px;font-weight:500;line-height:1.3}
@@ -257,18 +263,18 @@ dialog::backdrop{background:#18263c68;backdrop-filter:blur(6px)}
 #list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 #list button{
  height:clamp(53px,8.5dvh,63px);width:100%;border-radius:13px;font-size:17px;line-height:1;
- flex-direction:column;gap:2px;background:var(--ice);
+ flex-direction:column;gap:2px;background:var(--ice);box-shadow:0 2px 0 #c6d4e6;
  font-variant-numeric:tabular-nums
 }
-#list .done{background:var(--accent-light)}
-#list .current{background:var(--ink);color:white}
+#list .done{background:#d5e5ff;box-shadow:0 2px 0 #a2bfe9}
+#list .current{background:var(--ink);color:white;box-shadow:0 2px 0 #101727}
 #list small{
  display:flex;align-items:center;color:#40556d;font-size:11px;white-space:nowrap;
  letter-spacing:-.025em;font-weight:700;line-height:1
 }
 #list .current small{color:#f4f8ff}
 @media(hover:hover){
- #list button:hover{background:var(--accent);color:#fff}
+ #list button:hover{background:var(--accent);color:#fff;box-shadow:0 2px 0 var(--accent-shadow)}
  #list button:hover small{color:white}
 }
 #instructions{margin-top:20px}
@@ -309,8 +315,17 @@ h3{font-size:18px;letter-spacing:-.035em}
 /* Award podium */
 dialog.win{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:center}
 .win::backdrop{background:#111e3579;backdrop-filter:blur(7px)}
-#podium{overflow:hidden;background:#213b60;color:var(--paper);padding:26px 0 19px}
-.win #close{top:15px;right:16px;color:white;background:#eff6ff1c;width:34px;height:34px}
+#podium{
+ position:relative;isolation:isolate;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 68%,#3e6299,#162943 80%);color:var(--paper);
+ padding:26px 0 19px
+}
+#podium::before{
+ content:"";position:absolute;inset:0;z-index:-1;
+ background:repeating-conic-gradient(from -8deg at 50% 92%,#d3eeff18 0deg 12deg,transparent 12deg 28deg);
+ mask-image:radial-gradient(ellipse at 50% 74%,black,transparent 80%)
+}
+.win #close{top:15px;right:16px;color:white;background:#eff6ff1c;box-shadow:none;width:34px;height:34px}
 .win #close:hover{background:#ffffff38}
 .win #close:focus-visible{outline-color:white}
 #winLevel{
@@ -331,7 +346,7 @@ dialog.win{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:cen
 #winStars .empty{filter:none}
 #starNote{
  position:relative;margin:16px 8px 3px;color:#f1f6ff;font:600 14px/1.3 Arial,sans-serif;
- text-wrap:balance
+ text-shadow:0 1px 3px #0f1f36;text-wrap:balance
 }
 .win .sheet{padding:25px 7% 16px}
 .win #title{font-size:clamp(28px,8vw,38px);letter-spacing:-.055em;font-weight:800;margin:0}
@@ -345,7 +360,7 @@ dialog.win{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:cen
 #actions button{width:auto;min-width:0;flex:1}
 #actions #next{flex:1.45}
 #next{height:56px;font-size:19px}
-#again{background:none;color:var(--muted);gap:8px;font-size:16px;letter-spacing:-.025em}
+#again{background:none;box-shadow:none;color:var(--muted);gap:8px;font-size:16px;letter-spacing:-.025em}
 #again svg{width:18px;height:18px;stroke-width:2.6}
 #again:hover{background:var(--ice);color:var(--ink)}
 @media(max-width:360px),(max-height:610px){
@@ -383,7 +398,7 @@ dialog.win{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:cen
  .win[open] #starNote{animation:reveal .28s ease-out .38s backwards}
  .win[open] .burst{animation:burst .65s ease-out}
  #swipeHint g{animation:swipe 1.35s ease-in-out infinite}
- #reset.recover{animation:pulse 1.15s ease-in-out infinite}
+ #reset.recover{animation:glow 1.15s ease-in-out infinite}
 }
 @keyframes present{from{transform:translateY(16px) scale(.93)}}
 @keyframes award{from{opacity:0;scale:.32;rotate:-15deg}58%{opacity:1}}
@@ -396,7 +411,7 @@ dialog.win{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:cen
  100%{transform:translateX(-12%)}
  90%,100%{opacity:.6}
 }
-@keyframes pulse{50%{background-color:var(--accent-dark)}}
+@keyframes glow{50%{box-shadow:0 4px 0 var(--accent-shadow),0 1px 0 8px #1e60e529}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
 </style>
 </head>
