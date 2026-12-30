@@ -509,6 +509,12 @@ html:not(:lang(en)) :is(#shop,#mode) strong{font-size:max(9px,var(--shop) * .135
  box-shadow:inset 0 1px 0 #ffffff2e,0 3px 0 #0b1220,0 8px 12px -7px #17335f73
 }
 #mode svg{width:82%;height:50%;stroke:none;flex:0 1 auto;min-height:0}
+#mode.loops svg{height:42%}
+#modeNote{max-width:100%;margin-top:-1px;font-size:max(9.5px,var(--shop) * .135);font-weight:500;line-height:1;letter-spacing:-.01em;color:#c3d6f5}
+#modeNote:empty{display:none}
+/* The German name already says endless. On small tiles it takes two lines. */
+@media(max-width:800px),(max-height:540px){:lang(de) #modeNote{display:none}}
+@media(max-height:400px) and (max-width:599px){#modeNote{display:none}}
 #mode small{
  background:var(--accent);color:white;border-radius:99px;font-weight:700;line-height:1;
  padding:5px 7px;box-shadow:0 2px 0 var(--accent-shadow),0 3px 5px #1b345933;
@@ -730,6 +736,8 @@ dialog.reboot{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:
 .win:has(#scoring:not([hidden])) #starNote{margin-top:10px}
 .win:has(#scoring:not([hidden])) #payout{margin-top:8px}
 .win:has(#scoring:not([hidden])) .sheet{padding-block:18px 10px}
+.win:has(#scoring:not([hidden])) #practiceNote{margin:12px 0 0}
+.win:has(#scoring:not([hidden])) #skip{margin-top:4px}
 @media(max-height:740px){
  .win:has(#scoring:not([hidden])) #title{font-size:26px}
  .win .legend{gap:7px}
@@ -923,6 +931,7 @@ dialog.reboot{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:
         <small></small>
         <svg viewBox="0 0 64 34" aria-hidden="true"></svg>
         <strong></strong>
+        <span id="modeNote"></span>
       </button>
       <button id="reset" class="action">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.3 8.3 0 1 1 1 7M4 4v6h6"/></svg>
@@ -1026,7 +1035,7 @@ dialog.reboot{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:
         <span id="againLabel"></span>
       </button>
       <p class="choiceNote" id="replayNote" data-text>Free replays keep your original rating and give no extra stars.</p>
-      <p class="choiceNote" id="practiceNote" data-text hidden>Practice only. This rating isn’t saved.</p>
+      <p class="choiceNote" id="practiceNote" hidden></p>
       <button id="skip" hidden></button>
     </div>
     <div id="rebirthPrompt" hidden>
@@ -2414,7 +2423,8 @@ Confirm|确认|Confirmar|Подтвердить|決定|Confirmar|Bestätigen|Con
 Game modes|游戏模式|Modos de juego|Режимы игры|ゲームモード|Modos de jogo|Spielmodi|Modes de jeu|게임 모드|Tryby gry
 Classic Levels|经典关卡|Niveles clásicos|Классика|クラシック|Fases clássicas|Klassische Level|Niveaux classiques|클래식 레벨|Klasyczne poziomy
 Beat 30 levels in order. Each win unlocks the next level.|依次挑战30关。每过一关即可解锁下一关。|Supera 30 niveles en orden. Cada victoria desbloquea el siguiente.|Пройдите 30 уровней по порядку. Каждая победа открывает следующий уровень.|全30ステージ。クリアするたびに次のステージが開きます。|Vença 30 fases em ordem. Cada vitória libera a próxima.|Spiele 30 Level der Reihe nach. Jeder Sieg schaltet das nächste frei.|Débloquez les 30 niveaux un à un.|30개 레벨을 순서대로 완료하세요. 성공할 때마다 다음 레벨이 열려요.|Przejdź 30 poziomów po kolei. Każda wygrana odblokowuje kolejny.
-In Loops|无限循环|En bucle|По кругу|無限ループ|Em loop|Endlosschleife|En boucle|무한 루프|W pętli
+In Loops|无限循环|En bucle|По кругу|無限ループ|Em loop|Endlos­schleife|En boucle|무한 루프|W pętli
+Endless|无尽模式|Sin fin|Без конца|エンドレス|Sem fim|Ohne Ende|Sans fin|끝없이|Bez końca
 Every maze is randomly generated and 3% harder than the last. Your place is saved on this device.|每个迷宫都随机生成，难度比上一个高3%。进度会保存在此设备上。|Cada laberinto se genera al azar y es un 3 % más difícil que el anterior. Tu progreso se guarda en este dispositivo.|Каждый лабиринт создаётся случайно и на 3% сложнее предыдущего. Прогресс сохраняется на этом устройстве.|迷路は毎回ランダムに生成され、3%ずつ難しくなります。進行状況はこの端末に保存されます。|Cada labirinto é gerado ao acaso e é 3% mais difícil que o anterior. Seu progresso fica salvo neste dispositivo.|Jedes Labyrinth wird zufällig erzeugt und ist 3 % schwerer als das vorige. Dein Fortschritt wird auf diesem Gerät gespeichert.|Chaque labyrinthe est généré au hasard et 3 % plus difficile que le précédent. Votre progression est enregistrée sur cet appareil.|미로는 매번 무작위로 생성되고 이전보다 3% 더 어려워져요. 진행 상황은 이 기기에 저장돼요.|Każdy labirynt jest losowy i o 3% trudniejszy od poprzedniego. Postęp zapisuje się na tym urządzeniu.
 Building the next maze…|正在生成下一个迷宫…|Creando el siguiente laberinto…|Создаём следующий лабиринт…|次の迷路を作成中…|Criando o próximo labirinto…|Nächstes Labyrinth entsteht…|Création du labyrinthe suivant…|다음 미로를 만드는 중…|Tworzenie kolejnego labiryntu…
 Got it|明白了|Entendido|Понятно|わかった|Entendi|Alles klar|Compris|알겠어요|Jasne
@@ -2425,6 +2435,7 @@ Perfect|完美|Perfecto|Идеал|パーフェクト|Perfeito|Perfekt|Parfait|�
 Step|步骤|Paso|Шаг|ステップ|Etapa|Schritt|Étape|단계|Krok
 Tutorial|教程|Tutorial|Обучение|チュートリアル|Tutorial|Tutorial|Tutoriel|튜토리얼|Samouczek
 Practice maze|练习迷宫|Laberinto de práctica|Тренировочный лабиринт|練習用の迷路|Labirinto de treino|Übungslabyrinth|Labyrinthe d’entraînement|연습 미로|Labirynt treningowy
+Your practice rating won’t be saved, so feel free to experiment.|练习评分不会保存，放心尝试吧。|Tu puntuación de práctica no se guarda, así que experimenta sin miedo.|Оценка за тренировку не сохраняется, так что смело экспериментируйте.|練習の評価は保存されないので、気軽に試してみましょう。|A avaliação do treino não é salva, então experimente à vontade.|Deine Übungswertung wird nicht gespeichert. Probier also ruhig alles aus.|Votre score d’entraînement n’est pas enregistré, alors n’hésitez pas à expérimenter.|연습 평가는 저장되지 않으니 마음껏 시도해 보세요.|Ocena z treningu nie jest zapisywana, więc śmiało eksperymentuj.
 Practice only. This rating isn’t saved.|仅供练习，评分不会保存。|Solo es práctica. Esta puntuación no se guarda.|Это тренировка. Оценка не сохраняется.|これは練習です。評価は保存されません。|É só um treino. Esta avaliação não é salva.|Nur zur Übung. Diese Wertung wird nicht gespeichert.|C’est un entraînement. Ce score n’est pas enregistré.|연습이라 평가는 저장되지 않아요.|To tylko trening. Ta ocena nie jest zapisywana.
 {n} {tile/tiles}|{n} 格|{n} {casilla/casillas}|{n} {клетка/клетки/клеток}|{n}マス|{n} {bloco/blocos}|{n} {Feld/Felder}|{n} {case/cases}|{n}칸|{n} {pole/pola/pól}
 Best possible|最佳可能|Mejor posible|Лучший итог|狙えるベスト|Melhor possível|Bestenfalls|Au mieux|최선의 결과|Najlepszy możliwy
@@ -2817,6 +2828,7 @@ function hush(){
   note=null
 }
 const fellThrough=()=>activeLevel===PRACTICE?'That tile had already fallen! Try this step again.':'That tile had already fallen! Tiles drop once you leave them.'
+const drillGoal='Reach the cup with as few tiles as you can'
 function label(){
   const practice=activeLevel===PRACTICE,waiting=!flight&&!sinking&&!won
   let lesson='',tip='',keys=null
@@ -2834,9 +2846,10 @@ function label(){
     else if(won)tip='In the cup!'
   }else if(note)tip=note
   else if(stuck&&activeLevel!==LOOP)tip='No route left. Restart to try again.'
-  else if(activeLevel===DRILL&&waiting&&!swipes){
-    lesson='No arrows this time. Some walls are thicker.'
-    tip='Reach the cup with as few tiles as you can'
+  else if(activeLevel===DRILL&&!won){
+    // The goal stays in view for the whole attempt.
+    if(!swipes)lesson='No arrows this time. Some walls are thicker.'
+    tip=drillGoal
   }
   if(sinking?.miss){
     lesson='';tip=fellThrough()
@@ -2848,8 +2861,9 @@ function label(){
     keys=course.advise(pos,gaps)
     pointAlong(keys)
     if(!note){
-      lesson=''
-      tip=course.phases(pos,keys)?'Right beside a wall, swipe into it to pass through to the glowing tile.':''
+      const phase=course.phases(pos,keys)
+      lesson=phase?'':drillGoal
+      tip=phase?'Right beside a wall, swipe into it to pass through to the glowing tile.':''
     }
   }
   $('#reset').classList.toggle('recover',stuck)
@@ -3054,7 +3068,8 @@ function showMode(){
   button.querySelector('svg').innerHTML=modeArt[mode]
   button.querySelector('strong').textContent=t(mode==='loops'?'In Loops':'Classic Levels')
   button.querySelector('small').textContent=numberOf(n)
-  button.title=button.querySelector('strong').textContent+' · '+t('Level {n}',{n:numberOf(n)})
+  $('#modeNote').textContent=mode==='loops'?t('Endless'):''
+  button.title=[...button.querySelectorAll('strong,#modeNote:not(:empty)')].map(e=>e.textContent).join(' · ')+' · '+t('Level {n}',{n:numberOf(n)})
   button.setAttribute('aria-label',button.title)
 }
 function showMeter(){
@@ -3250,7 +3265,8 @@ function show(mode,index=null){
     $('#again').hidden=practice
     $('#skip').hidden=!practice
     $('#replayNote').hidden=lesson
-    $('#practiceNote').hidden=!drilled
+    $('#practiceNote').hidden=!lesson
+    $('#practiceNote').textContent=t(practice?'Your practice rating won’t be saved, so feel free to experiment.':'Practice only. This rating isn’t saved.')
     offerRebirth(lesson?null:n)
     const onward=t(n===0?'Play Level {n}':'Back to Level {n}',{n:numberOf(n)})
     if(practice){
