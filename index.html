@@ -385,21 +385,26 @@ h3{font-size:18px;letter-spacing:-.035em}
  .sheet{padding:15px 17px 17px}
 }
 
-/* Ball Shop. The button hangs under the logo. On phones the logo is centered
-   over the course, so the button moves beside Restart. */
+/* Ball Shop, and the button to the other mode below it. Both hang under the
+   logo. On phones the logo is centered over the course, so they move to
+   either side of Restart. */
+.restart{
+ --shop:80px;--left:max(4vw,env(safe-area-inset-left));
+ --top:calc(max(32px,env(safe-area-inset-top)) + 66px)
+}
+#shop,#mode{
+ position:fixed;z-index:2;width:var(--shop);height:var(--shop);left:var(--left);top:var(--top);
+ flex-direction:column;justify-content:space-evenly;padding:0 3px 2px;border-radius:22%
+}
 #shop{
- --shop:80px;
- position:fixed;z-index:2;width:var(--shop);height:var(--shop);
- left:max(4vw,env(safe-area-inset-left));top:calc(max(32px,env(safe-area-inset-top)) + 66px);
- flex-direction:column;justify-content:space-evenly;padding:0 3px 2px;border-radius:22%;
  background:linear-gradient(145deg,#fdfeff,#c6daf9);
  box-shadow:inset 0 1px 0 white,0 3px 0 #8facd8,0 8px 12px -7px #17335f73
 }
-#shop strong{
+:is(#shop,#mode) strong{
  max-width:100%;font-size:max(11px,var(--shop) * .165);letter-spacing:-.035em;line-height:1.04;
  text-wrap:balance;overflow-wrap:anywhere
 }
-html:not(:lang(en)) #shop strong{font-size:max(9px,var(--shop) * .135);letter-spacing:-.025em}
+html:not(:lang(en)) :is(#shop,#mode) strong{font-size:max(9px,var(--shop) * .135);letter-spacing:-.025em}
 #collection{display:block;width:94%;height:56%;position:relative}
 #collection canvas{position:absolute;height:auto;pointer-events:none;filter:drop-shadow(1px 2px 1px #13284a55)}
 #collection canvas:nth-child(1){width:47%;left:6%;bottom:3%;z-index:1}
@@ -412,11 +417,26 @@ html:not(:lang(en)) #shop strong{font-size:max(9px,var(--shop) * .135);letter-sp
  font-size:17px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;padding:7px 13px 7px 10px
 }
 .balance .stars,.cost .stars,#payout .stars{font-size:21px}
-#shop .balance{
+#shop .balance,#mode small{
  position:absolute;z-index:3;top:-5px;right:-9px;
  font-size:12px;gap:3px;padding:3px 7px 3px 4px;box-shadow:0 2px 0 #0b1220,0 3px 5px #1b345933
 }
 #shop .stars{font-size:14px}
+#mode{
+ top:calc(var(--top) + var(--shop) + 15px);
+ background:linear-gradient(145deg,#fdfeff,#c6daf9);
+ box-shadow:inset 0 1px 0 white,0 3px 0 #8facd8,0 8px 12px -7px #17335f73
+}
+#mode.loops{
+ color:var(--paper);background:radial-gradient(ellipse at 50% 22%,#46618c,#1b2638 85%);
+ box-shadow:inset 0 1px 0 #ffffff2e,0 3px 0 #0b1220,0 8px 12px -7px #17335f73
+}
+#mode svg{width:82%;height:50%;stroke:none;flex:0 1 auto;min-height:0}
+#mode small{
+ background:var(--accent);color:white;border-radius:99px;font-weight:700;line-height:1;
+ padding:5px 7px;box-shadow:0 2px 0 var(--accent-shadow),0 3px 5px #1b345933;
+ font-variant-numeric:tabular-nums
+}
 
 dialog.shop{
  width:min(940px,95vw);max-height:94dvh;border-radius:30px;
@@ -476,17 +496,21 @@ dialog.shop[open]{display:flex;flex-direction:column;overflow:hidden}
 #payout{margin-top:13px;padding:6px 14px 6px 11px;font-size:16px;background:#0b1524a8}
 #payout .stars{font-size:19px}
 @media(max-width:1100px),(max-height:670px){
- #shop{
-  --shop:70px;left:max(18px,env(safe-area-inset-left));
-  top:calc(max(16px,env(safe-area-inset-top)) + 53px)
+ .restart{
+  --shop:70px;--left:max(18px,env(safe-area-inset-left));
+  --top:calc(max(16px,env(safe-area-inset-top)) + 53px)
  }
 }
-@media(min-width:731px) and (max-width:800px){#shop{--shop:58px}}
-@media(max-height:540px) and (min-width:600px){#shop{--shop:62px;left:14px;top:57px}}
+@media(min-width:731px) and (max-width:800px){.restart{--shop:58px}}
+@media(min-width:731px) and (max-width:760px){.restart{--shop:54px;--left:8px}}
+@media(max-height:540px) and (min-width:600px){.restart{--shop:62px;--left:14px;--top:57px}}
 @media(max-width:730px) and (min-height:541px),(max-height:540px) and (max-width:599px){
- #shop{--shop:min(62px,17.5vw);position:absolute;left:auto;right:calc(100% + 16px);top:50%;translate:0 -50%}
+ .restart{--shop:min(62px,17.5vw)}
+ #shop,#mode{position:absolute;top:50%;translate:0 -50%}
+ #shop{left:auto;right:calc(100% + 16px)}
+ #mode{left:calc(100% + 16px)}
 }
-@media(max-height:400px) and (max-width:599px){#shop{--shop:50px}}
+@media(max-height:400px) and (max-width:599px){.restart{--shop:50px}}
 @media(max-width:800px),(max-height:620px){
  dialog.shop{border-radius:24px}
  .shop .sheet{padding:17px 5px 6px}
@@ -521,7 +545,8 @@ dialog.shop[open]{display:flex;flex-direction:column;overflow:hidden}
  #buy{min-height:42px;padding:6px 12px;font-size:16px}
 }
 @media(hover:hover){
- #shop:hover{background:linear-gradient(145deg,white,#d5e4fd)}
+ #shop:hover,#mode:hover{background:linear-gradient(145deg,white,#d5e4fd)}
+ #mode.loops:hover{background:radial-gradient(ellipse at 50% 22%,#54719f,#22304a 85%)}
  #shelf button:hover{background:white}
  #buy:disabled:hover{background:#cfdbea}
 }
@@ -572,6 +597,8 @@ dialog.win{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:cen
 .win #stats b{color:var(--ink)}
 #actions button,#rebirthPrompt button{width:100%;letter-spacing:-.025em;gap:10px}
 #next{height:56px;font-size:19px}
+#next:disabled{background:#cfdbea;color:#40536c;box-shadow:none;transform:none;cursor:default}
+#next:disabled svg{display:none}
 #again{margin-top:9px;height:46px;background:none;box-shadow:none;color:var(--muted);font-size:16px}
 #again svg{width:18px;height:18px;stroke-width:2.6}
 #again:hover{background:var(--ice);color:var(--ink)}
@@ -765,6 +792,11 @@ dialog.win{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:cen
         <span id="collection" aria-hidden="true"></span>
         <strong data-text>Ball Shop</strong>
       </button>
+      <button id="mode" hidden>
+        <small></small>
+        <svg viewBox="0 0 64 34" aria-hidden="true"></svg>
+        <strong></strong>
+      </button>
       <button id="reset" class="action" data-label="Restart">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.3 8.3 0 1 1 1 7M4 4v6h6"/></svg>
         <span data-text>Restart</span>
@@ -823,6 +855,11 @@ dialog.win{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:cen
         <p data-text>The stars above the maze show the best finish still possible on your route.</p>
         <p><b data-text>Spend red stars on balls or Rebirth. Yellow stars only show your rating.</b></p>
         <p data-text>Your first finish unlocks the next level and sets the rating. Free replays keep your original rating and give no extra stars. Rebirth costs 1 red star and resets your rating.</p>
+      </section>
+      <section class="starGuide">
+        <h3 data-text>Game modes</h3>
+        <p><b data-text>Classic Levels</b> · <span data-text>Beat 30 levels in order. Each win unlocks the next level.</span></p>
+        <p><b data-text>In Loops</b> · <span data-text>Every maze is randomly generated and 3% harder than the last. Your place is saved on this device.</span></p>
       </section>
       <p class="keys keyboard" data-text>Use the arrow keys or WASD to move and R to restart.</p>
       <button class="action" id="resume" data-text>Got it</button>
@@ -1643,11 +1680,175 @@ const GolfScene = (() => {
 
 // Construct the next puzzle while the player is solving the current one.
 if(typeof WorkerGlobalScope!=='undefined' && self instanceof WorkerGlobalScope){
-  self.onmessage=({data:{index,rows,cup}})=>{
-    const ready=GolfScene.makeBoard(rows,cup,null,true)
-    self.postMessage({index,ready},[ready.pixel.data.buffer,ready.zBuffer.buffer])
+  self.onmessage=({data:{key,maze,seed,level}})=>{
+    maze??=Loops.make(seed,level)
+    const ready=GolfScene.makeBoard(maze[0],maze[2],null,true)
+    self.postMessage({key,maze,ready},[ready.pixel.data.buffer,ready.zBuffer.buffer])
   }
 }
+</script>
+<script id="loop-maker">/*
+  In Loops draws every maze at random and has no last level. Difficulty is
+  measured exactly as for the Classic Levels: the average swipes, restarts
+  included, for a player who looks three swipes ahead. Level 1 starts at 5.0
+  like Classic, and each level is 1.03 times as hard as the one before.
+*/
+const Loops=(()=>{
+  const start=5,growth=1.03
+  // The search stops within 0.2% of its target, so every step rounds to 3%.
+  // From around level 400 it can use up its budget first. It then settles for
+  // the closest maze it found.
+  const slack=.002,limit=1500,patience=4000,budget=2e5
+
+  // The player's seed and level select a fresh stream of random numbers.
+  function stream(seed,level){
+    let x=seed>>>0
+    for(const digit of String(level))x=Math.imul(x^digit.charCodeAt(0),16777619)
+    return ()=>{
+      x=x+0x6d2b79f5|0
+      let t=Math.imul(x^x>>>15,1|x)
+      t^=t+Math.imul(t^t>>>7,61|t)
+      return ((t^t>>>14)>>>0)/4294967296
+    }
+  }
+
+  // A state is the ball's square plus the squares that have fallen. Both are
+  // hashed into 64 bits, and the table is reused from one maze to the next.
+  const cells=110,slots=4096
+  const bit=stream(1,1),codes=()=>Int32Array.from({length:2*cells},()=>bit()*4294967296)
+  const codeA=codes(),codeB=codes()
+  const used=new Uint32Array(slots),keyA=new Int32Array(slots),keyB=new Int32Array(slots),entry=new Uint16Array(slots)
+  const chance=new Float64Array(limit+2),swipes=new Float64Array(limit+2)
+  const nearest=new Uint8Array(limit+2),survives=new Uint8Array(limit+2)
+  const gone=new Uint8Array(cells),visited=new Uint8Array(cells)
+  let round=0
+
+  // Play out every route once. Mazes with too many routes return nothing,
+  // which also keeps the game's own solver quick.
+  function assess({walls,W,H,tee,cup}){
+    const CUP=0,steps=[-W,1,W,-1],finishes=new Set()
+    let a=0,b=0,fallen=0,states=1
+    round++
+    gone.fill(0);visited.fill(0);visited[cup]=1
+    chance[CUP]=1;survives[CUP]=200
+    function drop(i,step,length,value){
+      for(;length--;i+=step){gone[i]=value;a^=codeA[i];b^=codeB[i]}
+    }
+    function visit(i){
+      const p=a^codeA[cells+i],q=b^codeB[cells+i]
+      let slot=p&slots-1
+      while(used[slot]===round){
+        if(keyA[slot]===p&&keyB[slot]===q)return entry[slot]
+        slot=slot+1&slots-1
+      }
+      if(states>limit)return -1
+      const id=states++,x=i%W,y=(i-x)/W,next=[]
+      used[slot]=round;keyA[slot]=p;keyB[slot]=q;entry[slot]=id
+      visited[i]=1
+      for(let d=0;d<4;d++){
+        const step=steps[d]
+        let room=d===0?y:d===1?W-1-x:d===2?H-1-y:x,j=i+step,end=-1,length=0
+        if(!room)continue
+        if(walls[j]){
+          while(room&&walls[j]){j+=step;room--}
+          if(!room||gone[j])continue
+          end=j;length=1
+        }else{
+          while(room&&!walls[j]&&!gone[j]){
+            end=j;length++
+            visited[j]=1
+            if(j===cup)break
+            j+=step;room--
+          }
+          if(room&&end!==cup&&gone[j])continue
+        }
+        let after=CUP
+        drop(i,step,length,1);fallen+=length
+        if(end===cup)finishes.add(fallen)
+        else after=visit(end)
+        drop(i,step,length,0);fallen-=length
+        if(after<0)return -1
+        next.push(after)
+      }
+      // Take the cup once it is within three swipes. Otherwise guess between
+      // the moves that aren't seen to run out, or all of them if none is left.
+      let near=199,far=0,p1=0,s1=0,options=0
+      for(const n of next){
+        near=Math.min(near,1+nearest[n])
+        far=Math.max(far,Math.min(200,1+survives[n]))
+      }
+      for(const n of next){
+        if(near<=3?1+nearest[n]>near:far>=3&&survives[n]<2)continue
+        options++;p1+=chance[n];s1+=1+swipes[n]
+      }
+      chance[id]=options?p1/options:0
+      swipes[id]=options?s1/options:0
+      nearest[id]=near;survives[id]=far
+      return id
+    }
+    const first=visit(tee)
+    if(first<0||!chance[first])return null
+    let floor=0
+    for(let i=0;i<W*H;i++)floor+=visited[i]
+    return {difficulty:swipes[first]/chance[first],swipes:nearest[first],finishes:finishes.size,floor:floor/(W*H)}
+  }
+
+  // Start from noise and keep changing a few squares at random until the maze
+  // is as hard as the level calls for. Like the Classic boards, it needs room
+  // to roll, a longer route as levels climb and finishes for all four ratings.
+  function make(seed,level){
+    const random=stream(seed,level),goal=Math.log(start)+(level-1)*Math.log(growth)
+    const hard=Math.exp(goal),size=[8,12.5,22,42].filter(d=>hard>=d).length
+    const longest=Math.min(16,Math.round(4+1.8*(goal-Math.log(start))/Math.LN2))
+    function miss(maze){
+      const result=assess(maze)
+      if(!result)return Infinity
+      return Math.max(0,Math.abs(Math.log(result.difficulty)-goal)-slack)+
+        4*Math.max(0,.4-result.floor)+.25*Math.max(0,longest-result.swipes)+(result.finishes<4?.5:0)
+    }
+    let best,error=Infinity,tried=0
+    while(error>0&&tried<budget){
+      const smaller=size&&random()<.5?1:0,W=7+size-smaller,H=W-1,any=()=>Math.floor(random()*W*H)
+      const density=.42+random()*.2
+      let maze={W,H,tee:any(),cup:any(),walls:Uint8Array.from({length:W*H},()=>random()<density?1:0)}
+      if(maze.tee===maze.cup||maze.walls[maze.tee]||maze.walls[maze.cup])continue
+      let cost=miss(maze),lowest=Infinity
+      tried++
+      if(cost===Infinity)continue
+      if(cost<error){best=maze;error=cost}
+      for(let idle=0;cost>0&&idle<patience&&tried<budget;idle++,tried++){
+        const change={...maze,walls:maze.walls.slice()}
+        for(let k=1+Math.floor(random()*3);k--;){
+          const i=any()
+          if(i!==maze.tee&&i!==maze.cup)change.walls[i]^=1
+        }
+        for(const [end,other] of [['tee','cup'],['cup','tee']]){
+          const i=random()<.12?any():-1
+          if(i>=0&&!change.walls[i]&&i!==change[other])change[end]=i
+        }
+        const next=miss(change)
+        if(next<=cost||random()<Math.exp((cost-next)/.12)){maze=change;cost=next}
+        if(cost<lowest){lowest=cost;idle=0}
+        if(cost<error){best=maze;error=cost}
+      }
+    }
+    // The ball can't touch the squares left over, even on its way into a
+    // gap, so filling them in changes nothing.
+    assess(best)
+    const {W,H,tee,cup}=best
+    const rows=Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>visited[y*W+x]?'.':'#').join(''))
+    return [rows,tee,cup]
+  }
+  // Whether a saved maze has the right shape and a way to the cup.
+  function playable(maze){
+    if(!Array.isArray(maze)||!Array.isArray(maze[0]))return false
+    const [rows,tee,cup]=maze,H=rows.length,W=rows[0]?.length,all=rows.join('')
+    if(!(H<=10&&W<=11)||rows.some(row=>row?.length!==W)||/[^.#]/.test(all))return false
+    if(tee===cup||all[tee]!=='.'||all[cup]!=='.')return false
+    return !!assess({W,H,tee,cup,walls:Uint8Array.from(all,c=>c==='#')})
+  }
+  return {make,assess,playable}
+})()
 </script>
 <script>// Local 3D coordinates share the board camera. X runs along the pennant,
 // Y points toward the player, and Z is height above the cup.
@@ -1930,10 +2131,12 @@ function solveLevel([rows,tee,cup]){
   // Every valid move drops at least one tile, so this search is finite.
   // Store the lowest final score reachable from each exact board state.
   // Arriving by different routes can change which tiles are still intact.
+  // The same state always has the same number of fallen tiles, so it only
+  // needs one visit.
   const finishes=[],scores=new Set()
-  const moves=[]
-  let solution,minimum=Infinity
   function search(i,mask,filled){
+    const known=(finishes[i]??=new Map()).get(mask)
+    if(known!==undefined)return known
     let best=Infinity
     for(let d=0;d<4;d++){
       const path=route(i,d,mask)
@@ -1942,29 +2145,24 @@ function solveLevel([rows,tee,cup]){
       if(mask&bits[end])continue
       // The takeoff tile falls, the landing tile stays. A phase has length 1.
       const total=filled+path.length
-      moves.push(d)
       if(end===cup){
         scores.add(total)
         best=Math.min(best,total)
-        if(total<minimum||(total===minimum&&moves.length<solution.length)){
-          minimum=total
-          solution=moves.slice()
-        }
       }else{
         let next=mask|bits[i]
         for(let k=0;k<path.length-1;k++)next|=bits[path[k]]
         best=Math.min(best,search(end,next,total))
       }
-      moves.pop()
     }
-    if(best<Infinity){
-      if(!finishes[i])finishes[i]=new Map()
-      finishes[i].set(mask,best)
-    }
+    finishes[i].set(mask,best)
     return best
   }
-  search(tee,0n,0)
-  const possible=(i,mask)=>finishes[i]?.get(mask)
+  const minimum=search(tee,0n,0)
+  // Nothing is possible once the cup is out of reach.
+  function possible(i,mask){
+    const best=finishes[i]?.get(mask)
+    return best<Infinity?best:undefined
+  }
 
   // Measure detours from the shortest route in squares. Divide the extra
   // distance into thirds, capped at one extra minimum-length trip so a
@@ -1980,12 +2178,14 @@ function solveLevel([rows,tee,cup]){
   function addBand(color,count,values){
     if(values.length)bands.push({color,count,min:values[0],max:values.at(-1)})
   }
-  if(solution)addBand('red',3,[minimum])
+  if(minimum<Infinity)addBand('red',3,[minimum])
   addBand('yellow',3,longer.slice(0,three))
   addBand('yellow',2,longer.slice(three,two))
   addBand('yellow',1,longer.slice(two))
   const rating=total=>scores.has(total)?bands.find(b=>total<=b.max):null
-  return {W,cup,bits,phases,route,possible,minimum,solution,bands,rating}
+  // Par is the most fallen squares that still earns three stars.
+  const par=bands.findLast(b=>b.count===3)?.max
+  return {W,cup,bits,phases,route,possible,minimum,par,bands,rating}
 }
 </script>
 <script>// The same ten languages, picker order and flags as Pin Knocker. Each row
@@ -1997,7 +2197,6 @@ const codes=['en','zh-CN','es','ru','ja','pt-BR','de','fr','ko','pl']
 const native=['English','中文','Español','Русский','日本語','Português','Deutsch','Français','한국어','Polski']
 const rows=`Language|语言|Idioma|Язык|言語|Idioma|Sprache|Langue|언어|Język
 Choose level|选关|Elegir nivel|Выбор уровня|レベル選択|Escolher fase|Level wählen|Choisir un niveau|레벨 선택|Wybierz poziom
-Choose a level|选择关卡|Elige un nivel|Выберите уровень|レベル選択|Escolha uma fase|Level wählen|Choisir un niveau|레벨 선택|Wybierz poziom
 How to play|玩法说明|Cómo se juega|Как играть|遊び方|Como jogar|So geht’s|Comment jouer|게임 방법|Jak grać
 Audio controls|声音控制|Controles de sonido|Управление звуком|サウンド設定|Controles de som|Tonsteuerung|Réglages du son|소리 설정|Ustawienia dźwięku
 Sound effects|音效|Efectos de sonido|Звуковые эффекты|効果音|Efeitos sonoros|Soundeffekte|Effets sonores|효과음|Efekty dźwiękowe
@@ -2010,6 +2209,12 @@ Restart|重新开始|Reiniciar|Заново|やり直す|Reiniciar|Neustart|Reco
 Close|关闭|Cerrar|Закрыть|閉じる|Fechar|Schließen|Fermer|닫기|Zamknij
 Cancel|取消|Cancelar|Отмена|キャンセル|Cancelar|Abbrechen|Annuler|취소|Anuluj
 Confirm|确认|Confirmar|Подтвердить|決定|Confirmar|Bestätigen|Confirmer|확인|Potwierdź
+Game modes|游戏模式|Modos de juego|Режимы игры|ゲームモード|Modos de jogo|Spielmodi|Modes de jeu|게임 모드|Tryby gry
+Classic Levels|经典关卡|Niveles clásicos|Классика|クラシック|Fases clássicas|Klassische Level|Niveaux classiques|클래식 레벨|Klasyczne poziomy
+Beat 30 levels in order. Each win unlocks the next level.|依次挑战30关。每过一关即可解锁下一关。|Supera 30 niveles en orden. Cada victoria desbloquea el siguiente.|Пройдите 30 уровней по порядку. Каждая победа открывает следующий уровень.|全30ステージ。クリアするたびに次のステージが開きます。|Vença 30 fases em ordem. Cada vitória libera a próxima.|Spiele 30 Level der Reihe nach. Jeder Sieg schaltet das nächste frei.|Débloquez les 30 niveaux un à un.|30개 레벨을 순서대로 완료하세요. 성공할 때마다 다음 레벨이 열려요.|Przejdź 30 poziomów po kolei. Każda wygrana odblokowuje kolejny.
+In Loops|无限循环|En bucle|По кругу|無限ループ|Em loop|Endlosschleife|En boucle|무한 루프|W pętli
+Every maze is randomly generated and 3% harder than the last. Your place is saved on this device.|每个迷宫都随机生成，难度比上一个高3%。进度会保存在此设备上。|Cada laberinto se genera al azar y es un 3 % más difícil que el anterior. Tu progreso se guarda en este dispositivo.|Каждый лабиринт создаётся случайно и на 3% сложнее предыдущего. Прогресс сохраняется на этом устройстве.|迷路は毎回ランダムに生成され、3%ずつ難しくなります。進行状況はこの端末に保存されます。|Cada labirinto é gerado ao acaso e é 3% mais difícil que o anterior. Seu progresso fica salvo neste dispositivo.|Jedes Labyrinth wird zufällig erzeugt und ist 3 % schwerer als das vorige. Dein Fortschritt wird auf diesem Gerät gespeichert.|Chaque labyrinthe est généré au hasard et 3 % plus difficile que le précédent. Votre progression est enregistrée sur cet appareil.|미로는 매번 무작위로 생성되고 이전보다 3% 더 어려워져요. 진행 상황은 이 기기에 저장돼요.|Każdy labirynt jest losowy i o 3% trudniejszy od poprzedniego. Postęp zapisuje się na tym urządzeniu.
+Building the next maze…|正在生成下一个迷宫…|Creando el siguiente laberinto…|Создаём следующий лабиринт…|次の迷路を作成中…|Criando o próximo labirinto…|Nächstes Labyrinth entsteht…|Création du labyrinthe suivant…|다음 미로를 만드는 중…|Tworzenie kolejnego labiryntu…
 Got it|明白了|Entendido|Понятно|わかった|Entendi|Alles klar|Compris|알겠어요|Jasne
 Level {n}|第 {n} 关|Nivel {n}|Уровень {n}|レベル {n}|Fase {n}|Level {n}|Niveau {n}|레벨 {n}|Poziom {n}
 Par|标准杆|Par|Пар|パー|Par|Par|Par|파|Par
@@ -2051,7 +2256,6 @@ You filled {n} {square/squares}. Your first finish on each level sets its rating
 Play Level {n}|开始第 {n} 关|Jugar al nivel {n}|Начать уровень {n}|レベル {n} をプレイ|Jogar a fase {n}|Level {n} spielen|Jouer au niveau {n}|레벨 {n} 시작하기|Zagraj w poziom {n}
 Back to Level {n}|回到第 {n} 关|Volver al nivel {n}|Вернуться на уровень {n}|レベル {n} に戻る|Voltar à fase {n}|Zurück zu Level {n}|Revenir au niveau {n}|레벨 {n} 계속하기|Wróć do poziomu {n}
 Next level|下一关|Siguiente nivel|Следующий уровень|次のレベル|Próxima fase|Nächstes Level|Niveau suivant|다음 레벨|Następny poziom
-All levels|全部关卡|Todos los niveles|Все уровни|レベル一覧|Todas as fases|Alle Level|Tous les niveaux|모든 레벨|Wszystkie poziomy
 Replay|重玩|Repetir|Сыграть ещё раз|もう一度プレイ|Jogar de novo|Nochmal spielen|Rejouer|다시 하기|Zagraj ponownie
 Replay level|重玩本关|Repetir nivel|Сыграть ещё раз|レベルを再プレイ|Repetir fase|Level wiederholen|Rejouer le niveau|레벨 다시 하기|Powtórz poziom
 Replay tutorial|重玩教程|Repetir tutorial|Повторить обучение|チュートリアルを再プレイ|Repetir tutorial|Tutorial wiederholen|Rejouer le tutoriel|튜토리얼 다시 보기|Powtórz samouczek
@@ -2192,7 +2396,9 @@ const ballPrice=3,rebirthPrice=1,starterBall='golf'
 // Keep the practice board separate from numbered levels and their scores.
 // The first finish on a level sets its score in bestFilled. A paid Rebirth
 // leaves a 0 there, so the level stays complete but waits for a new rating.
-let state={level:0,bestFilled:{},purchases:[],rebirthSpend:0,ball:starterBall,sound:true,effects:true,tutorialPending:true}
+// In Loops keeps only the maze in play. filled is its rating, 0 until it is
+// finished, and red counts every maze finished with three red stars.
+let state={mode:'classic',level:0,bestFilled:{},loops:null,purchases:[],rebirthSpend:0,ball:starterBall,sound:true,effects:true,tutorialPending:true}
 try{
   const settings=JSON.parse(localStorage.getItem(storageKey))
   // All 30 boards changed in this course, so progress on the previous one no
@@ -2207,7 +2413,8 @@ try{
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(state))}catch{}}
 let course,pos,par,swipes,scene,orientation,flight,queue=[],frame,won
 let sinking,pausedAt=null
-const PRACTICE=-1
+// Two boards sit outside the numbered Classic Levels.
+const PRACTICE=-1,LOOP=-2
 let activeLevel
 // Each stop has one safe continuation. Backtracking still drops the ball
 // through a real gap and uses the same recovery path as a scored level.
@@ -2238,7 +2445,33 @@ const squares=n=>t('{n} {square/squares}',{n})
 let gaps=0n,stuck=false,settleUntil=0
 const falls=new Map()
 const completed=i=>Object.hasOwn(state.bestFilled,i)
-const rated=i=>!!state.bestFilled[i]
+
+// Older saves have no In Loops progress, so they start at its first level.
+state.loops=(saved=>{
+  const whole=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max
+  const loops={
+    seed:whole(saved?.seed,0,2**32-1)?saved.seed:Math.floor(Math.random()*2**32),
+    level:whole(saved?.level,1,1e9)?saved.level:1,filled:0,red:0,maze:null
+  }
+  if(whole(saved?.red,0,loops.level))loops.red=saved.red
+  if(Loops.playable(saved?.maze)){
+    loops.maze=saved.maze
+    if(solveLevel(loops.maze).rating(saved.filled))loops.filled=saved.filled
+  }
+  return loops
+})(state.loops)
+if(state.mode!=='loops')state.mode='classic'
+
+let solvedLoop
+function loopCourse(){
+  const {maze}=state.loops
+  if(solvedLoop?.maze!==maze)solvedLoop={maze,course:solveLevel(maze)}
+  return solvedLoop.course
+}
+const courseOf=i=>i===PRACTICE?tutorial:i===LOOP?loopCourse():courses[i]
+const filledOn=i=>i===LOOP?state.loops.filled:state.bestFilled[i]
+const numberOf=i=>i===LOOP?state.loops.level:i+1
+const rated=i=>!!filledOn(i)
 
 // Only an unbroken run of finished levels unlocks the next one, as in Pin
 // Knocker. Finishes from before levels were locked are kept, and count once
@@ -2251,14 +2484,15 @@ function frontier(){
 const available=i=>Number.isInteger(i)&&i>=0&&i<=frontier()
 if(!available(state.level))state.level=frontier()
 
-const savedAward=i=>courses[i].rating(state.bestFilled[i])
+const savedAward=i=>courseOf(i).rating(filledOn(i))
 const perfected=i=>savedAward(i)?.color==='red'
 
 // Saved scores are the earnings ledger, so stars from older saves count and
 // buying a ball never changes a level's rating. Rebirth can't reset a perfect
-// level, so earnings never go down. The tutorial pays out once too.
+// level, so earnings never go down. The tutorial pays out once too. Mazes from
+// In Loops are gone once finished, so theirs are counted as they are earned.
 const redStars=()=>courses.filter((_,i)=>perfected(i)).length*3
-const earned=()=>redStars()+(state.tutorialPending?0:3)
+const earned=()=>redStars()+state.loops.red*3+(state.tutorialPending?0:3)
 const unspent=()=>earned()-state.purchases.length*ballPrice
 const balance=()=>unspent()-state.rebirthSpend
 const owns=id=>id===starterBall||state.purchases.includes(id)
@@ -2280,7 +2514,7 @@ function showPotential(total){
   row.innerHTML=stars(course.rating(total))+'<span>'+t(replay?'Replay · Best possible':'Best possible')+' · '+squares(total)+'</span>'
 }
 function showTargets(){
-  $('#starHeading').textContent=t('Level {n}',{n:activeLevel+1})+' · '+t('Star targets')
+  $('#starHeading').textContent=t('Level {n}',{n:numberOf(activeLevel)})+' · '+t('Star targets')
   $('#starTable').innerHTML=course.bands.map(b=>{
     const value=b.min===b.max?b.min:b.min+'–'+b.max
     return '<div>'+stars(b)+'<b>'+value+'</b></div>'
@@ -2395,53 +2629,116 @@ function stop(){
   stuck=false;settleUntil=0;falls.clear();origin=null
   cancelAnimationFrame(frame);flight=null;sinking=null;queue=[];won=false;pausedAt=null
 }
-let builder,upcoming,sceneWorkerURL
-function prepareNext(index){
+// While a level is played, a worker gets the next one ready. In Classic that
+// means its artwork. In Loops the maze has to be drawn first.
+let builder,upcoming,wanted,sceneWorkerURL,waiting=false
+const keyOf=i=>i===LOOP?'loop '+state.loops.level:i
+function prepareNext(n){
+  // Don't let the new job wait behind one that's no longer needed.
+  if(wanted!==undefined&&!upcoming){builder?.terminate();builder=null}
+  const {seed,level}=state.loops
+  const job=n===LOOP?{key:'loop '+(level+1),seed,level:level+1}:{key:n+1,maze:levels[n+1]}
   upcoming=null
-  if(index>=levels.length){builder?.terminate();builder=null;return}
+  wanted=undefined
+  if(n===levels.length-1){builder?.terminate();builder=null;return}
   try{
     if(!builder){
-      // The standalone build reuses the embedded renderer in its worker.
-      sceneWorkerURL??=URL.createObjectURL(new Blob([document.getElementById('cup-scene').textContent],{type:'text/javascript'}))
+      // The standalone build reuses the embedded scripts in its worker.
+      sceneWorkerURL??=URL.createObjectURL(new Blob(['cup-scene','loop-maker'].map(id=>document.getElementById(id).textContent),{type:'text/javascript'}))
       builder=new Worker(sceneWorkerURL)
-      builder.onmessage=({data})=>{if(data.index===activeLevel+1)upcoming=data}
-      builder.onerror=()=>{builder?.terminate();builder=null}
+      builder.onmessage=({data})=>{
+        if(data.key!==wanted)return
+        upcoming=data
+        if(waiting)nextLoop()
+      }
+      builder.onerror=()=>{
+        builder?.terminate();builder=null
+        if(waiting)nextLoop()
+      }
     }
-    builder.postMessage({index,rows:levels[index][0],cup:levels[index][2]})
+    builder.postMessage(job)
+    wanted=job.key
   }catch{ /* Fall back to synchronous rendering. */ }
 }
 function start(n){
-  const practice=n===PRACTICE
-  if(!practice&&!available(n))return
+  const practice=n===PRACTICE,loop=n===LOOP
+  if(!practice&&!loop&&!available(n))return
   stop();pop.close();activeLevel=n
+  waiting=false
   if(!practice){
-    state.level=n
+    state.mode=loop?'loops':'classic'
+    if(!loop)state.level=n
     state.tutorialPending=false
   }
   save()
-  const level=practice?practiceBoard:levels[n]
-  const [rows,tee,,target]=level
-  course=practice?tutorial:courses[n]
-  pos=tee;par=target;gaps=0n
+  const level=practice?practiceBoard:loop?state.loops.maze:levels[n]
+  const [rows,tee]=level
+  course=courseOf(n)
+  pos=tee;par=practice?practiceSteps.length:course.par;gaps=0n
   replay=!practice&&rated(n)
   swipes=0;orientation=GolfScene.identity()
   if(scene?.rows!==rows){
-    scene=GolfScene.makeBoard(rows,course.cup,upcoming?.index===n?upcoming.ready:null)
+    scene=GolfScene.makeBoard(rows,course.cup,upcoming?.key===keyOf(n)?upcoming.ready:null)
     placePin()
-    prepareNext(n+1)
+    prepareNext(n)
   }
   document.body.classList.toggle('tutorial',practice)
   $('#guide').disabled=practice
   $('#menu').disabled=practice
-  $('#shop').hidden=practice
+  $('#shop').hidden=$('#mode').hidden=practice
   payout=0
   updateBalance()
+  showMode()
   showPotential(course.minimum)
   showMeter();draw()
 }
+// A finished maze waits with its result until the player moves on, even if
+// they leave for Classic or close the page first.
+function openLoops(){
+  const {loops}=state
+  loops.maze??=Loops.make(loops.seed,loops.level)
+  start(LOOP)
+  if(!rated(LOOP))return
+  pos=course.cup;won=true;replay=false
+  final=loops.filled
+  showPotential(final)
+  showMeter();draw();show('win')
+}
+const resume=()=>state.mode==='loops'?openLoops():start(state.level)
+// Move on once the next maze is ready. Without a worker, make it here.
+function nextLoop(){
+  const {loops}=state,level=loops.level+1
+  const ready=upcoming?.key==='loop '+level
+  waiting=!ready&&!!builder
+  if(waiting){
+    $('#next').disabled=true
+    $('#nextLabel').textContent=t('Building the next maze…')
+    return
+  }
+  loops.maze=ready?upcoming.maze:Loops.make(loops.seed,level)
+  loops.level=level
+  loops.filled=0
+  start(LOOP)
+}
+// The button shows the mode it leads to and the level waiting there.
+const loopPath='" d="M32 17C25 9 20 6.5 14.5 6.5C2.5 6.5 2.5 27.5 14.5 27.5C20 27.5 25 25 32 17C39 9 44 6.5 49.5 6.5C61.5 6.5 61.5 27.5 49.5 27.5C44 27.5 39 25 32 17Z"/>'
+const modeArt={
+  classic:'<path fill="#103fae" d="M9 5h14v13H9zM25 5h14v13H25zM41 5h14v13H41z"/><path fill="#1e60e5" d="M9 3h14v12H9zM25 3h14v12H25zM41 3h14v12H41z"/><path fill="#0b1220" d="M9 21h14v12H9z"/><path fill="#33465f" d="M9 19h14v12H9z"/><path fill="#8facd8" d="M25 21h14v12H25zM41 21h14v12H41z"/><path fill="#b9cdeb" d="M25 19h14v12H25zM41 19h14v12H41z"/>',
+  loops:'<g fill="none"><path stroke="#0b1424" stroke-width="12'+loopPath+'<path stroke="#e5edf7" stroke-width="8'+loopPath+'</g><ellipse cx="51" cy="28.5" rx="5" ry="2" fill="#0b142455"/><circle cx="50" cy="25" r="5.4" fill="#1e60e5"/><circle cx="48.3" cy="23.2" r="1.6" fill="#fff" opacity=".8"/>'
+}
+function showMode(){
+  const button=$('#mode'),mode=state.mode==='loops'?'classic':'loops'
+  const n=mode==='loops'?LOOP:state.level
+  button.className=mode
+  button.querySelector('svg').innerHTML=modeArt[mode]
+  button.querySelector('strong').textContent=t(mode==='loops'?'In Loops':'Classic Levels')
+  button.querySelector('small').textContent=numberOf(n)
+  button.title=button.querySelector('strong').textContent+' · '+t('Level {n}',{n:numberOf(n)})
+  button.setAttribute('aria-label',button.title)
+}
 function showMeter(){
   const practice=activeLevel===PRACTICE
-  $('#level').textContent=practice?t('Tutorial'):levelName(activeLevel)+' / '+levels.length
+  $('#level').textContent=practice?t('Tutorial'):levelName(activeLevel)+(activeLevel===LOOP?'':' / '+levels.length)
   $('#par').textContent=t('Par')+' '+par
   updateFilled()
   label()
@@ -2482,7 +2779,7 @@ function move(d){
 // Each dropped square has exactly one entry in falls. A phase only
 // releases its takeoff square, regardless of the thickness of the wall.
 function updateFilled(){
-  $('#filled').textContent=t('Filled')+' '+falls.size
+  $('#filled').textContent=t('Filled')+' '+(won?final:falls.size)
 }
 function tick(now){
   if(!flight||pop.open)return
@@ -2521,10 +2818,11 @@ function finish(now){
   }
   if(time>=415&&!won){
     won=true
+    final=falls.size
     playVictory()
     const before=balance(),cleared=Object.keys(state.bestFilled).length
     if(activeLevel===PRACTICE)state.tutorialPending=false
-    else if(!replay)state.bestFilled[activeLevel]=falls.size
+    else if(!replay)record(activeLevel,final)
     payout=balance()-before
     finale=cleared<levels.length&&Object.keys(state.bestFilled).length===levels.length
     updateBalance()
@@ -2534,27 +2832,33 @@ function finish(now){
   if(time<810){frame=requestAnimationFrame(finish);return}
   sinking=null;show('win')
 }
+function record(i,filled){
+  if(i!==LOOP){state.bestFilled[i]=filled;return}
+  state.loops.filled=filled
+  if(perfected(LOOP))state.loops.red++
+}
 // Browsing a saved rating from the picker never changes the running level.
 let pickedLevel=null
-// Whether this run is a free replay, and whether it completed the course.
-let replay=false,finale=false
+// Whether this run is a free replay, whether it completed the course, and how
+// many squares it filled once the ball is in the cup.
+let replay=false,finale=false,final=0
 const padlock='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>'
 function show(mode,index=null){
   pickedLevel=index
-  const picked=index!==null,n=index??state.level
+  const picked=index!==null,n=index??(state.mode==='loops'?LOOP:state.level)
   const win=mode==='win',guide=mode==='guide',shop=mode==='shop',language=mode==='languages'
   const practice=activeLevel===PRACTICE
   // The picker can swap views while a shot is paused. Keep the first pause.
   if(!win&&(flight||sinking||settleUntil)){cancelAnimationFrame(frame);pausedAt??=performance.now()}
-  const diff=falls.size-par
+  const diff=final-par
   // A replay shows the rating it kept, not the one it would have earned.
-  const award=picked||win&&replay?savedAward(n):win?course.rating(falls.size):null
+  const award=picked||win&&replay?savedAward(n):win?course.rating(final):null
   const perfect=award?.color==='red'
   const result=perfect?'Perfect!':diff<=-2?'Eagle!':diff===-1?'Birdie!':diff===0?'On par!':'In the cup!'
   pop.className=picked?'win picked':mode
   const winTitle=practice?'Tutorial complete!':replay?'Level complete!':finale?'Course complete!':result
   dialogTitle=picked?t('Level {n}',{n:n+1}):
-    t(guide?'How to play':shop?'Ball Shop':language?'Language':win?winTitle:'Choose a level')
+    t(guide?'How to play':shop?'Ball Shop':language?'Language':win?winTitle:'Classic Levels')
   $('#title').textContent=dialogTitle
   $('#practice').hidden=mode!=='picker'
   $('#close').hidden=practice&&!language
@@ -2573,7 +2877,7 @@ function show(mode,index=null){
   }else if(shop){
     stockShelf()
   }else if(win||picked){
-    const {minimum}=practice?tutorial:courses[n],original=state.bestFilled[n]
+    const {minimum}=courseOf(practice?PRACTICE:n),original=filledOn(n)
     $('#winStars').innerHTML=stars(award,true)
     $('#starNote').textContent=perfect?t('Minimum reached')+' · '+squares(minimum):
       t('Fill {n} {square/squares} for three red stars',{n:minimum})
@@ -2582,21 +2886,22 @@ function show(mode,index=null){
     $('#payout').innerHTML=redStar+'<span>'+t('+{n} red {star/stars}',{n:payout})+'</span>'
     $('#winLevel').textContent=picked?t('Original rating'):practice?t('Practice'):levelName(n)
     $('#next').hidden=picked
+    $('#next').disabled=waiting=false
     $('#againLabel').textContent=t(picked?'Replay level':'Replay')
     $('#replayNote').hidden=practice
     offerRebirth(practice?null:n)
     if(practice){
-      $('#stats').textContent=t('You filled {n} {square/squares}. Your first finish on each level sets its rating. Find the shortest route to earn three red stars.',{n:falls.size})
-      $('#nextLabel').textContent=t(n===0?'Play Level {n}':'Back to Level {n}',{n:n+1})
-      $('#next').onclick=()=>start(state.level)
+      $('#stats').textContent=t('You filled {n} {square/squares}. Your first finish on each level sets its rating. Find the shortest route to earn three red stars.',{n:final})
+      $('#nextLabel').textContent=t(n===0?'Play Level {n}':'Back to Level {n}',{n:numberOf(n)})
+      $('#next').onclick=resume
     }else{
-      // Finishing the last level means every level before it is complete.
+      // In Loops picks up where the last Classic level ends.
       const last=n===levels.length-1
-      $('#nextLabel').textContent=t(last?'All levels':'Next level')
-      $('#next').onclick=()=>last?show('picker'):start(n+1)
+      $('#nextLabel').textContent=t(last?'In Loops':'Next level')
+      $('#next').onclick=n===LOOP?nextLoop:()=>last?openLoops():start(n+1)
       $('#stats').replaceChildren()
-      const filled=picked?['Original filled',original]:[replay?'Replay filled':'Filled',falls.size]
-      for(const [label,value] of [filled,['Par',levels[n][3]]]){
+      const filled=picked?['Original filled',original]:[replay?'Replay filled':'Filled',final]
+      for(const [label,value] of [filled,['Par',courseOf(n).par]]){
         const stat=document.createElement('span'),num=document.createElement('b')
         num.textContent=value
         stat.append(t(label)+' ',num)
@@ -2659,7 +2964,7 @@ function show(mode,index=null){
   else $('#title').focus({preventScroll:true})
   pop.scrollTop=0
 }
-const levelName=i=>t('Level {n}',{n:String(i+1).padStart(2,'0')})
+const levelName=i=>i===LOOP?t('In Loops')+' · '+state.loops.level:t('Level {n}',{n:String(i+1).padStart(2,'0')})
 const canRebirth=i=>rated(i)&&!perfected(i)&&balance()>=rebirthPrice
 // Rebirth trades one red star for another chance at a level's rating. Free
 // replays never raise it, and a perfect level has nothing left to earn.
@@ -2672,7 +2977,7 @@ function offerRebirth(i){
   $('#rebirthLabel').textContent=t(pickedLevel===null?'Rebirth':'Rebirth level')
   reason.hidden=!button.disabled
   reason.textContent=t(perfected(i)?'Perfect score':'Not enough red stars')
-  note.textContent=t('Reset your rating. Fill {n} {square/squares} for 3 red stars.',{n:courses[i].minimum})
+  note.textContent=t('Reset your rating. Fill {n} {square/squares} for 3 red stars.',{n:courseOf(i).minimum})
   if(note.hidden)button.removeAttribute('aria-describedby')
   else button.setAttribute('aria-describedby','rebirthNote')
 }
@@ -2684,7 +2989,7 @@ function confirmRebirth(open){
   $('#title').textContent=open?t('Rebirth'):dialogTitle
   if(pickedLevel!==null)$('#winLevel').textContent=open?levelName(i):t('Original rating')
   if(open){
-    $('#rebirthText').textContent=t('Spend 1 red star to reset this level’s rating. Your next finish sets a new one. Fill {n} {square/squares} to earn 3 red stars.',{n:courses[i].minimum})
+    $('#rebirthText').textContent=t('Spend 1 red star to reset this level’s rating. Your next finish sets a new one. Fill {n} {square/squares} to earn 3 red stars.',{n:courseOf(i).minimum})
     updateBalance()
   }
   $(open?'#cancelRebirth':'#rebirth').focus({preventScroll:true})
@@ -2693,7 +2998,7 @@ function confirmRebirth(open){
 function rebirth(i){
   if(!canRebirth(i))return
   state.rebirthSpend+=rebirthPrice
-  state.bestFilled[i]=0
+  record(i,0)
   // Starting the level saves the payment and the reset together.
   start(i)
 }
@@ -2832,7 +3137,7 @@ pop.addEventListener('close',()=>{
 function dismiss(e){
   if(!$('#rebirthPrompt').hidden)confirmRebirth(false)
   else if(pickedLevel!==null)backToPicker()
-  else if(activeLevel===PRACTICE&&won&&$('#languages').hidden)start(state.level)
+  else if(activeLevel===PRACTICE&&won&&$('#languages').hidden)resume()
   else return
   e.preventDefault()
 }
@@ -2848,6 +3153,12 @@ $('#menu').onclick=()=>show('picker')
 $('#language').onclick=()=>show('languages')
 $('#guide').onclick=()=>show('guide')
 $('#shop').onclick=()=>show('shop')
+$('#mode').onclick=()=>{
+  if(state.mode==='loops'){start(state.level);return}
+  // Coming back to Classic shouldn't mean repeating a level that was just won.
+  if(won&&available(activeLevel+1))state.level=activeLevel+1
+  openLoops()
+}
 $('#resume').onclick=()=>pop.close()
 $('#close').onclick=()=>pickedLevel===null?pop.close():backToPicker()
 $('#reset').onclick=()=>start(activeLevel)
@@ -2881,6 +3192,7 @@ function listLanguages(){
       localize()
       updateBalance()
       showPotential(potential)
+      showMode()
       showMeter()
     }
     return b
@@ -3049,7 +3361,7 @@ document.addEventListener('keydown',e=>{
  let d=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft','w','d','s','a'].indexOf(key)
  if(d>=0){e.preventDefault();move(d%4)}
 })
-localize();start(state.tutorialPending?PRACTICE:state.level);requestAnimationFrame(wave)
+localize();state.tutorialPending?start(PRACTICE):resume();requestAnimationFrame(wave)
 </script>
 </body>
 </html>
