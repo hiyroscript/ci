@@ -40,7 +40,7 @@ button:active{transform:scale(.93)}
 .action:active{transform:translateY(2px);box-shadow:0 2px 0 var(--accent-shadow)}
 
 /* The controls occupy the original level header's space in the board stack. */
-.logo,.controls,#options,#audioControls,#meter{display:flex;align-items:center}
+.logo,.controls,#options,#audioControls,#place,#meter{display:flex;align-items:center}
 .controls{
  flex:none;justify-content:space-between;pointer-events:none;z-index:2;
  width:98%;height:calc(min(10.752cqw,56px) + 2cqw + min(5.135cqw,28.44px))
@@ -53,19 +53,24 @@ button:active{transform:scale(.93)}
 #options,#audioControls{gap:10px}
 [aria-pressed=true] .off,[aria-pressed=false] .on{display:none}
 [aria-pressed=false]{color:#5a6d84;background:#eff4fbbf}
-.heading{position:relative;display:flex;align-items:center;width:max-content;translate:-13px -13px}
-#meter{
- font-size:12px;line-height:17px;letter-spacing:1.35px;color:var(--muted);white-space:nowrap;
- font-variant-numeric:tabular-nums;text-transform:uppercase
+.heading{position:relative;display:grid;justify-items:center;gap:6px;width:max-content}
+#place{gap:10px}
+#level,#meter{
+ margin:0;font-size:12px;line-height:17px;letter-spacing:1.1px;color:var(--muted);white-space:nowrap;
+ font-weight:700;font-variant-numeric:tabular-nums;text-transform:uppercase
 }
 #level{letter-spacing:2px;color:#566982}
-#meter span+span{border-left:1px solid #9bacc2;margin-left:13px;padding-left:13px}
+#meter span:not([hidden])~span{border-left:1px solid #9bacc2;margin-left:11px;padding-left:11px}
 #guide{
- position:absolute;left:calc(100% + 3px);top:50%;translate:0 -50%;
- width:32px;height:36px;color:var(--muted);box-shadow:none;background:none
+ position:relative;width:auto;height:24px;gap:5px;padding:0 10px 0 4px;
+ font-size:13px;font-weight:700;letter-spacing:-.01em;line-height:1;color:var(--ink)
 }
-#guide svg{width:17px;height:17px}
-#guide:hover{color:var(--ink);transform:none}
+#guide b{
+ display:grid;place-items:center;width:17px;height:17px;border-radius:50%;
+ background:var(--accent);color:white;font-size:13px;line-height:1
+}
+/* The pill is small, so let a finger land a little outside it. */
+#guide::after{content:"";position:absolute;inset:-9px -10px -7px}
 
 /* The maze and Restart retain their centered anchors. */
 main{
@@ -82,12 +87,23 @@ main{
 footer{width:100%;display:grid;justify-items:center;gap:var(--button-gap);flex:none}
 .caption{position:relative;width:100%;font-size:min(4.5cqw,23px);height:1lh}
 #cue{
- width:min(95vw,630px);position:absolute;left:50%;top:50%;translate:-50% -50%;
+ pointer-events:none;width:min(95vw,780px);position:absolute;left:50%;top:50%;translate:-50% -50%;
  text-wrap:balance;text-align:center;font-size:clamp(15px,1.35vw,19px);line-height:1.3;
  color:#40536c
 }
 #lesson:not(:empty){margin-bottom:min(1vh,8px)}
-#tip{color:var(--ink);font-size:clamp(16px,1.6vw,21px);line-height:1.25;font-weight:700;letter-spacing:-.025em}
+#advice{color:var(--ink);font-size:clamp(16px,1.6vw,21px);line-height:1.25;font-weight:700;letter-spacing:-.025em}
+#keys{margin-left:.5em;white-space:nowrap}
+kbd{
+ display:inline-grid;place-items:center;min-width:1.75em;height:1.7em;margin:0 .14em;padding:0 .3em;
+ font:700 .74em/1 Saira,system-ui,sans-serif;vertical-align:.12em;letter-spacing:0;
+ background:var(--paper);border-radius:.45em;box-shadow:0 2px 0 var(--rim),0 0 0 1px #26374e26
+}
+/* While there is something to say, it takes the place of Reboot. */
+.caption:has(#tip:not(:empty)) #reboot{visibility:hidden}
+/* A glowing outline picks out one floor tile. The scene paints it once and
+   the pulse only fades it, so a waiting board costs nothing to show. */
+#mark{position:absolute;pointer-events:none}
 /* The direction is set by the current tile. Rotate the arrow and its
    motion together so the cue follows the course on every screen. */
 #swipeHint{
@@ -117,6 +133,9 @@ header button:disabled{
  #practice{width:auto;padding:0 20px}
 }
 #cue.warning #tip{color:#123fa8}
+/* What a button does or costs, in a second line under its name. */
+.named{display:grid;justify-items:center;gap:2px;line-height:1}
+.named small{font-size:11px;font-weight:500;letter-spacing:0;line-height:1;opacity:.86}
 /* In Loops has no lesson to show here, so its Reboot takes the caption line. */
 #reboot{
  position:absolute;left:50%;top:50%;translate:-50% -50%;
@@ -131,12 +150,14 @@ header button:disabled{
 @media(max-height:480px){
  #reboot{font-size:13px;gap:6px;padding:0 5px 0 11px}
  #reboot>svg{width:15px;height:15px}
+ #reboot small{display:none}
  #reboot .cost{font-size:12px;padding:3px 6px 3px 8px}
  #reboot .stars{font-size:14px}
 }
 /* Here the tiles beside Restart reach up to the caption line. */
 @media(max-height:540px) and (max-width:599px){
  #reboot{height:30px;font-size:13px;gap:6px;padding:0 4px 0 10px}
+ #reboot small{display:none}
  #reboot>svg{display:none}
  #reboot .cost{font-size:12px;padding:3px 5px 3px 7px;gap:2px}
  #reboot .stars{font-size:14px}
@@ -158,39 +179,45 @@ header button:disabled{
 @media(max-width:730px){
  main{--course-width:var(--unit)}
 }
-@media(max-aspect-ratio:3/5){main{--gap:6vh}}
+@media(max-aspect-ratio:3/5){
+ main{--gap:6vh}
+ #cue{margin-top:-9px}
+}
 @media(max-width:680px),(max-height:680px){
  #reset{min-width:132px;height:min(46px,14cqw);font-size:16px;gap:8px}
  #reset svg{width:19px;height:19px}
  #cue{font-size:clamp(13px,3.65vw,15px)}
- #tip{font-size:clamp(15px,4.5vw,18px)}
+ #advice{font-size:clamp(15px,4.5vw,18px)}
  #lesson:not(:empty){margin-bottom:5px}
 }
 @media(max-width:540px){
  .logo{font-size:clamp(20px,5.6vw,24px);gap:5px;letter-spacing:-1.25px}
- #meter,#level{font-size:11px;letter-spacing:.85px}
- #meter span+span{margin-left:9px;padding-left:9px}
- #guide{left:100%}
+ .heading{gap:5px}
+ #meter,#level{font-size:11.5px;letter-spacing:.7px}
+ #meter span:not([hidden])~span{margin-left:9px;padding-left:9px}
  .controls button:not(#guide){width:36px;height:36px}
 }
 @media(max-width:390px),(max-height:580px){
  .controls button:not(#guide){width:34px;height:34px}
  #options,#audioControls{gap:5px}
- #meter,#level{font-size:10.5px;letter-spacing:.5px}
- #meter span+span{margin-left:8px;padding-left:8px}
- #guide{width:29px}
+ .heading{gap:4px}
+ #meter,#level{font-size:11px;letter-spacing:.4px}
+ #meter span:not([hidden])~span{margin-left:8px;padding-left:8px}
+ #guide{height:22px;font-size:12px}
 }
 @media(max-height:540px){
  .logo{font-size:20px;letter-spacing:-1px}
- #cue{font-size:13px}#tip{font-size:15px}
+ #cue{font-size:13px}#advice{font-size:15px}
  #lesson:not(:empty){margin-bottom:2px}
  #reset{height:40px;min-width:120px;font-size:15px}
+ #reset small{font-size:10px}
 }
 @media(max-height:500px){
  :root{--unit:64vh}
  main{--gap:3vh;--button-gap:3vh}
  #course{width:100%}
  #reset{height:min(9vh,40px)}
+ #reset small{display:none}
 }
 @media(max-height:420px){
  #lesson{display:none}
@@ -200,8 +227,8 @@ header button:disabled{
  #reset{font-size:14px;min-width:110px}
 }
 @media(max-width:330px){
- #meter,#level{font-size:10px;letter-spacing:.25px}
- #meter span+span{margin-left:6px;padding-left:6px}
+ #meter,#level{font-size:10.5px;letter-spacing:.2px}
+ #meter span:not([hidden])~span{margin-left:6px;padding-left:6px}
 }
 
 /* The larger desktop maze extends above its original footprint. Raise
@@ -219,13 +246,10 @@ header button:disabled{
 @media(min-width:731px) and (max-width:950px) and (min-height:541px) and (max-height:925px){
  .controls{margin-left:max(0px,calc(940px - 100vw))}
 }
+/* Longer words give up some letter spacing to stay clear of the buttons. */
 @media(min-width:731px) and (min-height:541px){
- body.tutorial .heading{translate:-13px 0}
- /* The meter makes room for the guide button. The line below it does not. */
- .heading #potential{translate:calc(-50% + 13px) 0}
- /* Longer words give up some letter spacing to stay clear of the buttons. */
- html:not(:lang(en)) :is(#meter,#level){letter-spacing:.5px}
- html:not(:lang(en)) #meter span+span{margin-left:10px;padding-left:10px}
+ html:not(:lang(en)) :is(#meter,#level){letter-spacing:.4px}
+ html:not(:lang(en)) #meter span:not([hidden])~span{margin-left:9px;padding-left:9px}
 }
 
 /* Phones keep the picker and audio at opposite ends of the board.
@@ -233,28 +257,27 @@ header button:disabled{
 @media(max-width:730px) and (min-height:541px){
  .controls{
    position:relative;width:max(98%,min(91vw,510px));
-   bottom:clamp(12px,calc(66px - 5.6vh),35px)
+   bottom:clamp(24px,calc(78px - 5.6vh),47px)
  }
  .logo{position:static;translate:5px 0}
- .controls .heading{position:absolute;top:calc(50% + 27px);left:50%;translate:-50% 0}
+ .controls .heading{position:absolute;top:calc(50% + 25px);left:50%;translate:-50% 0}
 }
 /* Landscape phones have room beside the score for both audio buttons. */
 @media(max-height:540px) and (min-width:600px){
  .controls{width:min(442px,calc(100vw - 194px));margin-left:max(0px,calc(770px - 100vw))}
  .logo{top:12px;left:14px}
- .heading{translate:-13px -10px}
- .heading #potential{translate:calc(-50% + 13px) 0}
+ .heading{gap:3px}
 }
 @media(max-height:540px) and (min-width:600px) and (max-width:660px){
  .controls{width:calc(100vw - 172px)}
  #meter,#level{letter-spacing:.25px}
- .heading #potential{font-size:11px}
 }
 @media(max-height:540px) and (max-width:599px){
  .controls{position:relative;width:min(90vw,444px)}
  .logo{position:static;translate:5px 0}
- #options,#audioControls,.logo{position:relative;top:auto;left:auto;bottom:min(5vh,24px)}
- .controls .heading{position:absolute;top:calc(50% + 4px);left:50%;translate:-50% 0}
+ #options,#audioControls,.logo{position:relative;top:auto;left:auto;bottom:min(7vh,34px)}
+ .controls .heading{position:absolute;top:calc(50% - 7px);left:50%;translate:-50% 0;gap:3px}
+ #cue{margin-top:-3px}
  #course{width:min(100%,calc(83vh - 114px))}
 }
 /* Shared artwork, sized independently for the HUD, picker and podium. */
@@ -262,22 +285,30 @@ header button:disabled{
 .stars{display:inline-flex;align-items:center;justify-content:center;gap:.05em;line-height:0}
 .stars svg{width:1em;height:1.01em;stroke:none;overflow:visible;filter:drop-shadow(0 .05em .045em #3622134d)}
 .bestStars{font-size:clamp(10px,3.5vw,14px);line-height:0}
+/* The live prediction sits in its own pill. Lost stars stay as empty slots. */
 #potential{
- position:absolute;left:50%;top:calc(100% + 9px);translate:-50% 0;width:max-content;
- display:flex;align-items:center;gap:8px;color:#3c516c;
- font-size:14px;line-height:1.2;font-variant-numeric:tabular-nums
+ display:flex;align-items:center;gap:8px;padding:4px 12px 4px 8px;border-radius:99px;
+ background:var(--paper);box-shadow:var(--shadow);color:var(--ink);white-space:nowrap;
+ font-size:14px;font-weight:700;letter-spacing:-.01em;line-height:1.15;font-variant-numeric:tabular-nums
 }
 #potential .stars{font-size:17px}
+#potential .empty{opacity:.2;filter:none}
 @media(max-width:540px),(max-height:670px){
- #potential{top:calc(100% + 6px);font-size:13px;gap:6px}
+ #potential{font-size:13px;gap:6px;padding:3px 10px 3px 7px}
  #potential .stars{font-size:15px}
 }
 @media(max-height:450px){
- #potential{top:calc(100% + 2px);font-size:12px}
+ #potential{font-size:12px;padding:2px 9px 2px 6px}
  #potential .stars{font-size:13px}
 }
-.starGuide{margin:18px 3px 0}
-.starGuide p{color:var(--muted)}
+/* The rules of scoring, shown in the guide and after the tutorial. */
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:10px;text-align:left}
+.legend li{display:grid;grid-template-columns:24px 1fr;gap:11px;align-items:center}
+.legend svg{justify-self:center}
+.legend li>svg{color:var(--accent)}
+.legend .stars{font-size:22px}
+.legend p,#instructions .legend p{margin:0;font-size:14px;line-height:1.3;color:var(--ink);text-wrap:pretty}
+#scoring{margin:16px 0 20px}
 #starTable{
  display:flex;align-items:stretch;justify-content:space-evenly;
  margin:12px 0;background:var(--ice);padding:10px 0;border-radius:14px
@@ -328,6 +359,27 @@ dialog.languages{
  #languages .flag{width:26px;height:26px}
 }
 
+/* One page of the guide at a time */
+#tabs{display:flex;gap:4px;padding:4px;margin-bottom:14px;border-radius:15px;background:var(--ice)}
+#tabs button{
+ flex:1 1 auto;width:auto;min-width:0;height:38px;padding:0 6px;border-radius:12px;
+ font-size:15px;font-weight:700;letter-spacing:-.025em;color:var(--muted);background:none;box-shadow:none
+}
+#tabs button:hover{transform:none;color:var(--ink)}
+#tabs [aria-selected=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px #14243c2e}
+#instructions .aside{margin:12px 2px 0;color:var(--muted)}
+#pageStars h3{margin:0 2px}
+dl{margin:0;padding:4px 14px;border-radius:18px;background:var(--ice)}
+dl+dl{margin-top:10px}
+dl>div{padding:10px 0}
+dl>div+div{border-top:1px solid #c9d6e8}
+dt{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:26px;font-size:17px;font-weight:700;letter-spacing:-.03em}
+dd{margin:2px 0 0;font-size:14px;line-height:1.35;color:#40536c;text-wrap:pretty}
+dl .cost{font-size:14px;padding:4px 9px 4px 10px;letter-spacing:0}
+dl .cost .stars{font-size:16px}
+#restartRow .cost{padding:6px 11px;font-size:13px}
+@media(max-height:640px){#tabs button{height:33px;font-size:14px}#tabs{margin-bottom:10px}}
+
 /* Course picker and quick guide */
 dialog{
  position:fixed;max-width:none;width:min(430px,calc(100vw - 28px));
@@ -341,7 +393,7 @@ dialog::backdrop{background:#18263c68;backdrop-filter:blur(6px)}
 #close{position:absolute;right:20px;top:20px;width:38px;height:38px;z-index:1}
 #close svg{width:19px;height:19px;stroke-width:2.6}
 #title{font-size:29px;letter-spacing:-.055em;line-height:1.08;outline:0;margin-right:40px;text-wrap:balance;overflow-wrap:anywhere}
-:is(#title,h3,.action,#tip):is(:lang(zh),:lang(ja),:lang(ko)){letter-spacing:-.02em}
+:is(#title,h3,.action,#advice):is(:lang(zh),:lang(ja),:lang(ko)){letter-spacing:-.02em}
 #stats{font-size:15px;color:var(--muted);margin:7px 0 20px;font-weight:500;line-height:1.3}
 .picker #stats{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 8px}
 .redTotal{display:inline-flex;align-items:center;gap:5px;color:var(--ink);font-weight:700}
@@ -462,6 +514,24 @@ html:not(:lang(en)) :is(#shop,#mode) strong{font-size:max(9px,var(--shop) * .135
  padding:5px 7px;box-shadow:0 2px 0 var(--accent-shadow),0 3px 5px #1b345933;
  font-variant-numeric:tabular-nums
 }
+
+/* The practice maze offers a hint beside Restart, where Shop and mode would be. */
+#hint{
+ position:absolute;left:calc(100% + 16px);top:50%;translate:0 -50%;
+ width:min(62px,17.5vw);height:min(62px,17.5vw,14vh);border-radius:22%;flex-direction:column;gap:4px;
+ background:linear-gradient(145deg,#fdfeff,#c6daf9);color:var(--accent-shadow);
+ box-shadow:inset 0 1px 0 white,0 3px 0 #8facd8,0 8px 12px -7px #17335f73
+}
+@media(max-height:680px){
+ #hint{height:46px;border-radius:15px;gap:2px}
+ #hint svg{width:18px;height:18px}
+}
+@media(max-height:500px){
+ #hint{height:min(11vh,46px)}
+ #hint svg{width:16px;height:16px}
+}
+#hint strong{max-width:100%;font-size:12px;letter-spacing:-.035em;line-height:1}
+html:not(:lang(en)) #hint strong{font-size:10px}
 
 dialog.shop{
  width:min(940px,95vw);max-height:94dvh;border-radius:30px;
@@ -624,11 +694,11 @@ dialog.win{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:cen
 #next{height:56px;font-size:19px}
 #next:disabled{background:#cfdbea;color:#40536c;box-shadow:none;transform:none;cursor:default}
 #next:disabled svg{display:none}
-#again{margin-top:9px;height:46px;background:none;box-shadow:none;color:var(--muted);font-size:16px}
+#again,#skip{margin-top:9px;height:46px;background:none;box-shadow:none;color:var(--muted);font-size:16px}
 #again svg{width:18px;height:18px;stroke-width:2.6}
-#again:hover{background:var(--ice);color:var(--ink)}
+:is(#again,#skip):hover{background:var(--ice);color:var(--ink)}
 .choiceNote{line-height:1.25;color:var(--muted);font-size:13px;text-wrap:balance;margin-top:8px}
-.win:not(.picked) #replayNote{margin:-3px 0 3px}
+.win:not(.picked) :is(#replayNote,#practiceNote){margin:-3px 0 3px}
 
 /* Keep spending separate from the free replay and require a second choice. */
 #rebirth{
@@ -651,6 +721,21 @@ dialog.reboot{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:
 .win:has(#rebirthPrompt:not([hidden])) :is(#stats,#payout,#starNote){display:none}
 .win:has(#rebirthPrompt:not([hidden])) #title{font-size:29px}
 #starNote svg{width:14px;height:14px;margin-right:7px;vertical-align:-2px}
+
+/* The scoring rules need the room more than the stars do. */
+.win:has(#scoring:not([hidden])) #winLevel{display:none}
+.win:has(#scoring:not([hidden])) #podium{padding:20px 0 14px}
+.win:has(#scoring:not([hidden])) #badge{margin-top:0}
+.win:has(#scoring:not([hidden])) #winStars{font-size:clamp(38px,min(15vw,9dvh),68px)}
+.win:has(#scoring:not([hidden])) #starNote{margin-top:10px}
+.win:has(#scoring:not([hidden])) #payout{margin-top:8px}
+.win:has(#scoring:not([hidden])) .sheet{padding-block:18px 10px}
+@media(max-height:740px){
+ .win:has(#scoring:not([hidden])) #title{font-size:26px}
+ .win .legend{gap:7px}
+ .win .legend p{font-size:13px;line-height:1.25}
+ #scoring{margin:11px 0 14px}
+}
 
 /* A saved rating can be inspected without leaving the level picker. */
 .picked .burst{display:none}
@@ -678,7 +763,10 @@ dialog.reboot{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:
  .win #title{font-size:clamp(24px,7.6vw,30px)}
  .win #stats{margin:10px 0 12px;font-size:14px}
  #next{height:48px;font-size:17px}
- #again{font-size:15px;height:42px;margin-top:7px}
+ #again,#skip{font-size:15px;height:42px;margin-top:7px}
+ #scoring{margin:12px 0 15px}
+ .legend{gap:8px}
+ .legend p,#instructions .legend p{font-size:13px}
  .choiceNote{font-size:12px}
  #rebirth{margin-top:12px;min-height:45px;font-size:16px;padding:7px 10px}
  :is(#rebirthPrompt,#rebootPrompt) .balance{margin-top:10px}
@@ -705,6 +793,8 @@ dialog.reboot{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:
  .win[open] #starNote{animation:reveal .28s ease-out .38s backwards}
  .win[open] .burst{animation:burst .65s ease-out}
  #swipeHint g{animation:swipe 1.35s ease-in-out infinite}
+ #mark{animation:pulse 1.2s ease-in-out infinite}
+ #hint{animation:present .26s cubic-bezier(.16,.86,.32,1.19)}
  #reset.recover{animation:glow 1.15s ease-in-out infinite}
 }
 @keyframes present{from{transform:translateY(16px) scale(.93)}}
@@ -718,6 +808,7 @@ dialog.reboot{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:
  100%{transform:translateX(-12%)}
  90%,100%{opacity:.6}
 }
+@keyframes pulse{50%{opacity:.55}}
 @keyframes glow{50%{box-shadow:0 4px 0 var(--accent-shadow),0 1px 0 8px #1e60e529}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
 </style>
@@ -770,15 +861,17 @@ dialog.reboot{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:
     </div>
     <div class="logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICA8ZGVmcz4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0iYmFsbCIgY3g9IjI5JSIgY3k9IjIxJSIgcj0iODIlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIuMiIgc3RvcC1jb2xvcj0iI2ZmZiIvPjxzdG9wIG9mZnNldD0iLjY5IiBzdG9wLWNvbG9yPSIjZjJmN2ZmIi8+PHN0b3Agb2Zmc2V0PSIuNzQiIHN0b3AtY29sb3I9IiNjOWQ2ZTciLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM5MWExYjgiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxnIHN0cm9rZT0iIzE5MjUzOCIgc3Ryb2tlLXdpZHRoPSI1Ij4KICAgIDxwYXRoIGQ9Ik05IDc3QzYgNjEgMzYgNTggNTQgNTdROTYgNTUgOTYgNzRDOTYgOTAgNzEgOTQgNDcgOTRRMTIgOTQgOSA3N1oiIGZpbGw9IiM5NGE5YzQiLz4KICAgIDxlbGxpcHNlIGN4PSI1MyIgY3k9IjcxIiByeD0iNDIiIHJ5PSIxNyIgZmlsbD0iI2UxZWJmNyIvPgogICAgPGVsbGlwc2UgY3g9IjU5IiBjeT0iNzEiIHJ4PSIxNyIgcnk9IjYuOCIgZmlsbD0iIzE5MjUzOCIgc3Ryb2tlPSJub25lIi8+CiAgICA8cGF0aCBkPSJNNTggNzJWOCIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgIDxwYXRoIGQ9Ik01OCAxN3YxMW0wIDEwdjEwbTAgMTF2OSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIzLjgiLz4KICAgIDxwYXRoIGQ9Ik01OSAxMEM3OSA0IDc5IDIyIDk4IDIwUTkxIDM3IDc4IDM1QzcyIDM0IDY3IDI5IDU5IDM0WiIgZmlsbD0iIzIzNjlmNCIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgICA8cGF0aCBkPSJNNjIgMTNxNi0yIDEzIDIiIHN0cm9rZT0iIzk0Y2VmZiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiLz4KICAgIDxjaXJjbGUgY3g9IjU4IiBjeT0iNyIgcj0iNC45IiBmaWxsPSIjZmZiZDM4IiBzdHJva2Utd2lkdGg9IjMuNSIvPgogICAgPGNpcmNsZSBjeD0iMjYiIGN5PSI2NiIgcj0iMjMuNCIgZmlsbD0idXJsKCNiYWxsKSIvPgogIDwvZz4KICA8cGF0aCBkPSJNMTEgNjJxMS03IDEwLTExIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPHBhdGggZmlsbD0iIzgwOTNhYyIgZD0iTTIzIDc1YTIuOCAyLjggMCAxIDAgMCAuMW05LTRhMi44IDIuOCAwIDEgMCAwIC4xbS0yIDlhMi44IDIuOCAwIDEgMCAwIC4xbTgtNGEyLjYgMi42IDAgMSAwIDAgLjFtMi05YTIuNiAyLjYgMCAxIDAgMCAuMW0tNi02YTIuNiAyLjYgMCAxIDAgMCAuMSIvPgogIDxwYXRoIGZpbGw9IiMxZTYwZTUiIGQ9Ik0yNiAzNiAxNiAyMGw5LTMgNSAxOFpNMzMgMzVsMy0yMCA5IDQtOCAxN1pNNDAgMzhsOS0xMCAzIDYtMTAgN1oiLz4KPC9zdmc+Cg==" width="44" height="44" alt="" draggable="false">Cup Invader</div>
     <div class="heading">
-      <h1 id="meter">
-        <span id="level"></span>
+      <div id="place">
+        <h1 id="level"></h1>
+        <button id="guide" aria-haspopup="dialog"><b aria-hidden="true">?</b><span data-text>Help</span></button>
+      </div>
+      <div id="meter">
+        <span id="step"></span>
+        <span id="used" aria-live="polite" aria-atomic="true"></span>
+        <span id="perfect"></span>
         <span id="par"></span>
-        <span id="filled" aria-live="polite" aria-atomic="true"></span>
-      </h1>
+      </div>
       <div id="potential" hidden></div>
-      <button id="guide" data-title="How to play" aria-haspopup="dialog">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg>
-      </button>
     </div>
     <div id="audioControls" role="group" data-label="Audio controls">
       <button id="effects" data-label="Sound effects" aria-pressed="true">
@@ -798,7 +891,8 @@ dialog.reboot{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:
   </header>
   <div id="stage">
     <div id="course">
-      <canvas id="board" width="1024" height="896" data-label="Swipe or use arrow keys to reach the cup. Swipe into an adjacent wall to phase to the first floor beyond it. Filled counts the squares that fall behind you. Falling into a gap restarts this level."></canvas>
+      <canvas id="board" width="1024" height="896" data-label="Swipe or use arrow keys to reach the cup. Swipe into an adjacent wall to pass through to the first tile beyond it. Tiles used counts the tiles that fall behind you. Falling into a gap restarts this level."></canvas>
+      <canvas id="mark" hidden aria-hidden="true"></canvas>
       <svg id="swipeHint" hidden aria-hidden="true" viewBox="0 0 92 62">
         <g>
           <path d="M25 9h15l20 22-20 22H25l19-22zM49 9h15l20 22-20 22H49l19-22z"/>
@@ -809,13 +903,13 @@ dialog.reboot{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:
   </div>
   <footer>
     <div class="caption">
-      <div id="cue" role="status" aria-atomic="true" hidden>
+      <div id="cue" role="status" aria-atomic="true">
         <p id="lesson"></p>
-        <p id="tip"></p>
+        <p id="advice"><span id="tip"></span><span id="keys" class="keyboard" aria-hidden="true" hidden></span></p>
       </div>
       <button id="reboot" aria-haspopup="dialog" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M6.6 6.4a8 8 0 1 0 10.8 0"/></svg>
-        <span data-text>Reboot</span>
+        <span class="named"><span data-text>Reboot</span><small></small></span>
         <span class="cost"></span>
       </button>
     </div>
@@ -830,9 +924,13 @@ dialog.reboot{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:
         <svg viewBox="0 0 64 34" aria-hidden="true"></svg>
         <strong></strong>
       </button>
-      <button id="reset" class="action" data-label="Restart">
+      <button id="reset" class="action">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.3 8.3 0 1 1 1 7M4 4v6h6"/></svg>
-        <span data-text>Restart</span>
+        <span class="named"><span data-text>Restart</span><small data-text>Free retry</small></span>
+      </button>
+      <button id="hint" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3.5h4M12 2.5a6.7 6.7 0 0 0-4 12q1 .9 1 2.5h6q0-1.6 1-2.5a6.7 6.7 0 0 0-4-12"/></svg>
+        <strong data-text>Hint</strong>
       </button>
     </div>
   </footer>
@@ -856,6 +954,7 @@ dialog.reboot{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:
   <div class="sheet">
     <h2 id="title" tabindex="-1" autofocus></h2>
     <div id="stats"></div>
+    <div id="scoring" hidden></div>
     <div id="list" hidden></div>
     <div id="languages" hidden></div>
     <p id="unlockNote" hidden></p>
@@ -869,32 +968,49 @@ dialog.reboot{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:
       <span data-text>Replay tutorial</span>
     </button>
     <div id="instructions" hidden>
-      <article>
-        <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="3.3"/><path d="M11 12h11m-5-5 5 5-5 5"/></svg></span>
-        <div><h3 data-text>Roll to the cup</h3><p data-text>Swipe in a straight line. The ball rolls until it hits a wall or reaches the cup.</p></div>
-      </article>
-      <article>
-        <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H6v18h3m6-18h3v18h-3M2 12h20m-3-3 3 3-3 3"/></svg></span>
-        <div><h3 data-text>Phase through walls</h3><p data-text>When the ball is touching a wall, swipe into it to land on the first tile on the other side.</p></div>
-      </article>
-      <article>
-        <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 7 10-4 10 4-10 4zM2 7v4l10 4 10-4V7m-10 4v4m0 2v5m-3-3 3 3 3-3"/></svg></span>
-        <div><h3 data-text>Watch your path</h3><p data-text>Tiles fall away behind you. Rolling or phasing into a gap restarts the level.</p></div>
-      </article>
-      <section class="starGuide">
+      <div id="tabs" role="tablist" aria-labelledby="title">
+        <button role="tab" id="tabControls" aria-controls="pageControls" data-text>Controls</button>
+        <button role="tab" id="tabStars" aria-controls="pageStars" data-text>Stars</button>
+        <button role="tab" id="tabModes" aria-controls="pageModes" data-text>Game modes</button>
+      </div>
+      <div role="tabpanel" id="pageControls" aria-labelledby="tabControls">
+        <article>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="3.3"/><path d="M11 12h11m-5-5 5 5-5 5"/></svg></span>
+          <div><h3 data-text>Roll to the cup</h3><p data-text>Swipe in a straight line. The ball rolls until it hits a wall or reaches the cup.</p></div>
+        </article>
+        <article>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H6v18h3m6-18h3v18h-3M2 12h20m-3-3 3 3-3 3"/></svg></span>
+          <div><h3 data-text>Phase through walls</h3><p data-text>When the ball is right beside a wall, swipe into it. It passes through the whole wall, however thick, and lands on the first tile beyond.</p></div>
+        </article>
+        <article>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 7 10-4 10 4-10 4zM2 7v4l10 4 10-4V7m-10 4v4m0 2v5m-3-3 3 3 3-3"/></svg></span>
+          <div><h3 data-text>Watch your path</h3><p data-text>Tiles fall away behind you. Rolling or phasing into a gap restarts the level.</p></div>
+        </article>
+        <p class="keys keyboard" data-text>Use the arrow keys or WASD to move and R to restart.</p>
+      </div>
+      <div role="tabpanel" id="pageStars" aria-labelledby="tabStars" hidden>
         <h3 id="starHeading"></h3>
-        <p data-text>Each fallen square adds one to Filled. Reach the cup with the fewest squares for three red stars.</p>
         <div id="starTable"></div>
-        <p data-text>The stars above the maze show the best finish still possible on your route.</p>
-        <p><b data-text>Spend red stars on balls, Rebirth or Reboot. Yellow stars only show your rating.</b></p>
-        <p data-text>Your first finish unlocks the next level and sets the rating. Free replays keep your original rating and give no extra stars. Rebirth costs 1 red star and resets your rating.</p>
-      </section>
-      <section class="starGuide">
-        <h3 data-text>Game modes</h3>
-        <p><b data-text>Classic Levels</b> · <span data-text>Beat 30 levels in order. Each win unlocks the next level.</span></p>
-        <p><b data-text>In Loops</b> · <span data-text>Every maze is randomly generated and 3% harder than the last. Your place is saved on this device. Reboot costs 15 red stars and takes you back to Level 1.</span></p>
-      </section>
-      <p class="keys keyboard" data-text>Use the arrow keys or WASD to move and R to restart.</p>
+        <ul class="legend">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 1h13l-3 4 3 4H5"/></svg><p data-text>Perfect is the fewest tiles possible. Par is the most that still earns three stars.</p></li>
+          <li><span class="stars"><svg viewBox="0 0 100 101" aria-hidden="true"><use href="#star-red"/></svg></span><p data-text>Red stars are for a perfect finish. Spend them on balls, Rebirth or Reboot.</p></li>
+          <li><span class="stars"><svg viewBox="0 0 100 101" aria-hidden="true"><use href="#star-yellow"/></svg></span><p data-text>Yellow stars only show your rating. They can’t be spent.</p></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg><p data-text>Your first finish locks a level’s rating. Until then, restart as often as you like.</p></li>
+        </ul>
+        <p class="aside" data-text>Every tile you leave behind adds one to Tiles used, even when you pass through a wall. Shortcuts through walls save tiles.</p>
+        <p class="aside" data-text>The stars above the maze show the best finish still possible on your route.</p>
+      </div>
+      <div role="tabpanel" id="pageModes" aria-labelledby="tabModes" hidden>
+        <dl>
+          <div><dt data-text>Classic Levels</dt><dd data-text>Beat 30 levels in order. Each win unlocks the next level.</dd></div>
+          <div><dt data-text>In Loops</dt><dd data-text>Every maze is randomly generated and 3% harder than the last. Your place is saved on this device.</dd></div>
+        </dl>
+        <dl>
+          <div id="restartRow"><dt><span data-text>Restart</span><span class="cost" data-text>Free retry</span></dt><dd data-text>Starts the level again. It never costs stars or changes a saved rating.</dd></div>
+          <div id="rebirthRow"><dt><span data-text>Rebirth</span><span class="cost"></span></dt><dd data-text>Erases a finished level’s rating. Your next finish sets a new one, so you can try again for red stars.</dd></div>
+          <div id="rebootRow"><dt><span data-text>Reboot</span><span class="cost"></span></dt><dd data-text>Takes In Loops back to Level 1 with new mazes. You keep your other stars and your balls.</dd></div>
+        </dl>
+      </div>
       <button class="action" id="resume" data-text>Got it</button>
     </div>
     <div id="actions" hidden>
@@ -910,6 +1026,8 @@ dialog.reboot{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:
         <span id="againLabel"></span>
       </button>
       <p class="choiceNote" id="replayNote" data-text>Free replays keep your original rating and give no extra stars.</p>
+      <p class="choiceNote" id="practiceNote" data-text hidden>Practice only. This rating isn’t saved.</p>
+      <button id="skip" hidden></button>
     </div>
     <div id="rebirthPrompt" hidden>
       <span class="balance"></span>
@@ -1279,6 +1397,11 @@ const GolfScene = (() => {
     const pixels=abs(d-Math.round(d))*unit
     return clamp(.52+.007*unit-pixels)
   }
+  // Players count floor tiles to plan a route, so their joints are wider.
+  function floorJoint(d,unit){
+    const pixels=abs(d-Math.round(d))*unit
+    return clamp(.85+.009*unit-pixels)
+  }
   function wallColor(out,j,x,y,z,nx,ny,nz,outer,unit){
     const along=joint(x,unit), across=joint(y,unit)
     const seam=max(along,across)
@@ -1530,9 +1653,9 @@ const GolfScene = (() => {
     }
     function floorColor(k,x,y){
       const j=k*4, shadow=1-shade(x,y)
-      const seam=max(joint(x,unit),joint(y,unit))
+      const seam=max(floorJoint(x,unit),floorJoint(y,unit))
       const light=2.5*y/H+1.5*x/W
-      const value=211+light-19*seam-126*shadow
+      const value=211+light-34*seam-126*shadow
       data[j]=value;data[j+1]=value+6;data[j+2]=value+15;data[j+3]=255
       // Intersect the floor ray with the interior of a cylindrical cup.
       // Its depth is used again as the ball drops below the rim.
@@ -1632,7 +1755,30 @@ const GolfScene = (() => {
       if(opacity>0&&drop<(miss?2.6:1.58))ball(ctx,px,py,q,pixel,zBuffer,drop,miss,opacity)
       return [px,py,unit*radius]
     }
-    return {render,screen,unit,rows,cup,cx,cy,cupX,cupY,sign:cupX>W-1?-1:1}
+    // Paint a glowing outline for one floor tile. Walls in front of the tile
+    // hide it, as they hide the tile itself. Returns its place on the board.
+    function spotlight(canvas,index,[red,green,blue]){
+      const col=index%W,row=floor(index/W),reach=.16
+      const left=floor(X+(col-reach)*unit),top=floor(Y+(row-reach)*unit*co)
+      const w=canvas.width=Math.ceil((1+2*reach)*unit),h=canvas.height=Math.ceil((1+2*reach)*unit*co)
+      const ctx=canvas.getContext('2d'),image=ctx.createImageData(w,h)
+      for(let v=0;v<h;v++)for(let u=0;u<w;u++){
+        const px=left+u,py=top+v
+        if(px<0||py<0||px>=width||py>=height||zBuffer[py*width+px]>0)continue
+        const x=abs((px+.5-X)/unit-col-.5),y=abs((py+.5-Y)/(unit*co)-row-.5)
+        // Distance from a line just inside the edge of the tile.
+        const d=max(x,y)-.45
+        const line=clamp((.045-abs(d))*unit+.5),glow=exp(-sq(d*(d>0?15:8)))
+        const j=4*(v*w+u)
+        image.data[j]=mix(red,255,.5*line)
+        image.data[j+1]=mix(green,255,.5*line)
+        image.data[j+2]=mix(blue,255,.5*line)
+        image.data[j+3]=255*max(line,.85*glow)
+      }
+      ctx.putImageData(image,0,0)
+      return [left/width,top/height,w/width]
+    }
+    return {render,screen,spotlight,unit,rows,cup,cx,cy,cupX,cupY,sign:cupX>W-1?-1:1}
   }
 
   // Camera vectors in the rotating ball's coordinates. Begin with the same
@@ -2202,6 +2348,20 @@ function solveLevel([rows,tee,cup]){
     const best=finishes[i]?.get(mask)
     return best<Infinity?best:undefined
   }
+  // The direction to swipe next on the way to that finish.
+  function advise(i,mask){
+    const goal=possible(i,mask)
+    let filled=0
+    for(const bit of bits)if(mask&bit)filled++
+    return offsets.findIndex((_,d)=>{
+      const path=route(i,d,mask),end=path.at(-1)
+      if(!path.length||mask&bits[end])return false
+      if(end===cup)return filled+path.length===goal
+      let next=mask|bits[i]
+      for(let k=0;k<path.length-1;k++)next|=bits[path[k]]
+      return possible(end,next)===goal
+    })
+  }
 
   // Measure detours from the shortest route in squares. Divide the extra
   // distance into thirds, capped at one extra minimum-length trip so a
@@ -2224,7 +2384,7 @@ function solveLevel([rows,tee,cup]){
   const rating=total=>scores.has(total)?bands.find(b=>total<=b.max):null
   // Par is the most fallen squares that still earns three stars.
   const par=bands.findLast(b=>b.count===3)?.max
-  return {W,cup,bits,phases,route,possible,minimum,par,bands,rating}
+  return {W,cup,bits,phases,route,possible,advise,minimum,par,bands,rating}
 }
 </script>
 <script>// The same ten languages, picker order and flags as Pin Knocker. Each row
@@ -2237,6 +2397,9 @@ const native=['English','中文','Español','Русский','日本語','Portug
 const rows=`Language|语言|Idioma|Язык|言語|Idioma|Sprache|Langue|언어|Język
 Choose level|选关|Elegir nivel|Выбор уровня|レベル選択|Escolher fase|Level wählen|Choisir un niveau|레벨 선택|Wybierz poziom
 How to play|玩法说明|Cómo se juega|Как играть|遊び方|Como jogar|So geht’s|Comment jouer|게임 방법|Jak grać
+Help|帮助|Ayuda|Помощь|ヘルプ|Ajuda|Hilfe|Aide|도움말|Pomoc
+Controls|操作|Controles|Управление|操作|Controles|Steuerung|Commandes|조작|Sterowanie
+Stars|星星|Estrellas|Звёзды|星|Estrelas|Sterne|Étoiles|별|Gwiazdki
 Audio controls|声音控制|Controles de sonido|Управление звуком|サウンド設定|Controles de som|Tonsteuerung|Réglages du son|소리 설정|Ustawienia dźwięku
 Sound effects|音效|Efectos de sonido|Звуковые эффекты|効果音|Efeitos sonoros|Soundeffekte|Effets sonores|효과음|Efekty dźwiękowe
 Background music|背景音乐|Música de fondo|Фоновая музыка|BGM|Música de fundo|Hintergrundmusik|Musique de fond|배경 음악|Muzyka w tle
@@ -2252,34 +2415,41 @@ Game modes|游戏模式|Modos de juego|Режимы игры|ゲームモード|
 Classic Levels|经典关卡|Niveles clásicos|Классика|クラシック|Fases clássicas|Klassische Level|Niveaux classiques|클래식 레벨|Klasyczne poziomy
 Beat 30 levels in order. Each win unlocks the next level.|依次挑战30关。每过一关即可解锁下一关。|Supera 30 niveles en orden. Cada victoria desbloquea el siguiente.|Пройдите 30 уровней по порядку. Каждая победа открывает следующий уровень.|全30ステージ。クリアするたびに次のステージが開きます。|Vença 30 fases em ordem. Cada vitória libera a próxima.|Spiele 30 Level der Reihe nach. Jeder Sieg schaltet das nächste frei.|Débloquez les 30 niveaux un à un.|30개 레벨을 순서대로 완료하세요. 성공할 때마다 다음 레벨이 열려요.|Przejdź 30 poziomów po kolei. Każda wygrana odblokowuje kolejny.
 In Loops|无限循环|En bucle|По кругу|無限ループ|Em loop|Endlosschleife|En boucle|무한 루프|W pętli
-Every maze is randomly generated and 3% harder than the last. Your place is saved on this device. Reboot costs 15 red stars and takes you back to Level 1.|每个迷宫都随机生成，难度比上一个高3%。进度会保存在此设备上。重启消耗 15 颗红星，并回到第 1 关。|Cada laberinto se genera al azar y es un 3 % más difícil que el anterior. Tu progreso se guarda en este dispositivo. El reinicio total cuesta 15 estrellas rojas y te devuelve al nivel 1.|Каждый лабиринт создаётся случайно и на 3% сложнее предыдущего. Прогресс сохраняется на этом устройстве. Перезапуск стоит 15 красных звёзд и возвращает на уровень 1.|迷路は毎回ランダムに生成され、3%ずつ難しくなります。進行状況はこの端末に保存されます。リブートは赤い星15個でレベル 1 に戻ります。|Cada labirinto é gerado ao acaso e é 3% mais difícil que o anterior. Seu progresso fica salvo neste dispositivo. O reinício total custa 15 estrelas vermelhas e leva você de volta à fase 1.|Jedes Labyrinth wird zufällig erzeugt und ist 3 % schwerer als das vorige. Dein Fortschritt wird auf diesem Gerät gespeichert. Ein Reboot kostet 15 rote Sterne und bringt dich zurück zu Level 1.|Chaque labyrinthe est généré au hasard et 3 % plus difficile que le précédent. Votre progression est enregistrée sur cet appareil. Redémarrer coûte 15 étoiles rouges et vous ramène au niveau 1.|미로는 매번 무작위로 생성되고 이전보다 3% 더 어려워져요. 진행 상황은 이 기기에 저장돼요. 리부트는 빨간 별 15개를 쓰고 레벨 1로 돌아가요.|Każdy labirynt jest losowy i o 3% trudniejszy od poprzedniego. Postęp zapisuje się na tym urządzeniu. Reset kosztuje 15 czerwonych gwiazdek i cofa cię do poziomu 1.
+Every maze is randomly generated and 3% harder than the last. Your place is saved on this device.|每个迷宫都随机生成，难度比上一个高3%。进度会保存在此设备上。|Cada laberinto se genera al azar y es un 3 % más difícil que el anterior. Tu progreso se guarda en este dispositivo.|Каждый лабиринт создаётся случайно и на 3% сложнее предыдущего. Прогресс сохраняется на этом устройстве.|迷路は毎回ランダムに生成され、3%ずつ難しくなります。進行状況はこの端末に保存されます。|Cada labirinto é gerado ao acaso e é 3% mais difícil que o anterior. Seu progresso fica salvo neste dispositivo.|Jedes Labyrinth wird zufällig erzeugt und ist 3 % schwerer als das vorige. Dein Fortschritt wird auf diesem Gerät gespeichert.|Chaque labyrinthe est généré au hasard et 3 % plus difficile que le précédent. Votre progression est enregistrée sur cet appareil.|미로는 매번 무작위로 생성되고 이전보다 3% 더 어려워져요. 진행 상황은 이 기기에 저장돼요.|Każdy labirynt jest losowy i o 3% trudniejszy od poprzedniego. Postęp zapisuje się na tym urządzeniu.
 Building the next maze…|正在生成下一个迷宫…|Creando el siguiente laberinto…|Создаём следующий лабиринт…|次の迷路を作成中…|Criando o próximo labirinto…|Nächstes Labyrinth entsteht…|Création du labyrinthe suivant…|다음 미로를 만드는 중…|Tworzenie kolejnego labiryntu…
 Got it|明白了|Entendido|Понятно|わかった|Entendi|Alles klar|Compris|알겠어요|Jasne
 Level {n}|第 {n} 关|Nivel {n}|Уровень {n}|レベル {n}|Fase {n}|Level {n}|Niveau {n}|레벨 {n}|Poziom {n}
 Par|标准杆|Par|Пар|パー|Par|Par|Par|파|Par
-Filled|格数|Casillas|Клетки|マス|Blocos|Felder|Cases|칸|Pola
+Tiles used|已用格数|Casillas usadas|Пройдено клеток|使ったマス|Blocos usados|Felder benutzt|Cases utilisées|사용한 칸|Zużyte pola
+Perfect|完美|Perfecto|Идеал|パーフェクト|Perfeito|Perfekt|Parfait|퍼펙트|Ideał
 Step|步骤|Paso|Шаг|ステップ|Etapa|Schritt|Étape|단계|Krok
 Tutorial|教程|Tutorial|Обучение|チュートリアル|Tutorial|Tutorial|Tutoriel|튜토리얼|Samouczek
-Practice|练习|Práctica|Практика|練習|Prática|Übung|Entraînement|연습|Ćwiczenie
-{n} {square/squares}|{n} 格|{n} {casilla/casillas}|{n} {клетка/клетки/клеток}|{n}マス|{n} {bloco/blocos}|{n} {Feld/Felder}|{n} {case/cases}|{n}칸|{n} {pole/pola/pól}
+Practice maze|练习迷宫|Laberinto de práctica|Тренировочный лабиринт|練習用の迷路|Labirinto de treino|Übungslabyrinth|Labyrinthe d’entraînement|연습 미로|Labirynt treningowy
+Practice only. This rating isn’t saved.|仅供练习，评分不会保存。|Solo es práctica. Esta puntuación no se guarda.|Это тренировка. Оценка не сохраняется.|これは練習です。評価は保存されません。|É só um treino. Esta avaliação não é salva.|Nur zur Übung. Diese Wertung wird nicht gespeichert.|C’est un entraînement. Ce score n’est pas enregistré.|연습이라 평가는 저장되지 않아요.|To tylko trening. Ta ocena nie jest zapisywana.
+{n} {tile/tiles}|{n} 格|{n} {casilla/casillas}|{n} {клетка/клетки/клеток}|{n}マス|{n} {bloco/blocos}|{n} {Feld/Felder}|{n} {case/cases}|{n}칸|{n} {pole/pola/pól}
 Best possible|最佳可能|Mejor posible|Лучший итог|狙えるベスト|Melhor possível|Bestenfalls|Au mieux|최선의 결과|Najlepszy możliwy
 Replay · Best possible|重玩 · 最佳可能|Repetición · Mejor posible|Повтор · Лучший итог|再プレイ · 狙えるベスト|Repetição · Melhor possível|Wiederholung · Bestenfalls|Nouvel essai · Au mieux|재도전 · 최선의 결과|Powtórka · Najlepszy możliwy
-Swipe or use arrow keys to reach the cup. Swipe into an adjacent wall to phase to the first floor beyond it. Filled counts the squares that fall behind you. Falling into a gap restarts this level.|滑动或使用方向键让球进洞。向相邻的墙滑动，即可穿到墙后的第一个格子。“格数”统计在你身后掉落的格子。掉进缺口会重新开始本关。|Desliza o usa las flechas para llegar al hoyo. Desliza hacia un muro contiguo para atravesarlo hasta la primera casilla del otro lado. «Casillas» cuenta las que caen tras de ti. Si caes en un hueco, el nivel se reinicia.|Смахивайте или используйте стрелки, чтобы попасть в лунку. Смахните в сторону соседней стены, чтобы пройти сквозь неё на первую клетку с другой стороны. «Клетки» показывает, сколько клеток упало позади вас. Падение в провал начинает уровень заново.|スワイプか矢印キーでカップを目指します。隣の壁に向かってスワイプすると、向こう側の最初のマスへすり抜けます。「マス」は通った後に落ちたマスの数です。穴に落ちるとレベルをやり直します。|Deslize ou use as setas para chegar ao buraco. Deslize contra uma parede ao lado para atravessá-la até o primeiro bloco do outro lado. “Blocos” conta os que caem atrás de você. Cair em um vão reinicia a fase.|Wische oder nutze die Pfeiltasten, um das Loch zu erreichen. Wische gegen eine angrenzende Wand, um auf das erste Feld dahinter zu gelangen. „Felder“ zählt die Felder, die hinter dir wegfallen. Fällst du in eine Lücke, beginnt das Level neu.|Glissez ou utilisez les flèches pour atteindre le trou. Glissez vers un mur voisin pour le traverser jusqu’à la première case derrière. « Cases » compte celles qui tombent derrière vous. Tomber dans le vide relance le niveau.|밀거나 방향키를 눌러 홀까지 가세요. 맞닿은 벽 쪽으로 밀면 벽 너머 첫 번째 칸으로 통과해요. ‘칸’은 지나온 뒤 떨어진 칸의 수예요. 빈칸에 빠지면 레벨을 다시 시작해요.|Przesuwaj lub używaj strzałek, aby dotrzeć do dołka. Przesuń w stronę sąsiedniej ściany, aby przeniknąć na pierwsze pole za nią. „Pola” to liczba pól, które spadły za tobą. Wpadnięcie w lukę zaczyna poziom od nowa.
-Roll to the blue flag. Walls stop the ball.|把球滚到蓝旗处。墙会挡住球。|Lleva la pelota hasta la bandera azul. Los muros la detienen.|Докатите мяч до синего флажка. Стены его останавливают.|青い旗までボールを転がそう。壁に当たると止まるよ。|Role a bola até a bandeira azul. As paredes param a bola.|Roll den Ball zur blauen Fahne. Wände stoppen ihn.|Faites rouler la balle jusqu’au drapeau bleu. Les murs l’arrêtent.|파란 깃발까지 공을 굴리세요. 벽에 닿으면 멈춰요.|Dotocz piłkę do niebieskiej flagi. Ściany ją zatrzymują.
+Swipe or use arrow keys to reach the cup. Swipe into an adjacent wall to pass through to the first tile beyond it. Tiles used counts the tiles that fall behind you. Falling into a gap restarts this level.|滑动或使用方向键让球进洞。向相邻的墙滑动，即可穿到墙后的第一个格子。“已用格数”统计在你身后掉落的格子。掉进缺口会重新开始本关。|Desliza o usa las flechas para llegar al hoyo. Desliza hacia un muro contiguo para atravesarlo hasta la primera casilla del otro lado. «Casillas usadas» cuenta las que caen tras de ti. Si caes en un hueco, el nivel se reinicia.|Смахивайте или используйте стрелки, чтобы попасть в лунку. Смахните в сторону соседней стены, чтобы пройти сквозь неё на первую клетку с другой стороны. «Пройдено клеток» показывает, сколько клеток упало позади вас. Падение в провал начинает уровень заново.|スワイプか矢印キーでカップを目指します。隣の壁に向かってスワイプすると、向こう側の最初のマスへすり抜けます。「使ったマス」は通った後に落ちたマスの数です。穴に落ちるとレベルをやり直します。|Deslize ou use as setas para chegar ao buraco. Deslize contra uma parede ao lado para atravessá-la até o primeiro bloco do outro lado. “Blocos usados” conta os que caem atrás de você. Cair em um vão reinicia a fase.|Wische oder nutze die Pfeiltasten, um das Loch zu erreichen. Wische gegen eine angrenzende Wand, um auf das erste Feld dahinter zu gelangen. „Felder benutzt“ zählt die Felder, die hinter dir wegfallen. Fällst du in eine Lücke, beginnt das Level neu.|Glissez ou utilisez les flèches pour atteindre le trou. Glissez vers un mur voisin pour le traverser jusqu’à la première case derrière. « Cases utilisées » compte celles qui tombent derrière vous. Tomber dans le vide relance le niveau.|밀거나 방향키를 눌러 홀까지 가세요. 맞닿은 벽 쪽으로 밀면 벽 너머 첫 번째 칸으로 통과해요. ‘사용한 칸’은 지나온 뒤 떨어진 칸의 수예요. 빈칸에 빠지면 레벨을 다시 시작해요.|Przesuwaj lub używaj strzałek, aby dotrzeć do dołka. Przesuń w stronę sąsiedniej ściany, aby przeniknąć na pierwsze pole za nią. „Zużyte pola” to liczba pól, które spadły za tobą. Wpadnięcie w lukę zaczyna poziom od nowa.
+Reach the blue flag. One swipe rolls the ball until it meets a wall or the cup.|目标是蓝旗。滑动一次，球会一直滚到墙边或进洞。|Llega a la bandera azul. Con un deslizamiento, la pelota rueda hasta un muro o el hoyo.|Цель — синий флажок. Одно смахивание катит мяч до стены или лунки.|青い旗を目指そう。1回のスワイプで、壁かカップに着くまで転がるよ。|Chegue à bandeira azul. Com um deslize, a bola rola até uma parede ou o buraco.|Dein Ziel ist die blaue Fahne. Einmal wischen und der Ball rollt bis zur Wand oder ins Loch.|Visez le drapeau bleu. Un seul glissement fait rouler la balle jusqu’à un mur ou au trou.|파란 깃발이 목표예요. 한 번 밀면 벽이나 홀에 닿을 때까지 굴러가요.|Cel to niebieska flaga. Jedno przesunięcie toczy piłkę aż do ściany lub dołka.
 Swipe right to roll|向右滑动来滚球|Desliza a la derecha para rodar|Смахните вправо, чтобы покатить мяч|右にスワイプして転がそう|Deslize para a direita para rolar|Nach rechts wischen, um zu rollen|Glissez à droite pour rouler|오른쪽으로 밀어 굴리세요|Przesuń w prawo, aby potoczyć piłkę
 Tiles fall behind you. Avoid the gaps.|格子会在你身后掉落。避开缺口。|Las casillas caen tras de ti. Evita los huecos.|Клетки позади вас падают. Избегайте провалов.|通ったマスは落ちるよ。穴に気をつけよう。|Os blocos caem atrás de você. Evite os vãos.|Felder fallen hinter dir weg. Meide die Lücken.|Les cases tombent derrière vous. Évitez les vides.|지나온 칸은 떨어져요. 빈칸을 피하세요.|Pola za tobą spadają. Omijaj luki.
 Swipe up to the corner|向上滑动到拐角|Desliza hacia arriba hasta la esquina|Смахните вверх до угла|上にスワイプして角まで進もう|Deslize para cima até o canto|Nach oben bis zur Ecke wischen|Glissez vers le haut jusqu’au coin|위로 밀어 모서리까지 가세요|Przesuń w górę aż do rogu
-Filled counts the squares that fall.|“格数”统计掉落的格子。|«Casillas» cuenta las que caen.|«Клетки» — это число упавших клеток.|「マス」は落ちたマスの数だよ。|“Blocos” conta os que caem.|„Felder“ zählt die gefallenen Felder.|« Cases » compte celles qui tombent.|‘칸’은 떨어진 칸의 수예요.|„Pola” to liczba pól, które spadły.
+Every tile you leave counts as used. Use as few as you can.|离开的每个格子都计入已用格数，越少越好。|Cada casilla que dejas atrás cuenta como usada. Usa las menos posibles.|Каждая покинутая клетка идёт в счёт. Чем их меньше, тем лучше.|離れたマスは全部「使ったマス」に数えるよ。少ないほどいいよ。|Cada bloco que você deixa para trás conta como usado. Use o mínimo possível.|Jedes Feld, das du verlässt, zählt als benutzt. Nimm so wenige wie möglich.|Chaque case quittée compte comme utilisée. Utilisez-en le moins possible.|떠난 칸은 모두 ‘사용한 칸’에 더해져요. 적을수록 좋아요.|Każde opuszczone pole liczy się jako zużyte. Zużyj ich jak najmniej.
 Swipe left to the wall|向左滑动到墙边|Desliza a la izquierda hasta el muro|Смахните влево до стены|左にスワイプして壁まで進もう|Deslize para a esquerda até a parede|Nach links bis zur Wand wischen|Glissez à gauche jusqu’au mur|왼쪽으로 밀어 벽까지 가세요|Przesuń w lewo aż do ściany
-Swipe into a wall to pass through it.|向墙滑动即可穿过去。|Desliza hacia un muro para atravesarlo.|Смахните в сторону стены, чтобы пройти сквозь неё.|壁に向かってスワイプすると、すり抜けられるよ。|Deslize contra uma parede para atravessá-la.|Wische gegen eine Wand, um hindurchzugehen.|Glissez vers un mur pour le traverser.|벽 쪽으로 밀면 벽을 통과해요.|Przesuń w stronę ściany, aby przez nią przeniknąć.
+Right beside a wall, swipe into it to pass through to the glowing tile.|球紧贴墙时，向墙滑动即可穿到发光的格子。|Junto a un muro, desliza hacia él para atravesarlo hasta la casilla iluminada.|Если мяч вплотную к стене, смахните в её сторону, и он пройдёт на светящуюся клетку.|壁にくっついているときに壁へスワイプすると、光るマスまですり抜けるよ。|Encostado em uma parede, deslize contra ela para atravessar até o bloco iluminado.|Liegt der Ball direkt an einer Wand, wische dagegen. Er landet auf dem leuchtenden Feld.|Contre un mur, glissez vers lui pour le traverser jusqu’à la case lumineuse.|벽 바로 옆에서 벽 쪽으로 밀면 벽을 통과해 빛나는 칸에 도착해요.|Tuż przy ścianie przesuń w jej stronę, aby przeniknąć na świecące pole.
 Swipe left again to phase|再次向左滑动穿墙|Desliza otra vez a la izquierda para atravesarlo|Ещё раз смахните влево|もう一度左にスワイプしてすり抜けよう|Deslize de novo para a esquerda para atravessar|Nochmal nach links wischen, um durch die Wand zu gehen|Glissez encore à gauche pour le traverser|다시 왼쪽으로 밀어 벽을 통과하세요|Przesuń jeszcze raz w lewo, aby przeniknąć
-The ball lands just beyond the wall.|球会落在墙的另一侧。|La pelota aterriza justo detrás del muro.|Мяч оказывается сразу за стеной.|ボールは壁のすぐ向こうに出るよ。|A bola para logo depois da parede.|Der Ball landet direkt hinter der Wand.|La balle atterrit juste derrière le mur.|공은 벽 바로 너머에 도착해요.|Piłka ląduje tuż za ścianą.
+However thick the wall, passing through uses just one tile.|墙再厚，穿过去也只用一个格子。|Por grueso que sea el muro, atravesarlo solo usa una casilla.|Какой бы толстой ни была стена, проход сквозь неё тратит всего одну клетку.|どんなに厚い壁でも、すり抜けに使うのは1マスだけだよ。|Por mais grossa que seja a parede, atravessá-la usa só um bloco.|Egal wie dick die Wand ist: Hindurchgehen kostet nur ein Feld.|Quelle que soit l’épaisseur du mur, le traverser n’utilise qu’une case.|벽이 아무리 두꺼워도 통과할 때는 한 칸만 써요.|Bez względu na grubość ściany przeniknięcie zużywa tylko jedno pole.
 Swipe down to sink the ball|向下滑动让球进洞|Desliza hacia abajo para meter la pelota|Смахните вниз, чтобы загнать мяч в лунку|下にスワイプしてカップに入れよう|Deslize para baixo para acertar o buraco|Nach unten wischen, um den Ball einzulochen|Glissez vers le bas pour rentrer la balle|아래로 밀어 공을 홀에 넣으세요|Przesuń w dół, aby wbić piłkę do dołka
-No path there. Follow the blue arrows.|那边走不通。请跟随蓝色箭头。|Por ahí no hay paso. Sigue las flechas azules.|Там нет пути. Следуйте за синими стрелками.|そちらには進めないよ。青い矢印に従おう。|Não há caminho por aí. Siga as setas azuis.|Da geht es nicht weiter. Folge den blauen Pfeilen.|Pas de passage par là. Suivez les flèches bleues.|그쪽으로는 갈 수 없어요. 파란 화살표를 따라가세요.|Tędy nie przejdziesz. Kieruj się niebieskimi strzałkami.
+No landing tile in that direction.|那个方向没有可以落脚的格子。|No hay casilla donde aterrizar en esa dirección.|В той стороне некуда приземлиться.|その方向には着地できるマスがないよ。|Não há bloco onde parar nessa direção.|In dieser Richtung gibt es kein Feld zum Landen.|Aucune case où atterrir dans cette direction.|그쪽에는 도착할 칸이 없어요.|W tym kierunku nie ma pola do lądowania.
 Rolling…|滚动中…|Rodando…|Катится…|転がっているよ…|Rolando…|Rollt…|Ça roule…|굴러가는 중…|Toczy się…
 Phasing through…|穿墙中…|Atravesando…|Сквозь стену…|すり抜け中…|Atravessando…|Durch die Wand…|À travers le mur…|통과하는 중…|Przenikanie…
 No route left. Restart to try again.|无路可走了。重新开始再试一次。|No quedan rutas. Reinicia.|Путей не осталось. Начните заново.|もう道がないよ。やり直そう。|Não há mais caminho. Reinicie.|Kein Weg mehr übrig. Starte neu.|Plus aucun chemin. Recommencez.|남은 길이 없어요. 다시 시작하세요.|Nie ma już drogi. Zacznij od nowa.
-Fell through! Restarting…|掉下去了！重新开始…|¡Te caíste! Reiniciando…|Мяч упал! Начинаем заново…|落ちちゃった！やり直すよ…|Caiu! Reiniciando…|Runtergefallen! Neustart…|Tombé ! On recommence…|떨어졌어요! 다시 시작해요…|Piłka spadła! Zaczynamy od nowa…
+That tile had already fallen! Tiles drop once you leave them.|那个格子已经掉落了！格子在你离开后就会掉落。|¡Esa casilla ya había caído! Las casillas caen cuando las dejas.|Эта клетка уже упала! Клетки падают, когда вы их покидаете.|そのマスはもう落ちていたよ！マスは離れると落ちるよ。|Esse bloco já tinha caído! Os blocos caem quando você sai deles.|Dieses Feld war schon weggefallen! Felder fallen, sobald du sie verlässt.|Cette case était déjà tombée ! Les cases tombent dès que vous les quittez.|이미 떨어진 칸이에요! 칸은 떠나면 바로 떨어져요.|To pole już spadło! Pola spadają, gdy je opuszczasz.
+That tile had already fallen! Try this step again.|那个格子已经掉落了！再试一次这一步。|¡Esa casilla ya había caído! Repite este paso.|Эта клетка уже упала! Повторите этот шаг.|そのマスはもう落ちていたよ！このステップをもう一度やってみよう。|Esse bloco já tinha caído! Tente esta etapa de novo.|Dieses Feld war schon weggefallen! Versuch den Schritt noch einmal.|Cette case était déjà tombée ! Réessayez cette étape.|이미 떨어진 칸이에요! 이 단계를 다시 해 보세요.|To pole już spadło! Spróbuj tego kroku jeszcze raz.
+Perfect rating no longer possible. Restart for another chance.|已无法获得完美评分。重新开始可再试一次。|Ya no puedes lograr la puntuación perfecta. Reinicia para intentarlo de nuevo.|Идеальная оценка уже недоступна. Начните заново, чтобы попробовать ещё раз.|パーフェクト評価はもう狙えないよ。やり直せばもう一度挑戦できるよ。|A avaliação perfeita não é mais possível. Reinicie para tentar de novo.|Die perfekte Wertung ist nicht mehr möglich. Starte neu für eine weitere Chance.|Le score parfait n’est plus possible. Recommencez pour retenter votre chance.|이제 퍼펙트 평가는 받을 수 없어요. 다시 시작하면 또 도전할 수 있어요.|Idealna ocena nie jest już możliwa. Zacznij od nowa, aby spróbować jeszcze raz.
+No arrows this time. Some walls are thicker.|这次没有箭头，有些墙更厚。|Esta vez no hay flechas y algunos muros son más gruesos.|Теперь без стрелок. Некоторые стены толще.|今度は矢印なし。厚い壁もあるよ。|Desta vez não há setas, e algumas paredes são mais grossas.|Diesmal ohne Pfeile. Manche Wände sind dicker.|Cette fois, pas de flèches. Certains murs sont plus épais.|이번에는 화살표가 없어요. 더 두꺼운 벽도 있어요.|Tym razem bez strzałek. Niektóre ściany są grubsze.
+Reach the cup with as few tiles as you can|用尽可能少的格子进洞|Llega al hoyo usando las menos casillas posibles|Дойдите до лунки, потратив как можно меньше клеток|できるだけ少ないマスでカップを目指そう|Chegue ao buraco usando o mínimo de blocos|Erreiche das Loch mit möglichst wenigen Feldern|Atteignez le trou avec le moins de cases possible|최대한 적은 칸으로 홀까지 가세요|Dotrzyj do dołka, zużywając jak najmniej pól
+Hint|提示|Pista|Подсказка|ヒント|Dica|Tipp|Indice|힌트|Podpowiedź
 In the cup!|进洞！|¡En el hoyo!|В лунке!|カップイン！|No buraco!|Eingelocht!|Dans le trou !|홀인!|W dołku!
 Perfect!|完美！|¡Perfecto!|Идеально!|パーフェクト！|Perfeito!|Perfekt!|Parfait !|완벽해요!|Idealnie!
 Eagle!|老鹰球！|¡Eagle!|Игл!|イーグル！|Eagle!|Eagle!|Eagle !|이글!|Eagle!
@@ -2289,18 +2459,17 @@ Tutorial complete!|教程完成！|¡Tutorial completado!|Обучение за�
 Level complete!|过关了！|¡Nivel superado!|Уровень пройден!|レベルクリア！|Fase concluída!|Level geschafft!|Niveau terminé !|레벨 완료!|Poziom ukończony!
 Course complete!|全部通关！|¡Recorrido completado!|Все уровни пройдены!|全レベルクリア！|Percurso concluído!|Alle Level geschafft!|Parcours terminé !|모든 레벨 완료!|Wszystkie poziomy ukończone!
 Minimum reached|已达最少格数|Mínimo alcanzado|Минимум достигнут|最少マス達成|Mínimo atingido|Minimum erreicht|Minimum atteint|최소 칸 달성|Osiągnięto minimum
-Fill {n} {square/squares} for three red stars|用 {n} 格进洞，即可获得三颗红星|Termina con {n} {casilla/casillas} para ganar tres estrellas rojas|Пройдите за {n} {клетку/клетки/клеток} и получите три красные звезды|{n}マスでクリアすると赤い星を3つ獲得|Termine com {n} {bloco/blocos} para ganhar três estrelas vermelhas|Mit {n} {Feld/Feldern} gibt es drei rote Sterne|Terminez en {n} {case/cases} pour gagner trois étoiles rouges|{n}칸으로 완료하면 빨간 별 3개를 받아요|Ukończ z {n} {polem/polami} i zdobądź trzy czerwone gwiazdki
+Use only {n} {tile/tiles} for three red stars|用 {n} 格进洞，即可获得三颗红星|Termina con {n} {casilla/casillas} para ganar tres estrellas rojas|Пройдите за {n} {клетку/клетки/клеток} и получите три красные звезды|{n}マスでクリアすると赤い星を3つ獲得|Termine com {n} {bloco/blocos} para ganhar três estrelas vermelhas|Mit {n} {Feld/Feldern} gibt es drei rote Sterne|Terminez en {n} {case/cases} pour gagner trois étoiles rouges|{n}칸으로 완료하면 빨간 별 3개를 받아요|Ukończ z {n} {polem/polami} i zdobądź trzy czerwone gwiazdki
 Original rating|原评分|Puntuación original|Исходная оценка|元の評価|Avaliação original|Ursprüngliche Wertung|Score d’origine|기존 평가|Pierwotna ocena
-You filled {n} {square/squares}. Your first finish on each level sets its rating. Find the shortest route to earn three red stars.|你用了 {n} 格。每关的评分由首次通关决定。找到最短路线即可获得三颗红星。|Usaste {n} {casilla/casillas}. Tu primera victoria en cada nivel fija su puntuación. Encuentra la ruta más corta para ganar tres estrellas rojas.|Вы прошли за {n} {клетку/клетки/клеток}. Первое прохождение уровня определяет его оценку. Найдите кратчайший путь и получите три красные звезды.|{n}マスでクリアしました。評価は各レベルの初クリアで決まります。最短ルートを見つけて赤い星を3つ獲得しよう。|Você usou {n} {bloco/blocos}. A primeira vitória em cada fase define a avaliação. Encontre a rota mais curta para ganhar três estrelas vermelhas.|Du hast {n} {Feld/Felder} gebraucht. Dein erster Abschluss legt die Wertung eines Levels fest. Finde den kürzesten Weg und verdiene drei rote Sterne.|Vous avez utilisé {n} {case/cases}. Votre première réussite fixe le score de chaque niveau. Trouvez le trajet le plus court pour gagner trois étoiles rouges.|{n}칸을 썼어요. 각 레벨의 평가는 처음 완료할 때 정해져요. 가장 짧은 길을 찾아 빨간 별 3개를 받으세요.|Zużyto {n} {pole/pola/pól}. Pierwsze ukończenie poziomu ustala jego ocenę. Znajdź najkrótszą drogę i zdobądź trzy czerwone gwiazdki.
 Play Level {n}|开始第 {n} 关|Jugar al nivel {n}|Начать уровень {n}|レベル {n} をプレイ|Jogar a fase {n}|Level {n} spielen|Jouer au niveau {n}|레벨 {n} 시작하기|Zagraj w poziom {n}
 Back to Level {n}|回到第 {n} 关|Volver al nivel {n}|Вернуться на уровень {n}|レベル {n} に戻る|Voltar à fase {n}|Zurück zu Level {n}|Revenir au niveau {n}|레벨 {n} 계속하기|Wróć do poziomu {n}
 Next level|下一关|Siguiente nivel|Следующий уровень|次のレベル|Próxima fase|Nächstes Level|Niveau suivant|다음 레벨|Następny poziom
 Replay|重玩|Repetir|Сыграть ещё раз|もう一度プレイ|Jogar de novo|Nochmal spielen|Rejouer|다시 하기|Zagraj ponownie
 Replay level|重玩本关|Repetir nivel|Сыграть ещё раз|レベルを再プレイ|Repetir fase|Level wiederholen|Rejouer le niveau|레벨 다시 하기|Powtórz poziom
 Replay tutorial|重玩教程|Repetir tutorial|Повторить обучение|チュートリアルを再プレイ|Repetir tutorial|Tutorial wiederholen|Rejouer le tutoriel|튜토리얼 다시 보기|Powtórz samouczek
-Original filled|原格数|Casillas originales|Клеток исходно|元のマス|Blocos originais|Felder zuerst|Cases d’origine|기존 칸|Pola pierwotnie
-Replay filled|本次格数|Casillas esta vez|Клеток сейчас|今回のマス|Blocos desta vez|Felder diesmal|Cases cette fois|이번 칸|Pola tym razem
-Total filled|总格数|Casillas en total|Всего клеток|合計マス|Total de blocos|Felder insgesamt|Cases au total|총 칸|Pola łącznie
+Original tiles|原格数|Casillas originales|Клеток исходно|元のマス|Blocos originais|Felder zuerst|Cases d’origine|기존 칸|Pola pierwotnie
+Replay tiles|本次格数|Casillas esta vez|Клеток сейчас|今回のマス|Blocos desta vez|Felder diesmal|Cases cette fois|이번 칸|Pola tym razem
+Total tiles|总格数|Casillas en total|Всего клеток|合計マス|Total de blocos|Felder insgesamt|Cases au total|총 칸|Pola łącznie
 {n} of {total} complete|已完成 {n} / {total}|{n} de {total} completados|Пройдено {n} из {total}|{n} / {total} クリア|{n} de {total} concluídas|{n} von {total} geschafft|{n} sur {total} terminés|{total}개 중 {n}개 완료|Ukończono {n} z {total}
 All {n} cleared|已通过全部 {n} 关|{n} completados|Все {n} пройдены|全{n}レベルクリア|{n} concluídas|Alle {n} geschafft|{n} terminés|{n}개 모두 완료|Ukończono {n}
 Clear each level to unlock the next.|完成当前关卡即可解锁下一关。|Supera cada nivel para desbloquear el siguiente.|Пройдите уровень, чтобы открыть следующий.|クリアすると次のレベルが開きます。|Conclua cada fase para liberar a próxima.|Schließe ein Level ab, um das nächste freizuschalten.|Terminez chaque niveau pour débloquer le suivant.|레벨을 완료하면 다음 레벨이 열립니다.|Ukończ poziom, aby odblokować kolejny.
@@ -2319,22 +2488,28 @@ Reborn|已重生|Renacido|Сброшен|リバース|Renascida|Neu offen|À ref
 Roll to the cup|滚向球洞|Rueda hasta el hoyo|Катитесь к лунке|カップまで転がそう|Role até o buraco|Roll zum Loch|Roulez jusqu’au trou|홀까지 굴리기|Tocz do dołka
 Swipe in a straight line. The ball rolls until it hits a wall or reaches the cup.|沿直线滑动。球会一直滚动，直到撞墙或进洞。|Desliza en línea recta. La pelota rueda hasta chocar con un muro o llegar al hoyo.|Смахните по прямой. Мяч катится, пока не упрётся в стену или не попадёт в лунку.|まっすぐスワイプします。ボールは壁に当たるか、カップに入るまで転がります。|Deslize em linha reta. A bola rola até bater em uma parede ou chegar ao buraco.|Wische in eine gerade Richtung. Der Ball rollt, bis er eine Wand oder das Loch erreicht.|Glissez en ligne droite. La balle roule jusqu’à un mur ou jusqu’au trou.|한 방향으로 곧게 미세요. 공은 벽에 부딪히거나 홀에 들어갈 때까지 굴러가요.|Przesuń w linii prostej. Piłka toczy się, aż trafi na ścianę lub do dołka.
 Phase through walls|穿过墙壁|Atraviesa muros|Проходите сквозь стены|壁をすり抜けよう|Atravesse paredes|Geh durch Wände|Traversez les murs|벽 통과하기|Przenikaj przez ściany
-When the ball is touching a wall, swipe into it to land on the first tile on the other side.|球贴着墙时，向墙滑动，就会落到墙另一侧的第一个格子。|Cuando la pelota toque un muro, desliza hacia él para pasar a la primera casilla del otro lado.|Когда мяч касается стены, смахните в её сторону, и он окажется на первой клетке с другой стороны.|ボールが壁に接しているとき、壁に向かってスワイプすると、反対側の最初のマスに移動します。|Quando a bola estiver encostada em uma parede, deslize contra ela para passar ao primeiro bloco do outro lado.|Berührt der Ball eine Wand, wische dagegen. Er landet auf dem ersten Feld dahinter.|Quand la balle touche un mur, glissez vers lui pour atterrir sur la première case de l’autre côté.|공이 벽에 닿아 있을 때 벽 쪽으로 밀면 반대편 첫 번째 칸으로 이동해요.|Gdy piłka dotyka ściany, przesuń w jej stronę, aby wylądować na pierwszym polu po drugiej stronie.
+When the ball is right beside a wall, swipe into it. It passes through the whole wall, however thick, and lands on the first tile beyond.|球紧贴墙时，向墙滑动。无论墙有多厚，球都会穿过去，落在墙后的第一个格子上。|Cuando la pelota esté junto a un muro, desliza hacia él. Lo atraviesa entero, por grueso que sea, y aterriza en la primera casilla del otro lado.|Когда мяч стоит вплотную к стене, смахните в её сторону. Он пройдёт сквозь неё, какой бы толстой она ни была, и окажется на первой клетке за ней.|ボールが壁に接しているとき、壁に向かってスワイプします。壁がどんなに厚くてもすり抜けて、向こう側の最初のマスに着地します。|Quando a bola estiver encostada em uma parede, deslize contra ela. A bola atravessa a parede inteira, por mais grossa que seja, e para no primeiro bloco do outro lado.|Liegt der Ball direkt an einer Wand, wische dagegen. Er geht hindurch, egal wie dick sie ist, und landet auf dem ersten Feld dahinter.|Quand la balle touche un mur, glissez vers lui. Elle le traverse entièrement, quelle que soit son épaisseur, et atterrit sur la première case derrière.|공이 벽 바로 옆에 있을 때 벽 쪽으로 미세요. 벽이 아무리 두꺼워도 통과해 벽 너머 첫 번째 칸에 도착해요.|Gdy piłka dotyka ściany, przesuń w jej stronę. Przeniknie przez całą ścianę, bez względu na grubość, i wyląduje na pierwszym polu za nią.
 Watch your path|留意路线|Vigila tu camino|Следите за путём|通り道に注意|Cuidado com o caminho|Achte auf deinen Weg|Surveillez votre chemin|지나온 길 조심하기|Uważaj na drogę
 Tiles fall away behind you. Rolling or phasing into a gap restarts the level.|身后的格子会掉落。滚进或穿进缺口都会重新开始本关。|Las casillas caen tras de ti. Si la pelota cae en un hueco, el nivel se reinicia.|Клетки позади вас падают. Если мяч попадёт в провал, уровень начнётся заново.|通ったマスは落ちていきます。穴に転がり込んだり、すり抜けて落ちたりするとやり直しです。|Os blocos caem atrás de você. Se a bola cair em um vão, a fase reinicia.|Felder fallen hinter dir weg. Landet der Ball in einer Lücke, beginnt das Level neu.|Les cases tombent derrière vous. Si la balle tombe dans un vide, le niveau recommence.|지나온 칸은 떨어져요. 굴러가거나 벽을 통과하다 빈칸에 빠지면 레벨을 다시 시작해요.|Pola za tobą spadają. Jeśli piłka wpadnie w lukę, poziom zacznie się od nowa.
 Star targets|星级目标|Objetivos de estrellas|Цели по звёздам|星の目標|Metas de estrelas|Sternziele|Objectifs d’étoiles|별 목표|Progi gwiazdek
-Each fallen square adds one to Filled. Reach the cup with the fewest squares for three red stars.|每掉落一个格子，“格数”就加一。用最少的格数进洞，即可获得三颗红星。|Cada casilla que cae suma 1 a «Casillas». Llega al hoyo con el mínimo para ganar tres estrellas rojas.|Каждая упавшая клетка прибавляет единицу к счётчику «Клетки». Доберитесь до лунки с наименьшим числом и получите три красные звезды.|マスが1つ落ちるたびに「マス」が1増えます。最少のマスでカップに入れると赤い星を3つ獲得。|Cada bloco que cai soma 1 em “Blocos”. Chegue ao buraco com o mínimo para ganhar três estrelas vermelhas.|Jedes gefallene Feld erhöht „Felder“ um eins. Erreiche das Loch mit den wenigsten Feldern und verdiene drei rote Sterne.|Chaque case tombée ajoute 1 à « Cases ». Atteignez le trou avec le minimum pour gagner trois étoiles rouges.|칸이 하나 떨어질 때마다 ‘칸’이 1씩 늘어요. 가장 적은 칸으로 홀에 들어가면 빨간 별 3개를 받아요.|Każde pole, które spadnie, dodaje jeden do licznika „Pola”. Dotrzyj do dołka z najmniejszą liczbą, aby zdobyć trzy czerwone gwiazdki.
+Every tile you leave behind adds one to Tiles used, even when you pass through a wall. Shortcuts through walls save tiles.|每离开一个格子，“已用格数”就加一，穿墙时也一样。穿墙抄近路可以节省格子。|Cada casilla que dejas atrás suma 1 a «Casillas usadas», también al atravesar un muro. Los atajos a través de los muros ahorran casillas.|Каждая покинутая клетка прибавляет единицу к счётчику «Пройдено клеток», даже при проходе сквозь стену. Короткий путь сквозь стены экономит клетки.|マスを離れるたびに「使ったマス」が1増えます。壁をすり抜けるときも同じです。壁を抜けて近道すればマスを節約できます。|Cada bloco que você deixa para trás soma 1 em “Blocos usados”, mesmo ao atravessar uma parede. Atalhos pelas paredes economizam blocos.|Jedes Feld, das du verlässt, erhöht „Felder benutzt“ um eins, auch beim Gang durch eine Wand. Abkürzungen durch Wände sparen Felder.|Chaque case quittée ajoute 1 à « Cases utilisées », même en traversant un mur. Couper à travers les murs économise des cases.|칸을 떠날 때마다 ‘사용한 칸’이 1씩 늘어요. 벽을 통과할 때도 마찬가지예요. 벽을 뚫고 가로지르면 칸을 아낄 수 있어요.|Każde opuszczone pole dodaje jeden do licznika „Zużyte pola”, także przy przenikaniu przez ścianę. Skróty przez ściany oszczędzają pola.
 The stars above the maze show the best finish still possible on your route.|迷宫上方的星星表示当前路线还能达到的最好成绩。|Las estrellas sobre el laberinto muestran el mejor final aún posible en tu ruta.|Звёзды над лабиринтом показывают лучший результат, который ещё возможен на вашем пути.|迷路の上の星は、今のルートでまだ狙える最高の評価です。|As estrelas acima do labirinto mostram o melhor resultado ainda possível na sua rota.|Die Sterne über dem Labyrinth zeigen das beste Ergebnis, das auf deinem Weg noch möglich ist.|Les étoiles au-dessus du labyrinthe indiquent le meilleur résultat encore possible sur votre trajet.|미로 위의 별은 지금 경로에서 아직 가능한 최고 결과를 보여 줘요.|Gwiazdki nad labiryntem pokazują najlepszy wynik, jaki wciąż możesz osiągnąć na tej trasie.
-Spend red stars on balls, Rebirth or Reboot. Yellow stars only show your rating.|红星可以用来购买球、重生或重启。黄星仅代表评分。|Usa las estrellas rojas para comprar pelotas, renacer o hacer un reinicio total. Las amarillas solo indican tu puntuación.|Красные звёзды можно тратить на мячи, возрождение и перезапуск. Жёлтые показывают только оценку.|赤い星はボール、リバース、リブートに使えます。黄色い星は評価のみです。|Use estrelas vermelhas para comprar bolas, renascer ou fazer um reinício total. As amarelas só indicam sua avaliação.|Rote Sterne kannst du für Bälle, Wiedergeburt oder Reboot ausgeben. Gelbe Sterne zeigen nur deine Wertung.|Dépensez vos étoiles rouges en balles, en Renaissance ou pour redémarrer. Les jaunes indiquent seulement votre score.|빨간 별로 공을 사거나 환생 또는 리부트할 수 있어요. 노란 별은 평가만 나타내요.|Czerwone gwiazdki wydajesz na piłki, odrodzenie lub reset. Żółte pokazują tylko ocenę.
-Your first finish unlocks the next level and sets the rating. Free replays keep your original rating and give no extra stars. Rebirth costs 1 red star and resets your rating.|首次通关会解锁下一关并确定评分。免费重玩会保留原评分，不会额外获得星星。重生消耗 1 颗红星，并重置评分。|Tu primera victoria desbloquea el siguiente nivel y fija la puntuación. Repetir es gratis: conservas tu puntuación y no ganas más estrellas. Renacer cuesta 1 estrella roja y reinicia tu puntuación.|Первое прохождение открывает следующий уровень и определяет оценку. Бесплатный повтор сохраняет оценку и не даёт дополнительных звёзд. Возрождение стоит 1 красную звезду и сбрасывает оценку.|初クリアで次のレベルが開き、評価が決まります。再プレイは無料。元の評価が残り、星は追加されません。リバースは赤い星1つで評価をリセットします。|Sua primeira vitória libera a próxima fase e define a avaliação. Jogar de novo é grátis, mas a avaliação não muda e você não ganha mais estrelas. Renascer custa 1 estrela vermelha e zera a avaliação.|Dein erster Abschluss schaltet das nächste Level frei und legt die Wertung fest. Kostenlose Wiederholungen behalten die Wertung und bringen keine weiteren Sterne. Wiedergeburt kostet 1 roten Stern und setzt die Wertung zurück.|Votre première réussite débloque le niveau suivant et fixe votre score. Rejouer est gratuit, sans changer de score ni gagner d’étoiles. La Renaissance coûte 1 étoile rouge et remet le score à zéro.|처음 완료하면 다음 레벨이 열리고 평가가 정해져요. 무료 재도전은 기존 평가를 유지하며 별을 추가로 주지 않아요. 환생은 빨간 별 1개를 쓰고 평가를 초기화해요.|Pierwsze ukończenie odblokowuje kolejny poziom i ustala ocenę. Darmowa powtórka zachowuje ocenę i nie daje kolejnych gwiazdek. Odrodzenie kosztuje 1 czerwoną gwiazdkę i zeruje ocenę.
+Perfect is the fewest tiles possible. Par is the most that still earns three stars.|“完美”是最少的格数。“标准杆”是仍可获得三颗星的最多格数。|«Perfecto» es el mínimo de casillas posible. «Par» es el máximo que aún da tres estrellas.|«Идеал» — наименьшее возможное число клеток. «Пар» — наибольшее, при котором ещё дают три звезды.|「パーフェクト」は最少のマス数、「パー」は星3つをもらえる最大のマス数です。|“Perfeito” é o mínimo de blocos possível. “Par” é o máximo que ainda rende três estrelas.|„Perfekt“ ist die kleinstmögliche Zahl an Feldern. „Par“ ist die höchste, die noch drei Sterne bringt.|« Parfait » est le minimum de cases possible. « Par » est le maximum qui rapporte encore trois étoiles.|‘퍼펙트’는 가능한 가장 적은 칸 수예요. ‘파’는 별 3개를 받을 수 있는 가장 많은 칸 수예요.|„Ideał” to najmniejsza możliwa liczba pól. „Par” to największa, która daje jeszcze trzy gwiazdki.
+Red stars are for a perfect finish. Spend them on balls, Rebirth or Reboot.|红星代表完美通关，可用来购买球、重生或重启。|Las estrellas rojas premian un final perfecto. Gástalas en pelotas, renacer o un reinicio total.|Красные звёзды дают за идеальный результат. Их можно тратить на мячи, возрождение и перезапуск.|赤い星はパーフェクトの証です。ボール、リバース、リブートに使えます。|As estrelas vermelhas premiam um final perfeito. Use-as para comprar bolas, renascer ou fazer um reinício total.|Rote Sterne gibt es für einen perfekten Abschluss. Gib sie für Bälle, Wiedergeburt oder Reboot aus.|Les étoiles rouges récompensent un score parfait. Dépensez-les en balles, en Renaissance ou pour redémarrer.|빨간 별은 퍼펙트 보상이에요. 공을 사거나 환생, 리부트에 쓸 수 있어요.|Czerwone gwiazdki są za idealny wynik. Wydasz je na piłki, odrodzenie lub reset.
+Yellow stars only show your rating. They can’t be spent.|黄星仅代表评分，不能消费。|Las estrellas amarillas solo indican tu puntuación. No se pueden gastar.|Жёлтые звёзды показывают только оценку. Потратить их нельзя.|黄色い星は評価を表すだけで、使うことはできません。|As estrelas amarelas só indicam sua avaliação. Não dá para gastá-las.|Gelbe Sterne zeigen nur deine Wertung. Ausgeben kannst du sie nicht.|Les étoiles jaunes indiquent seulement votre score. Elles ne se dépensent pas.|노란 별은 평가만 나타내며 쓸 수 없어요.|Żółte gwiazdki pokazują tylko ocenę. Nie można ich wydać.
+Your first finish locks a level’s rating. Until then, restart as often as you like.|首次通关会锁定该关评分。在那之前可以随意重新开始。|Tu primera victoria fija la puntuación del nivel. Hasta entonces, reinicia cuanto quieras.|Первое прохождение закрепляет оценку уровня. До этого начинайте заново сколько угодно.|評価は各レベルの初クリアで確定します。それまでは何度でもやり直せます。|Sua primeira vitória trava a avaliação da fase. Até lá, reinicie quantas vezes quiser.|Dein erster Abschluss legt die Wertung eines Levels fest. Bis dahin kannst du beliebig oft neu starten.|Votre première réussite fixe le score du niveau. Avant cela, recommencez autant que vous voulez.|각 레벨의 평가는 처음 완료할 때 확정돼요. 그 전에는 얼마든지 다시 시작할 수 있어요.|Pierwsze ukończenie ustala ocenę poziomu. Do tego czasu zaczynaj od nowa, ile chcesz.
+Free retry|免费重试|Gratis|Бесплатно|無料|Grátis|Kostenlos|Gratuit|무료|Za darmo
+Starts the level again. It never costs stars or changes a saved rating.|从头开始本关。不消耗星星，也不会改变已保存的评分。|Vuelve a empezar el nivel. No cuesta estrellas ni cambia una puntuación guardada.|Начинает уровень заново. Не стоит звёзд и не меняет сохранённую оценку.|レベルを最初からやり直します。星は使わず、保存済みの評価も変わりません。|Começa a fase de novo. Não custa estrelas nem muda uma avaliação salva.|Startet das Level von vorn. Kostet keine Sterne und ändert keine gespeicherte Wertung.|Relance le niveau. Ne coûte aucune étoile et ne change pas un score enregistré.|레벨을 처음부터 다시 시작해요. 별이 들지 않고 저장된 평가도 그대로예요.|Zaczyna poziom od nowa. Nie kosztuje gwiazdek i nie zmienia zapisanej oceny.
+Erases a finished level’s rating. Your next finish sets a new one, so you can try again for red stars.|清除已通关关卡的评分。下次通关会确定新评分，可以再次争取红星。|Borra la puntuación de un nivel superado. Tu próxima victoria fija una nueva, así que puedes volver a intentar ganar estrellas rojas.|Сбрасывает оценку пройденного уровня. Следующее прохождение определит новую, и вы снова сможете получить красные звёзды.|クリア済みレベルの評価を消します。次のクリアで新しい評価が決まるので、もう一度赤い星を狙えます。|Apaga a avaliação de uma fase concluída. Sua próxima vitória define uma nova, então você pode tentar de novo ganhar estrelas vermelhas.|Löscht die Wertung eines geschafften Levels. Dein nächster Abschluss legt eine neue fest, so kannst du wieder rote Sterne holen.|Efface le score d’un niveau terminé. Votre prochaine réussite en fixe un nouveau et vous donne une autre chance de gagner des étoiles rouges.|완료한 레벨의 평가를 지워요. 다음에 완료할 때 새 평가가 정해지니 빨간 별에 다시 도전할 수 있어요.|Kasuje ocenę ukończonego poziomu. Kolejne ukończenie ustala nową, więc możesz znów powalczyć o czerwone gwiazdki.
+Takes In Loops back to Level 1 with new mazes. You keep your other stars and your balls.|让无限循环回到第 1 关，并换上新的迷宫。其余的星星和球都会保留。|Devuelve En bucle al nivel 1 con laberintos nuevos. Conservas las demás estrellas y tus pelotas.|Возвращает режим «По кругу» на уровень 1 с новыми лабиринтами. Остальные звёзды и мячи останутся у вас.|無限ループをレベル 1 に戻し、新しい迷路にします。残りの星とボールはそのままです。|Leva o modo Em loop de volta à fase 1 com labirintos novos. Você mantém as outras estrelas e suas bolas.|Setzt die Endlosschleife mit neuen Labyrinthen auf Level 1 zurück. Deine übrigen Sterne und Bälle behältst du.|Ramène le mode En boucle au niveau 1 avec de nouveaux labyrinthes. Vous gardez vos autres étoiles et vos balles.|무한 루프를 새로운 미로와 함께 레벨 1로 되돌려요. 남은 별과 공은 그대로 유지돼요.|Cofa tryb W pętli do poziomu 1 z nowymi labiryntami. Pozostałe gwiazdki i piłki zachowasz.
 Use the arrow keys or WASD to move and R to restart.|用方向键或 WASD 移动，按 R 重新开始。|Usa las flechas o WASD para moverte y R para reiniciar.|Двигайтесь стрелками или WASD, а R начинает уровень заново.|矢印キーかWASDで移動、Rでやり直し。|Use as setas ou WASD para mover e R para reiniciar.|Pfeiltasten oder WASD zum Bewegen, R für einen Neustart.|Flèches ou WASD pour bouger, R pour recommencer.|방향키나 WASD로 움직이고 R로 다시 시작하세요.|Strzałki lub WASD poruszają piłką, a R zaczyna od nowa.
 Free replays keep your original rating and give no extra stars.|免费重玩会保留原评分，不会额外获得星星。|Repetir es gratis. Conservas tu puntuación y no ganas más estrellas.|Бесплатный повтор сохраняет оценку и не даёт дополнительных звёзд.|再プレイは無料。元の評価が残り、星は追加されません。|Jogar de novo é grátis. Sua avaliação não muda e você não ganha mais estrelas.|Kostenlose Wiederholungen behalten die Wertung und bringen keine weiteren Sterne.|Rejouez gratuitement, sans changer de score ni gagner d’étoiles.|무료 재도전은 기존 평가를 유지하며 별을 추가로 주지 않아요.|Darmowa powtórka zachowuje ocenę i nie daje kolejnych gwiazdek.
 Rebirth|重生|Renacer|Возрождение|リバース|Renascer|Wiedergeburt|Renaissance|환생|Odrodzenie
 Rebirth level|重生本关|Renacer en este nivel|Возродить уровень|レベルをリセット|Renascer nesta fase|Level zurücksetzen|Réinitialiser le niveau|레벨 환생|Odrodź poziom
 Perfect score|已获满星|Puntuación perfecta|Идеальный результат|最高評価|Pontuação máxima|Höchstwertung|Score parfait|최고 등급|Maksymalny wynik
 Not enough red stars|红星不足|Faltan estrellas rojas|Не хватает красных звёзд|赤い星が足りません|Estrelas vermelhas insuficientes|Nicht genug rote Sterne|Pas assez d’étoiles rouges|빨간 별이 부족해요|Za mało czerwonych gwiazdek
-Reset your rating. Fill {n} {square/squares} for 3 red stars.|重置评分。用 {n} 格进洞可得 3 颗红星。|Reinicia tu puntuación. Termina con {n} {casilla/casillas} para ganar 3 estrellas rojas.|Сбросьте оценку. Пройдите за {n} {клетку/клетки/клеток} и получите 3 красные звезды.|評価をリセット。{n}マスでクリアすると赤い星を3つ獲得。|Zere sua avaliação. Termine com {n} {bloco/blocos} para ganhar 3 estrelas vermelhas.|Setze deine Wertung zurück. Mit {n} {Feld/Feldern} gibt es 3 rote Sterne.|Remettez votre score à zéro. Terminez en {n} {case/cases} pour gagner 3 étoiles rouges.|평가를 초기화해요. {n}칸으로 완료하면 빨간 별 3개를 받아요.|Wyzeruj ocenę. Ukończ z {n} {polem/polami} i zdobądź 3 czerwone gwiazdki.
-Spend 1 red star to reset this level’s rating. Your next finish sets a new one. Fill {n} {square/squares} to earn 3 red stars.|花费 1 颗红星重置本关评分。下次通关会确定新评分。用 {n} 格进洞可获得 3 颗红星。|Gasta 1 estrella roja para reiniciar la puntuación de este nivel. Tu próxima victoria fijará una nueva. Termina con {n} {casilla/casillas} para ganar 3 estrellas rojas.|Потратьте 1 красную звезду, чтобы сбросить оценку уровня. Следующее прохождение определит новую. Пройдите за {n} {клетку/клетки/клеток} и получите 3 красные звезды.|赤い星を1つ使って、このレベルの評価をリセットします。次のクリアで新しい評価が決まります。{n}マスでクリアすると赤い星を3つ獲得。|Use 1 estrela vermelha para zerar a avaliação desta fase. Sua próxima vitória define uma nova. Termine com {n} {bloco/blocos} para ganhar 3 estrelas vermelhas.|Setze die Wertung dieses Levels für 1 roten Stern zurück. Dein nächster Abschluss legt eine neue fest. Mit {n} {Feld/Feldern} gibt es 3 rote Sterne.|Dépensez 1 étoile rouge pour remettre à zéro le score de ce niveau. Votre prochaine réussite en fixera un nouveau. Terminez en {n} {case/cases} pour gagner 3 étoiles rouges.|빨간 별 1개로 이 레벨의 평가를 초기화해요. 다음에 완료할 때 새 평가가 정해져요. {n}칸으로 완료하면 빨간 별 3개를 받아요.|Wydaj 1 czerwoną gwiazdkę, aby wyzerować ocenę tego poziomu. Kolejne ukończenie ustali nową. Ukończ z {n} {polem/polami} i zdobądź 3 czerwone gwiazdki.
+Reset your rating. Use only {n} {tile/tiles} for 3 red stars.|重置评分。用 {n} 格进洞可得 3 颗红星。|Reinicia tu puntuación. Termina con {n} {casilla/casillas} para ganar 3 estrellas rojas.|Сбросьте оценку. Пройдите за {n} {клетку/клетки/клеток} и получите 3 красные звезды.|評価をリセット。{n}マスでクリアすると赤い星を3つ獲得。|Zere sua avaliação. Termine com {n} {bloco/blocos} para ganhar 3 estrelas vermelhas.|Setze deine Wertung zurück. Mit {n} {Feld/Feldern} gibt es 3 rote Sterne.|Remettez votre score à zéro. Terminez en {n} {case/cases} pour gagner 3 étoiles rouges.|평가를 초기화해요. {n}칸으로 완료하면 빨간 별 3개를 받아요.|Wyzeruj ocenę. Ukończ z {n} {polem/polami} i zdobądź 3 czerwone gwiazdki.
+Spend 1 red star to reset this level’s rating. Your next finish sets a new one. Use only {n} {tile/tiles} to earn 3 red stars.|花费 1 颗红星重置本关评分。下次通关会确定新评分。用 {n} 格进洞可获得 3 颗红星。|Gasta 1 estrella roja para reiniciar la puntuación de este nivel. Tu próxima victoria fijará una nueva. Termina con {n} {casilla/casillas} para ganar 3 estrellas rojas.|Потратьте 1 красную звезду, чтобы сбросить оценку уровня. Следующее прохождение определит новую. Пройдите за {n} {клетку/клетки/клеток} и получите 3 красные звезды.|赤い星を1つ使って、このレベルの評価をリセットします。次のクリアで新しい評価が決まります。{n}マスでクリアすると赤い星を3つ獲得。|Use 1 estrela vermelha para zerar a avaliação desta fase. Sua próxima vitória define uma nova. Termine com {n} {bloco/blocos} para ganhar 3 estrelas vermelhas.|Setze die Wertung dieses Levels für 1 roten Stern zurück. Dein nächster Abschluss legt eine neue fest. Mit {n} {Feld/Feldern} gibt es 3 rote Sterne.|Dépensez 1 étoile rouge pour remettre à zéro le score de ce niveau. Votre prochaine réussite en fixera un nouveau. Terminez en {n} {case/cases} pour gagner 3 étoiles rouges.|빨간 별 1개로 이 레벨의 평가를 초기화해요. 다음에 완료할 때 새 평가가 정해져요. {n}칸으로 완료하면 빨간 별 3개를 받아요.|Wydaj 1 czerwoną gwiazdkę, aby wyzerować ocenę tego poziomu. Kolejne ukończenie ustali nową. Ukończ z {n} {polem/polami} i zdobądź 3 czerwone gwiazdki.
 Reboot|重启|Reinicio total|Перезапуск|リブート|Reinício total|Reboot|Redémarrer|리부트|Reset
 Spend 15 red stars to go back to Level 1 with new mazes. You keep your other stars and your balls.|花费 15 颗红星，回到第 1 关并换上新的迷宫。其余的星星和球都会保留。|Gasta 15 estrellas rojas para volver al nivel 1 con laberintos nuevos. Conservas las demás estrellas y tus pelotas.|Потратьте 15 красных звёзд, чтобы вернуться на уровень 1 с новыми лабиринтами. Остальные звёзды и мячи останутся у вас.|赤い星を15個使ってレベル 1 に戻り、新しい迷路で始めます。残りの星とボールはそのままです。|Use 15 estrelas vermelhas para voltar à fase 1 com labirintos novos. Você mantém as outras estrelas e suas bolas.|Kehre für 15 rote Sterne mit neuen Labyrinthen zu Level 1 zurück. Deine übrigen Sterne und Bälle behältst du.|Dépensez 15 étoiles rouges pour revenir au niveau 1 avec de nouveaux labyrinthes. Vous gardez vos autres étoiles et vos balles.|빨간 별 15개를 써서 새로운 미로로 레벨 1부터 다시 시작해요. 남은 별과 공은 그대로 유지돼요.|Wydaj 15 czerwonych gwiazdek, aby wrócić do poziomu 1 z nowymi labiryntami. Pozostałe gwiazdki i piłki zachowasz.
 Already on Level 1|已在第 1 关|Ya estás en el nivel 1|Вы уже на уровне 1|すでにレベル 1 です|Você já está na fase 1|Du bist schon auf Level 1|Vous êtes déjà au niveau 1|이미 레벨 1이에요|To już poziom 1
@@ -2445,8 +2620,10 @@ const ballPrice=9,firstBallPrice=3,rebirthPrice=1,rebootPrice=15,starterBall='go
 // finished, and red counts every maze finished with three red stars. A Reboot
 // goes back to level 1 but keeps red. rebirthSpend pays for Reboots as well.
 // paid keeps the price of each ball, so a new price never reopens old purchases.
-// practicing marks an unfinished tutorial, including a replay from the picker.
-let state={mode:'classic',level:0,bestFilled:{},loops:null,purchases:[],paid:{},rebirthSpend:0,ball:starterBall,sound:true,effects:true,tutorialPending:true,practicing:false}
+// practicing marks an unfinished tutorial, including a replay from the picker,
+// and drilling an unfinished practice maze. toldPerfect is set once the player
+// has read what losing the perfect rating means.
+let state={mode:'classic',level:0,bestFilled:{},loops:null,purchases:[],paid:{},rebirthSpend:0,ball:starterBall,sound:true,effects:true,tutorialPending:true,practicing:false,drilling:false,toldPerfect:false}
 try{
   const settings=JSON.parse(localStorage.getItem(storageKey))
   // All 30 boards changed in this course, so progress on the previous one no
@@ -2459,34 +2636,43 @@ try{
   }else state.sound=JSON.parse(localStorage.getItem('slideGolf.fallingCourse1'))?.sound??JSON.parse(localStorage.getItem('slideGolf.course1'))?.sound??JSON.parse(localStorage.getItem('paintSlide'))?.sound??true
 }catch{}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(state))}catch{}}
-let course,pos,par,swipes,scene,orientation,flight,queue=[],frame,won
+let course,pos,swipes,scene,orientation,flight,queue=[],frame,won
 let sinking,pausedAt=null
-// Two boards sit outside the numbered Classic Levels.
-const PRACTICE=-1,LOOP=-2
+// Three boards sit outside the numbered Classic Levels.
+const PRACTICE=-1,LOOP=-2,DRILL=-3
 let activeLevel
 // Each stop has one safe continuation. Backtracking still drops the ball
-// through a real gap and uses the same recovery path as a scored level.
+// through a real gap, but only that step has to be played again.
 const practiceSteps=[
-  [1,'Roll to the blue flag. Walls stop the ball.','Swipe right to roll'],
+  [1,'Reach the blue flag. One swipe rolls the ball until it meets a wall or the cup.','Swipe right to roll'],
   [0,'Tiles fall behind you. Avoid the gaps.','Swipe up to the corner'],
-  [3,'Filled counts the squares that fall.','Swipe left to the wall'],
-  [3,'Swipe into a wall to pass through it.','Swipe left again to phase'],
-  [2,'The ball lands just beyond the wall.','Swipe down to sink the ball']
+  [3,'Every tile you leave counts as used. Use as few as you can.','Swipe left to the wall'],
+  [3,'Right beside a wall, swipe into it to pass through to the glowing tile.','Swipe left again to phase'],
+  [2,'However thick the wall, passing through uses just one tile.','Swipe down to sink the ball']
 ]
 const practiceBoard=[[
-  '.#.....',
+  '.##....',
   '.#####.',
   '.#####.',
   '.#####.',
   '.#####.',
   '#......'
-],36,21,practiceSteps.length]
+],36,21]
+// After the tutorial comes a maze without arrows. Rolling all the way takes 9
+// tiles. Passing through the wall, here three tiles thick, takes only 4.
+const drillBoard=[[
+  '...###.',
+  '.#..##.',
+  '###..#.',
+  '.#.#...',
+  '.#####.'
+],1,20]
 
 const courses=levels.map(solveLevel)
-const tutorial=solveLevel(practiceBoard)
+const tutorial=solveLevel(practiceBoard),drill=solveLevel(drillBoard)
 const ground=i=>[i%course.W+.5,Math.floor(i/course.W)+.5]
 const cap=x=>Math.max(0,Math.min(1,x))
-const squares=n=>t('{n} {square/squares}',{n})
+const tiles=n=>t('{n} {tile/tiles}',{n})
 
 // Every tile supports the ball until the ball rolls off it.
 // The bit mask stores the missing floor. Timers affect only its appearance.
@@ -2518,7 +2704,7 @@ function loopCourse(){
   if(solvedLoop?.maze!==maze)solvedLoop={maze,course:solveLevel(maze)}
   return solvedLoop.course
 }
-const courseOf=i=>i===PRACTICE?tutorial:i===LOOP?loopCourse():courses[i]
+const courseOf=i=>i===PRACTICE?tutorial:i===DRILL?drill:i===LOOP?loopCourse():courses[i]
 const filledOn=i=>i===LOOP?state.loops.filled:state.bestFilled[i]
 const numberOf=i=>i===LOOP?state.loops.level:i+1
 const rated=i=>!!filledOn(i)
@@ -2563,13 +2749,34 @@ GolfScene.setBall(state.ball)
 let potential
 function showPotential(total){
   potential=total
-  const row=$('#potential')
-  row.hidden=activeLevel===PRACTICE||!total
+  const row=$('#potential'),award=total?course.rating(total):null
+  row.hidden=activeLevel===PRACTICE
   if(row.hidden)return
-  row.innerHTML=stars(course.rating(total))+'<span>'+t(replay?'Replay · Best possible':'Best possible')+' · '+squares(total)+'</span>'
+  const badge=award?stars(award,true):'<span class="stars" aria-hidden="true">'+starRow({count:0},true)+'</span>'
+  row.innerHTML=badge+'<span>'+t(replay?'Replay · Best possible':'Best possible')+' · '+(award?tiles(total):'—')+'</span>'
+}
+// Explain the first lost perfect rating. After that, a nudge of the stars is
+// enough to say that a move made the best finish worse.
+function lowerPotential(total){
+  const before=course.rating(potential),after=course.rating(total)
+  const worse=potential!==total
+  showPotential(total)
+  if(!worse||activeLevel===PRACTICE)return
+  if(!reduced.matches)$('#potential').animate([
+    {transform:'none'},
+    {transform:'scale(1.13)',backgroundColor:'#ffdf8a',offset:.3},
+    {transform:'none',backgroundColor:'#ffeebf',offset:.6},
+    {transform:'none'}
+  ],{duration:1100,easing:'ease-out'})
+  // On a replay the rating is already locked, so there is nothing to lose.
+  if(before.color==='red'&&after&&after.color!=='red'&&!replay&&!state.toldPerfect){
+    state.toldPerfect=true
+    save()
+    say('Perfect rating no longer possible. Restart for another chance.',7000)
+  }
 }
 function showTargets(){
-  $('#starHeading').textContent=t('Level {n}',{n:numberOf(activeLevel)})+' · '+t('Star targets')
+  $('#starHeading').textContent=(activeLevel===DRILL?t('Practice maze'):t('Level {n}',{n:numberOf(activeLevel)}))+' · '+t('Star targets')
   $('#starTable').innerHTML=course.bands.map(b=>{
     const value=b.min===b.max?b.min:b.min+'–'+b.max
     return '<div>'+stars(b)+'<b>'+value+'</b></div>'
@@ -2587,32 +2794,85 @@ function pointAlong(d){
   hint.style.width=100*scene.unit*.85/board.width+'%'
   hint.style.rotate=(d-1)*90+'deg'
   hint.removeAttribute('hidden')
+  if(wall)markTile(course.route(pos,d,gaps)[0],landingGlow)
 }
-function label(blocked=false){
-  const practice=activeLevel===PRACTICE
-  const cue=$('#cue')
-  cue.hidden=!practice
-  let lesson='',tip=''
+const landingGlow=[30,96,229],gapGlow=[255,74,38]
+function markTile(i,color){
+  const mark=$('#mark'),[x,y,w]=scene.spotlight(mark,i,color)
+  mark.style.left=100*x+'%'
+  mark.style.top=100*y+'%'
+  mark.style.width=100*w+'%'
+  mark.hidden=false
+}
+// A short explanation under the maze. It outlasts the restart after a fall.
+let note=null,noteTimer
+function say(text,time){
+  clearTimeout(noteTimer)
+  note=text
+  noteTimer=setTimeout(()=>{note=null;label()},time)
+  label()
+}
+function hush(){
+  clearTimeout(noteTimer)
+  note=null
+}
+const fellThrough=()=>activeLevel===PRACTICE?'That tile had already fallen! Try this step again.':'That tile had already fallen! Tiles drop once you leave them.'
+function label(){
+  const practice=activeLevel===PRACTICE,waiting=!flight&&!sinking&&!won
+  let lesson='',tip='',keys=null
   $('#swipeHint').setAttribute('hidden','')
+  // Keep the landing tile lit until the ball gets there.
+  if(!flight?.phase)$('#mark').hidden=true
   if(practice){
-    const n=swipes,step=practiceSteps[Math.min(n,practiceSteps.length-1)]
-    $('#par').textContent=t('Step')+' '+Math.min(n+(flight?0:1),practiceSteps.length)+' / '+practiceSteps.length
-    if(!flight&&!sinking&&!won){
-      lesson=t(blocked?'No path there. Follow the blue arrows.':step[1])
-      tip=t(step[2])
-      pointAlong(step[0])
-    }else if(flight){
-      tip=t('Rolling…')
+    const step=practiceSteps[Math.min(swipes,practiceSteps.length-1)]
+    $('#step').textContent=t('Step')+' '+Math.min(swipes+1,practiceSteps.length)+' / '+practiceSteps.length
+    if(waiting){
+      [keys,lesson,tip]=step
+      pointAlong(keys)
+      lesson=note??lesson
+    }else if(flight)tip=flight.phase?'Phasing through…':'Rolling…'
+    else if(won)tip='In the cup!'
+  }else if(note)tip=note
+  else if(stuck&&activeLevel!==LOOP)tip='No route left. Restart to try again.'
+  else if(activeLevel===DRILL&&waiting&&!swipes){
+    lesson='No arrows this time. Some walls are thicker.'
+    tip='Reach the cup with as few tiles as you can'
+  }
+  if(sinking?.miss){
+    lesson='';tip=fellThrough()
+    markTile(pos,gapGlow)
+  }
+  const helping=activeLevel===DRILL&&struggling&&waiting&&!stuck
+  $('#hint').hidden=!helping||hinted
+  if(helping&&hinted){
+    keys=course.advise(pos,gaps)
+    pointAlong(keys)
+    if(!note){
+      lesson=''
+      tip=course.phases(pos,keys)?'Right beside a wall, swipe into it to pass through to the glowing tile.':''
     }
-    if(flight?.phase)tip=t('Phasing through…')
-    if(stuck)tip=t('No route left. Restart to try again.')
-    if(sinking?.miss)tip=t('Fell through! Restarting…')
-    if(won)tip=t('In the cup!')
   }
   $('#reset').classList.toggle('recover',stuck)
-  cue.classList.toggle('warning',stuck||!!sinking?.miss)
-  $('#lesson').textContent=lesson
-  $('#tip').textContent=tip
+  $('#cue').classList.toggle('warning',stuck||!!sinking?.miss)
+  $('#lesson').textContent=t(lesson)
+  $('#tip').textContent=t(tip)
+  $('#keys').hidden=keys===null
+  if(keys!==null)$('#keys').innerHTML='<kbd>'+'↑→↓←'[keys]+'</kbd><kbd>'+'WDSA'[keys]+'</kbd>'
+}
+// The practice maze offers a hint only to a player who seems to need one:
+// after two mistakes, or a while without a move.
+let struggling=false,hinted=false,mistakes=0,hintTimer
+function ponder(){
+  clearTimeout(hintTimer)
+  hinted=false
+  if(activeLevel===DRILL&&!struggling)hintTimer=setTimeout(struggle,20000)
+}
+function struggle(){
+  struggling=true
+  label()
+}
+function slip(){
+  if(activeLevel===DRILL&&++mistakes>=2)struggling=true
 }
 // Keep the flag on its own small surface so the idle animation doesn't
 // recompute the board, ball or shot physics.
@@ -2681,6 +2941,7 @@ function draw(now=performance.now()){
   }
 }
 function stop(){
+  hush();clearTimeout(hintTimer);$('#mark').hidden=true
   stuck=false;settleUntil=0;falls.clear();origin=null
   cancelAnimationFrame(frame);flight=null;sinking=null;queue=[];won=false;pausedAt=null
 }
@@ -2692,7 +2953,8 @@ function prepareNext(n){
   // Don't let the new job wait behind one that's no longer needed.
   if(wanted!==undefined&&!upcoming){builder?.terminate();builder=null}
   const {seed,level}=state.loops
-  const job=n===LOOP?{key:'loop '+(level+1),seed,level:level+1}:{key:n+1,maze:levels[n+1]}
+  const next=n===PRACTICE?DRILL:n===DRILL?state.level:n+1
+  const job=n===LOOP?{key:'loop '+(level+1),seed,level:level+1}:{key:next,maze:next===DRILL?drillBoard:levels[next]}
   upcoming=null
   wanted=undefined
   if(n===levels.length-1){builder?.terminate();builder=null;return}
@@ -2716,22 +2978,24 @@ function prepareNext(n){
   }catch{ /* Fall back to synchronous rendering. */ }
 }
 function start(n){
-  const practice=n===PRACTICE,loop=n===LOOP
-  if(!practice&&!loop&&!available(n))return
+  const practice=n===PRACTICE,loop=n===LOOP,lesson=practice||n===DRILL
+  if(!lesson&&!loop&&!available(n))return
+  if(n!==activeLevel||won){struggling=false;mistakes=0}
   stop();pop.close();activeLevel=n
   waiting=false
   state.practicing=practice
-  if(!practice){
+  state.drilling=n===DRILL
+  if(!lesson){
     state.mode=loop?'loops':'classic'
     if(!loop)state.level=n
     state.tutorialPending=false
   }
   save()
-  const level=practice?practiceBoard:loop?state.loops.maze:levels[n]
+  const level=practice?practiceBoard:n===DRILL?drillBoard:loop?state.loops.maze:levels[n]
   const [rows,tee]=level
   course=courseOf(n)
-  pos=tee;par=practice?practiceSteps.length:course.par;gaps=0n
-  replay=!practice&&rated(n)
+  pos=tee;gaps=0n
+  replay=!lesson&&rated(n)
   swipes=0;orientation=GolfScene.identity()
   if(scene?.rows!==rows){
     scene=GolfScene.makeBoard(rows,course.cup,upcoming?.key===keyOf(n)?upcoming.ready:null)
@@ -2739,10 +3003,10 @@ function start(n){
     prepareNext(n)
   }
   document.body.classList.toggle('tutorial',practice)
-  $('#guide').disabled=practice
-  $('#menu').disabled=practice
-  $('#shop').hidden=$('#mode').hidden=practice
+  $('#guide').hidden=$('#menu').disabled=practice
+  $('#shop').hidden=$('#mode').hidden=lesson
   $('#reboot').hidden=!loop
+  ponder()
   payout=0
   updateBalance()
   showMode()
@@ -2795,9 +3059,12 @@ function showMode(){
 }
 function showMeter(){
   const practice=activeLevel===PRACTICE
-  $('#level').textContent=practice?t('Tutorial'):levelName(activeLevel)+(activeLevel===LOOP?'':' / '+levels.length)
-  $('#par').textContent=t('Par')+' '+par
-  updateFilled()
+  $('#level').textContent=practice?t('Tutorial'):levelName(activeLevel)+(activeLevel>=0?' / '+levels.length:'')
+  $('#step').hidden=!practice
+  $('#perfect').hidden=$('#par').hidden=practice
+  $('#perfect').textContent=t('Perfect')+' '+course.minimum
+  $('#par').textContent=t('Par')+' '+course.par
+  updateUsed()
   label()
 }
 // Invert the ball's easing curve to release each slab just after the
@@ -2818,12 +3085,17 @@ function move(d){
   if(flight){if(queue.length<12)queue.push(d);return}
   const path=course.route(pos,d,gaps)
   if(!path.length){
-    label(true);draw()
+    say('No landing tile in that direction.',3000)
+    draw()
     if(queue.length)move(queue.shift())
     return
   }
   stuck=false
-  swipes++
+  clearTimeout(hintTimer)
+  if(activeLevel===PRACTICE){
+    hush()
+    checkpoint={pos,gaps,orientation,falls:[...falls]}
+  }
   const [x0,y0]=ground(pos),[x1,y1]=ground(path.at(-1))
   const dx=x1-x0,dy=y1-y0
   const phase=course.phases(pos,d)?makePhase(Math.hypot(dx,dy)):null
@@ -2833,10 +3105,25 @@ function move(d){
   flight={dx,dy,path,end:path.at(-1),t:0,start:performance.now(),duration,releases,count:0,phase}
   label();frame=requestAnimationFrame(tick)
 }
-// Each dropped square has exactly one entry in falls. A phase only
-// releases its takeoff square, regardless of the thickness of the wall.
-function updateFilled(){
-  $('#filled').textContent=t('Filled')+' '+(won?final:falls.size)
+// A fall in the tutorial only takes back the swipe that led to it.
+let checkpoint
+function retryStep(){
+  const {falls:kept,...before}=checkpoint
+  stop();
+  ({pos,gaps,orientation}=before)
+  for(const [i,when] of kept)falls.set(i,when)
+  showMeter();draw()
+}
+// Restarting an attempt on the practice maze counts as a sign of trouble. A
+// dead end or a fall has been counted by then.
+function restart(){
+  if(swipes&&!stuck&&!sinking&&!won)slip()
+  start(activeLevel)
+}
+// Each dropped tile has exactly one entry in falls. A phase only releases
+// its takeoff tile, regardless of the thickness of the wall.
+function updateUsed(){
+  $('#used').textContent=t('Tiles used')+' '+(won?final:falls.size)
 }
 function tick(now){
   if(!flight||pop.open)return
@@ -2849,20 +3136,24 @@ function tick(now){
     gaps|=course.bits[i];falls.set(i,release)
     settleUntil=release+GolfScene.fallDuration
   }
-  if(falls.size!==before)updateFilled()
+  if(falls.size!==before)updateUsed()
   if(t<1){draw(now);frame=requestAnimationFrame(tick);return}
   orientation=GolfScene.roll(orientation,a.dx,a.dy);pos=a.end;flight=null
   const miss=!!(gaps&course.bits[pos])
+  if(!miss){swipes++;ponder()}
   if(pos===course.cup||miss){
-    showPotential(miss?null:falls.size)
     queue=[];sinking={start:now,dx:Math.sign(a.dx),dy:Math.sign(a.dy),miss}
-    if(miss)label()
+    if(miss){hush();showPotential();slip()}
+    else lowerPotential(falls.size)
+    label()
     draw(now);frame=requestAnimationFrame(finish);return
   }
   const possible=course.possible(pos,gaps)
   stuck=possible===undefined
-  showPotential(possible)
-  label()
+  if(stuck){hush();slip()}
+  lowerPotential(possible)
+  if(stuck&&activeLevel===LOOP)say('No route left. Restart to try again.',4000)
+  else label()
   draw(now)
   if(queue.length)move(queue.shift())
 }
@@ -2870,7 +3161,13 @@ function finish(now){
   if(!sinking||pop.open)return
   const time=now-sinking.start
   if(sinking.miss){
-    if(time>=640){start(activeLevel);return}
+    // Leave time to see which tile was missing.
+    if(time>=950){
+      if(activeLevel===PRACTICE)retryStep()
+      else start(activeLevel)
+      say(fellThrough(),3000)
+      return
+    }
     draw(now);frame=requestAnimationFrame(finish);return
   }
   if(time>=415&&!won){
@@ -2879,6 +3176,7 @@ function finish(now){
     playVictory()
     const before=balance(),cleared=Object.keys(state.bestFilled).length
     if(activeLevel===PRACTICE)state.tutorialPending=state.practicing=false
+    else if(activeLevel===DRILL)state.drilling=false
     else if(!replay)record(activeLevel,final)
     payout=balance()-before
     finale=cleared<levels.length&&Object.keys(state.bestFilled).length===levels.length
@@ -2897,17 +3195,17 @@ function record(i,filled){
 // Browsing a saved rating from the picker never changes the running level.
 let pickedLevel=null
 // Whether this run is a free replay, whether it completed the course, and how
-// many squares it filled once the ball is in the cup.
+// many tiles it used once the ball is in the cup.
 let replay=false,finale=false,final=0
 const padlock='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>'
 function show(mode,index=null){
   pickedLevel=index
   const picked=index!==null,n=index??(state.mode==='loops'?LOOP:state.level)
   const win=mode==='win',guide=mode==='guide',shop=mode==='shop',language=mode==='languages',rebooting=mode==='reboot'
-  const practice=activeLevel===PRACTICE
+  const practice=activeLevel===PRACTICE,drilled=win&&activeLevel===DRILL,lesson=practice||drilled
   // The picker can swap views while a shot is paused. Keep the first pause.
   if(!win&&(flight||sinking||settleUntil)){cancelAnimationFrame(frame);pausedAt??=performance.now()}
-  const diff=final-par
+  const diff=final-course.par
   // A replay shows the rating it kept, not the one it would have earned.
   const award=picked||win&&replay?savedAward(n):win?course.rating(final):null
   const perfect=award?.color==='red'
@@ -2918,12 +3216,13 @@ function show(mode,index=null){
     t(guide?'How to play':shop?'Ball Shop':language?'Language':rebooting?'Reboot':win?winTitle:'Classic Levels')
   $('#title').textContent=dialogTitle
   $('#practice').hidden=mode!=='picker'
-  $('#close').hidden=practice&&!language
+  $('#close').hidden=win&&lesson
   $('#instructions').hidden=!guide
   $('#podium').hidden=$('#actions').hidden=!win&&!picked
   $('#rebirthPrompt').hidden=true
   $('#rebootPrompt').hidden=!rebooting
-  $('#stats').hidden=guide||shop||language||rebooting
+  $('#stats').hidden=guide||shop||language||rebooting||win&&practice
+  $('#scoring').hidden=!(win&&practice)
   $('#goods').hidden=!shop
   $('#list').hidden=$('#unlockNote').hidden=mode!=='picker'
   $('#list').replaceChildren()
@@ -2937,31 +3236,35 @@ function show(mode,index=null){
   }else if(rebooting){
     offerReboot()
   }else if(win||picked){
-    const {minimum}=courseOf(practice?PRACTICE:n),original=filledOn(n)
+    const {minimum,par}=courseOf(lesson?activeLevel:n),original=filledOn(n)
     $('#winStars').innerHTML=stars(award,true)
-    $('#starNote').textContent=perfect?t('Minimum reached')+' · '+squares(minimum):
-      t('Fill {n} {square/squares} for three red stars',{n:minimum})
-    if(replay&&!picked)$('#starNote').innerHTML=padlock+t('Original rating')+' · '+squares(original)
+    $('#starNote').textContent=perfect?t('Minimum reached')+' · '+tiles(minimum):
+      t('Use only {n} {tile/tiles} for three red stars',{n:minimum})
+    if(replay&&!picked)$('#starNote').innerHTML=padlock+t('Original rating')+' · '+tiles(original)
     $('#payout').hidden=picked||!payout
     $('#payout').innerHTML=redStar+'<span>'+t('+{n} red {star/stars}',{n:payout})+'</span>'
-    $('#winLevel').textContent=picked?t('Original rating'):practice?t('Practice'):levelName(n)
+    $('#winLevel').textContent=picked?t('Original rating'):practice?t('Tutorial'):levelName(drilled?DRILL:n)
     $('#next').hidden=picked
     $('#next').disabled=waiting=false
     $('#againLabel').textContent=t(picked?'Replay level':'Replay')
-    $('#replayNote').hidden=practice
-    offerRebirth(practice?null:n)
+    $('#again').hidden=practice
+    $('#skip').hidden=!practice
+    $('#replayNote').hidden=lesson
+    $('#practiceNote').hidden=!drilled
+    offerRebirth(lesson?null:n)
+    const onward=t(n===0?'Play Level {n}':'Back to Level {n}',{n:numberOf(n)})
     if(practice){
-      $('#stats').textContent=t('You filled {n} {square/squares}. Your first finish on each level sets its rating. Find the shortest route to earn three red stars.',{n:final})
-      $('#nextLabel').textContent=t(n===0?'Play Level {n}':'Back to Level {n}',{n:numberOf(n)})
-      $('#next').onclick=resume
+      $('#nextLabel').textContent=t('Practice maze')
+      $('#next').onclick=()=>start(DRILL)
+      $('#skip').textContent=onward
     }else{
       // In Loops picks up where the last Classic level ends.
       const last=n===levels.length-1
-      $('#nextLabel').textContent=t(last?'In Loops':'Next level')
-      $('#next').onclick=n===LOOP?nextLoop:()=>last?openLoops():start(n+1)
+      $('#nextLabel').textContent=drilled?onward:t(last?'In Loops':'Next level')
+      $('#next').onclick=drilled?resume:n===LOOP?nextLoop:()=>last?openLoops():start(n+1)
       $('#stats').replaceChildren()
-      const filled=picked?['Original filled',original]:[replay?'Replay filled':'Filled',final]
-      for(const [label,value] of [filled,['Par',courseOf(n).par]]){
+      const used=picked?['Original tiles',original]:[replay?'Replay tiles':'Tiles used',final]
+      for(const [label,value] of [used,['Par',par]]){
         const stat=document.createElement('span'),num=document.createElement('b')
         num.textContent=value
         stat.append(t(label)+' ',num)
@@ -2972,7 +3275,7 @@ function show(mode,index=null){
     const count=levels.filter((_,i)=>available(i)&&completed(i)).length
     $('#stats').textContent=t('{n} of {total} complete',{n:count,total:levels.length})
     $('#unlockNote').textContent=t(count===levels.length?'All {n} cleared':'Clear each level to unlock the next.',{n:count})
-    if(levels.every((_,i)=>rated(i)))$('#stats').textContent+=' · '+t('Total filled')+' '+Object.values(state.bestFilled).reduce((a,b)=>a+b,0)
+    if(levels.every((_,i)=>rated(i)))$('#stats').textContent+=' · '+t('Total tiles')+' '+Object.values(state.bestFilled).reduce((a,b)=>a+b,0)
     // Compute the collection from saved scores, so old records count and
     // replaying a perfect level never adds duplicate stars.
     const red=redStars()
@@ -3002,7 +3305,7 @@ function show(mode,index=null){
       }
       if(completed(i)){
         const score=document.createElement('small')
-        score.textContent=rated(i)?t('Filled')+' '+state.bestFilled[i]:t('Reborn')
+        score.textContent=rated(i)?tiles(state.bestFilled[i]):t('Reborn')
         b.append(score)
         b.classList.add('done')
       }else b.classList.add('unlocked')
@@ -3011,7 +3314,7 @@ function show(mode,index=null){
         b.setAttribute('aria-current','true')
       }
       b.title=t('Level {n}',{n:i+1})+', '+t('Par')+' '+level[3]
-      if(rated(i))b.title+=', '+t('Filled')+' '+state.bestFilled[i]
+      if(rated(i))b.title+=', '+t('Tiles used')+' '+state.bestFilled[i]
       else if(completed(i))b.title+=', '+t('Reborn')
       if(award)b.title+=', '+awardName(award)
       b.setAttribute('aria-label',b.title)
@@ -3024,7 +3327,7 @@ function show(mode,index=null){
   else $('#title').focus({preventScroll:true})
   pop.scrollTop=0
 }
-const levelName=i=>i===LOOP?t('In Loops')+' · '+state.loops.level:t('Level {n}',{n:String(i+1).padStart(2,'0')})
+const levelName=i=>i===DRILL?t('Practice maze'):i===LOOP?t('In Loops')+' · '+state.loops.level:t('Level {n}',{n:String(i+1).padStart(2,'0')})
 const canRebirth=i=>rated(i)&&!perfected(i)&&balance()>=rebirthPrice
 // Rebirth trades one red star for another chance at a level's rating. Free
 // replays never raise it, and a perfect level has nothing left to earn.
@@ -3037,7 +3340,7 @@ function offerRebirth(i){
   $('#rebirthLabel').textContent=t(pickedLevel===null?'Rebirth':'Rebirth level')
   reason.hidden=!button.disabled
   reason.textContent=t(perfected(i)?'Perfect score':'Not enough red stars')
-  note.textContent=t('Reset your rating. Fill {n} {square/squares} for 3 red stars.',{n:courseOf(i).minimum})
+  note.textContent=t('Reset your rating. Use only {n} {tile/tiles} for 3 red stars.',{n:courseOf(i).minimum})
   if(note.hidden)button.removeAttribute('aria-describedby')
   else button.setAttribute('aria-describedby','rebirthNote')
 }
@@ -3049,7 +3352,7 @@ function confirmRebirth(open){
   $('#title').textContent=open?t('Rebirth'):dialogTitle
   if(pickedLevel!==null)$('#winLevel').textContent=open?levelName(i):t('Original rating')
   if(open){
-    $('#rebirthText').textContent=t('Spend 1 red star to reset this level’s rating. Your next finish sets a new one. Fill {n} {square/squares} to earn 3 red stars.',{n:courseOf(i).minimum})
+    $('#rebirthText').textContent=t('Spend 1 red star to reset this level’s rating. Your next finish sets a new one. Use only {n} {tile/tiles} to earn 3 red stars.',{n:courseOf(i).minimum})
     updateBalance()
   }
   $(open?'#cancelRebirth':'#rebirth').focus({preventScroll:true})
@@ -3106,8 +3409,8 @@ function showPrice(buttons,price){
     cost.dataset.label=price+' red star'+(price===1?'':'s')
   }
 }
-showPrice(['#rebirth','#confirmRebirth'],rebirthPrice)
-showPrice(['#reboot','#confirmReboot'],rebootPrice)
+showPrice(['#rebirth','#confirmRebirth','#rebirthRow'],rebirthPrice)
+showPrice(['#reboot','#confirmReboot','#rebootRow'],rebootPrice)
 
 const shelf=$('#shelf'),purchase=$('#purchase')
 const priceTag='<b>'+ballPrice+'</b>'+redStar
@@ -3219,7 +3522,7 @@ pop.addEventListener('close',()=>{
 function dismiss(e){
   if(!$('#rebirthPrompt').hidden)confirmRebirth(false)
   else if(pickedLevel!==null)backToPicker()
-  else if(activeLevel===PRACTICE&&won&&$('#languages').hidden)resume()
+  else if((activeLevel===PRACTICE||activeLevel===DRILL)&&won&&pop.className==='win')resume()
   else return
   e.preventDefault()
 }
@@ -3242,8 +3545,34 @@ $('#mode').onclick=()=>{
   openLoops()
 }
 $('#resume').onclick=()=>pop.close()
+// The guide shows one tab at a time and reopens on the one read last.
+const tabs=[...$('#tabs').children]
+function openTab(tab){
+  for(const other of tabs){
+    const open=other===tab
+    other.setAttribute('aria-selected',open)
+    other.tabIndex=open?0:-1
+    document.getElementById(other.getAttribute('aria-controls')).hidden=!open
+  }
+  pop.scrollTop=0
+}
+openTab(tabs[0])
+$('#tabs').onclick=e=>{
+  const tab=e.target.closest('button')
+  if(tab)openTab(tab)
+}
+$('#tabs').onkeydown=e=>{
+  const step={ArrowLeft:-1,ArrowRight:1}[e.key]
+  if(!step)return
+  e.preventDefault()
+  const tab=tabs[(tabs.indexOf(document.activeElement)+step+tabs.length)%tabs.length]
+  openTab(tab)
+  tab.focus()
+}
+$('#hint').onclick=()=>{hinted=true;label()}
+$('#skip').onclick=resume
 $('#close').onclick=()=>pickedLevel===null?pop.close():backToPicker()
-$('#reset').onclick=()=>start(activeLevel)
+$('#reset').onclick=restart
 $('#again').onclick=()=>start(pickedLevel??activeLevel)
 $('#rebirth').onclick=()=>{if(canRebirth(pickedLevel??activeLevel))confirmRebirth(true)}
 $('#cancelRebirth').onclick=()=>confirmRebirth(false)
@@ -3256,6 +3585,8 @@ $('#reboot').onclick=()=>{
 $('#cancelReboot').onclick=()=>pop.close()
 $('#confirmReboot').onclick=reboot
 
+// The tutorial ends with the same scoring rules that the guide lists.
+$('#scoring').append($('#pageStars .legend').cloneNode(true))
 // Fixed text and labels are written in English in the page, which makes them
 // their own translation keys. Views inside the dialog translate as they open.
 for(const node of document.querySelectorAll('[data-text]'))node.dataset.text=node.textContent
@@ -3267,6 +3598,7 @@ function localize(){
     node.setAttribute('aria-label',node.title)
   }
   $('#reset').title=t('Restart')+' (R)'
+  $('#reboot small').textContent=t('Back to Level {n}',{n:1})
   speaker()
 }
 function listLanguages(){
@@ -3446,7 +3778,7 @@ document.addEventListener('pointercancel',()=>origin=null)
 document.addEventListener('keydown',e=>{
  if(pop.open||e.repeat)return
  const key=keyName(e)
- if(key==='r'||key==='R'){start(activeLevel);return}
+ if(key==='r'||key==='R'){restart();return}
  let d=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft','w','d','s','a'].indexOf(key)
  if(d>=0){e.preventDefault();move(d%4)}
 })
@@ -3465,7 +3797,7 @@ function returnToLesson(){
 window.addEventListener('pagehide',leaveLesson)
 window.addEventListener('pageshow',returnToLesson)
 document.addEventListener('visibilitychange',()=>document.hidden?leaveLesson():returnToLesson())
-localize();state.tutorialPending||state.practicing?start(PRACTICE):resume();requestAnimationFrame(wave)
+localize();state.tutorialPending||state.practicing?start(PRACTICE):state.drilling?start(DRILL):resume();requestAnimationFrame(wave)
 </script>
 </body>
 </html>
