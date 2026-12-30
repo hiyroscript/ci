@@ -113,7 +113,7 @@ header button:disabled{
  dialog.picker #list button{height:clamp(36px,calc(20dvh - 41px),45px)}
 }
 #cue.warning #tip{color:#123fa8}
-.restart{height:min(14cqw,68px);display:grid;place-items:center}
+.restart{position:relative;height:min(14cqw,68px);display:grid;place-items:center}
 #reset{width:154px;height:56px;font-size:17px}
 @media(max-width:1100px),(max-height:670px){
  .logo{
@@ -313,6 +313,143 @@ h3{font-size:18px;letter-spacing:-.035em}
  .sheet{padding:15px 17px 17px}
 }
 
+/* Ball Shop. The button hangs under the logo. On phones the logo is centered
+   over the course, so the button moves beside Restart. */
+#shop{
+ --shop:80px;
+ position:fixed;z-index:2;width:var(--shop);height:var(--shop);
+ left:max(4vw,env(safe-area-inset-left));top:calc(max(32px,env(safe-area-inset-top)) + 66px);
+ flex-direction:column;justify-content:space-evenly;padding:0 3px 2px;border-radius:22%;
+ background:linear-gradient(145deg,#fdfeff,#c6daf9);
+ box-shadow:inset 0 1px 0 white,0 3px 0 #8facd8,0 8px 12px -7px #17335f73
+}
+#shop strong{font-size:max(11px,var(--shop) * .165);letter-spacing:-.035em;line-height:1.04}
+#collection{display:block;width:94%;height:56%;position:relative}
+#collection canvas{position:absolute;height:auto;pointer-events:none;filter:drop-shadow(1px 2px 1px #13284a55)}
+#collection canvas:nth-child(1){width:47%;left:6%;bottom:3%;z-index:1}
+#collection canvas:nth-child(2){width:52%;left:35%;top:0}
+#collection canvas:nth-child(3){width:33%;right:0;bottom:5%}
+#collection canvas:nth-child(4){width:29%;left:44%;bottom:-4%;z-index:2}
+.balance,.cost,#payout{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ background:var(--ink);color:var(--paper);white-space:nowrap;border-radius:99px;
+ font-size:17px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;padding:7px 13px 7px 10px
+}
+.balance .stars,.cost .stars,#payout .stars{font-size:21px}
+#shop .balance{
+ position:absolute;z-index:3;top:-5px;right:-9px;
+ font-size:12px;gap:3px;padding:3px 7px 3px 4px;box-shadow:0 2px 0 #0b1220,0 3px 5px #1b345933
+}
+#shop .stars{font-size:14px}
+
+dialog.shop{
+ width:min(940px,95vw);max-height:94dvh;border-radius:30px;
+ background:radial-gradient(ellipse at top,var(--paper),#dce7f5)
+}
+dialog.shop[open]{display:flex;flex-direction:column;overflow:hidden}
+.shop .sheet{display:flex;flex-direction:column;min-height:0;padding:24px 12px 10px}
+.shop #title{margin:0 54px 10px 14px;font-size:32px}
+#goods{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y}
+#shopInfo{
+ display:flex;align-items:center;gap:14px;margin:4px 10px 9px;padding:11px 16px;
+ background:#d3e0f1;border-radius:17px;color:#33465f
+}
+#shopInfo p{font-size:16px;line-height:1.25;text-wrap:pretty}
+#shopInfo .balance{min-width:64px}
+#shelf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;padding:12px 10px 16px}
+#shelf button{
+ width:100%;height:auto;padding:17px 7px 14px;border-radius:22px;gap:10px;flex-direction:column;
+ color:var(--ink);background:white;box-shadow:0 3px 0 #b9cae0,0 6px 9px #1a305212
+}
+#shelf canvas{
+ width:clamp(65px,min(12vw,17dvh),116px);height:auto;pointer-events:none;
+ filter:drop-shadow(0 5px 3px #1a2c4838);margin-bottom:4px
+}
+#shelf strong{
+ display:grid;align-content:center;flex:1;max-width:100%;
+ font-size:clamp(14px,1.95vw,19px);letter-spacing:-.035em;line-height:1.1;
+ text-wrap:balance;overflow-wrap:anywhere
+}
+#shelf small{
+ padding:6px 10px;background:var(--ice);color:#40536c;border-radius:24px;font-weight:700;
+ text-transform:uppercase;letter-spacing:.06em;line-height:1.1;font-size:clamp(10px,1.3vw,12px)
+}
+#shelf [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--accent),0 3px 0 var(--accent-shadow)}
+#shelf [aria-pressed=true] small{background:var(--accent);color:white}
+#shelf [aria-pressed=true] small::before{content:"✓ ";font-family:Arial,sans-serif}
+#shelf .price{
+ display:flex;align-items:center;justify-content:center;gap:4px;
+ font-size:16px;line-height:1;letter-spacing:0;color:var(--ink);background:#ffe9e3;padding:4px 11px
+}
+#shelf .price>svg{width:14px;height:14px;stroke-width:2.4;margin-right:4px}
+#shelf .price .stars{font-size:18px}
+#purchase{
+ display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden;
+ padding:clamp(10px,3vh,28px) 10px 6px
+}
+#purchase canvas{
+ pointer-events:none;width:clamp(86px,min(30vw,21dvh),158px);height:auto;
+ filter:drop-shadow(0 8px 4px #1a2c483d)
+}
+#purchase h3{margin:20px 0;font-size:clamp(23px,5vw,32px);line-height:1.15;letter-spacing:-.045em}
+#buy{width:min(100%,340px);min-height:54px;height:auto;padding:10px 14px;font-size:18px;margin-bottom:4px}
+.cost{gap:4px;background:var(--paper);color:var(--ink);padding:5px 9px 5px 11px}
+#buy:disabled{background:#cfdbea;color:#40536c;box-shadow:none;transform:none;cursor:default}
+#cancelBuy{margin-top:5px;color:var(--muted);background:none;box-shadow:none;width:auto;font-size:16px;padding:0 24px}
+#cancelBuy:hover{background:white}
+#payout{margin-top:13px;padding:6px 14px 6px 11px;font-size:16px;background:#0b1524a8}
+#payout .stars{font-size:19px}
+@media(max-width:1100px),(max-height:670px){
+ #shop{
+  --shop:70px;left:max(18px,env(safe-area-inset-left));
+  top:calc(max(16px,env(safe-area-inset-top)) + 53px)
+ }
+}
+@media(min-width:731px) and (max-width:800px){#shop{--shop:58px}}
+@media(max-height:540px) and (min-width:600px){#shop{--shop:62px;left:14px;top:57px}}
+@media(max-width:730px) and (min-height:541px),(max-height:540px) and (max-width:599px){
+ #shop{--shop:min(62px,17.5vw);position:absolute;left:auto;right:calc(100% + 16px);top:50%;translate:0 -50%}
+}
+@media(max-height:400px) and (max-width:599px){#shop{--shop:50px}}
+@media(max-width:800px),(max-height:620px){
+ dialog.shop{border-radius:24px}
+ .shop .sheet{padding:17px 5px 6px}
+ .shop #title{font-size:25px;margin-bottom:6px}
+ .shop #close{top:12px;right:14px;width:34px;height:34px}
+ #shopInfo{gap:10px;padding:9px 10px;margin:3px 9px 4px;border-radius:14px}
+ #shopInfo p{font-size:14px}
+ #shopInfo .balance{min-width:54px;font-size:16px;padding:6px 10px 6px 8px;gap:4px}
+ #shopInfo .stars{font-size:19px}
+ #shelf{gap:11px 10px;padding:10px 9px 14px}
+ #shelf button{padding:10px 5px;gap:6px;border-radius:17px}
+ #shelf small{font-size:10px;padding:5px 7px}
+ #shelf .price{font-size:15px;padding:3px 10px}
+ #payout{margin-top:9px;font-size:14px;padding:4px 11px 4px 9px}
+}
+@media(max-width:640px) and (orientation:portrait),(max-width:550px){
+ dialog.shop{width:min(465px,95vw)}
+ #shelf{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #shelf canvas{width:clamp(50px,calc(18dvh - 90px),86px);margin-bottom:1px}
+ #shelf strong{font-size:clamp(14px,4vw,17px)}
+}
+@media(max-height:540px) and (min-width:551px){
+ #shelf canvas{width:clamp(42px,calc(42dvh - 119px),85px);margin-bottom:0}
+ #shelf strong{font-size:clamp(12px,2vw,16px)}
+ #shelf small{padding:4px 7px}
+ #shelf button{padding:7px 4px;gap:4px}
+}
+@media(max-height:440px) and (min-width:500px){
+ #purchase{display:grid;grid-template-columns:1fr 2fr;justify-items:center;padding:6px 12px}
+ #purchase canvas{grid-row:1/4;width:min(18vw,30vh,102px);transform:none!important}
+ #purchase h3{margin:4px 0 10px}
+ #buy{min-height:42px;padding:6px 12px;font-size:16px}
+}
+@media(hover:hover){
+ #shop:hover{background:linear-gradient(145deg,white,#d5e4fd)}
+ #shelf button:hover{background:white}
+ #buy:disabled:hover{background:#cfdbea}
+}
+
 /* Award podium */
 dialog.win{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:center}
 .win::backdrop{background:#111e3579;backdrop-filter:blur(7px)}
@@ -504,6 +641,11 @@ dialog.win{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:cen
       </div>
     </div>
     <div class="restart">
+      <button id="shop" title="Ball Shop" aria-haspopup="dialog" hidden>
+        <span class="balance"></span>
+        <span id="collection" aria-hidden="true"></span>
+        <strong>Ball Shop</strong>
+      </button>
       <button id="reset" class="action" title="Restart (R)" aria-label="Restart">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.3 8.3 0 1 1 1 7M4 4v6h6"/></svg>
         Restart
@@ -523,6 +665,7 @@ dialog.win{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:cen
       </svg>
       <div id="winStars"></div>
       <p id="starNote"></p>
+      <div id="payout" hidden></div>
     </div>
   </div>
   <button id="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
@@ -530,6 +673,11 @@ dialog.win{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:cen
     <h2 id="title" tabindex="-1" autofocus></h2>
     <div id="stats"></div>
     <div id="list" hidden></div>
+    <div id="goods" hidden>
+      <div id="shopInfo"><span class="balance"></span><p>All balls roll the same way. Only the look changes.</p></div>
+      <div id="shelf"></div>
+      <div id="purchase" hidden></div>
+    </div>
     <button id="practice" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></svg>
       <span>Replay tutorial</span>
@@ -552,6 +700,7 @@ dialog.win{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:cen
         <p>Each fallen square adds one to Filled. Reach the cup with the fewest squares for three red stars.</p>
         <div id="starTable"></div>
         <p>The stars above the maze show the best finish still possible on your route.</p>
+        <p>Spend red stars on balls in the Ball Shop. Yellow stars only show your rating.</p>
       </section>
       <p class="keys keyboard">Use the arrow keys or WASD to move and R to restart.</p>
       <button class="action" id="resume">Got it</button>
@@ -603,6 +752,278 @@ const levels=[
   [["####.#.####","##..###..##","####.#.####",".....#.....","..##.#.##..","#....#....#","#.###.###.#","...##.##...","#.#######.#","###########"],59,14,23], // 72.2
   [["..###.##.##","#.#.#.##...","##.......##","##.#.##.#..","##.#.##.##.","##.#.##.##.","##.#.##.#..","##.......##","#.#.#.##...","..###.##.##"],24,40,25] // 79.6
 ]
+</script>
+<script>// The Ball Shop's catalog. Materials, poses and light match Pin Knocker, so
+// a ball looks the same on the shelf, on the course and in both games.
+const Balls=(()=>{
+  const {abs,max,min,pow,sin,cos,sqrt,floor,atan2,PI}=Math
+  const unit=x=>x<0?0:x>1?1:x
+  const byte=x=>x<0?0:x>255?255:x
+  const rgb=(r,g,b)=>(255<<24)|(byte(b)<<16)|(byte(g)<<8)|byte(r)
+  const tau=2*PI
+
+  // Each material colors one point of the unit sphere, in the ball's own
+  // coordinates. The second argument holds the light reaching that point.
+  const holes=[[-.15,.49,.86],[.15,.49,.86],[0,.17,.985]].map(h=>h.map(v=>v/Math.hypot(...h)))
+  function bowling(x,y,z,{d,shine}){
+    for(const [a,b,c] of holes)if(x*a+y*b+z*c>.993)return rgb(103,13,9)
+    const s=135*shine
+    return rgb(119+119*d+s,17+25*d+s,12+16*d+s)
+  }
+
+  // A truncated icosahedron. Compare the normal with six pairs of opposite
+  // vertices. The closest one names the pentagon, the closest three a hexagon.
+  const phi=(1+sqrt(5))/2
+  function soccer(x,y,z,{light,shine,rim,aa}){
+    let a=0,b=0,c=0,d=0
+    for(const p of [abs(x+phi*y),abs(x-phi*y),abs(y+phi*z),abs(y-phi*z),abs(z+phi*x),abs(z-phi*x)]){
+      if(p>a){d=c;c=b;b=a;a=p}
+      else if(p>b){d=c;c=b;b=p}
+      else if(p>c){d=c;c=p}
+      else if(p>d)d=p
+    }
+    const edge=.774116*a-b
+    const black=unit(.5+edge/(2*aa))
+    const groove=unit(1-min(abs(edge),c-d)/max(.035,aa))*(1-black)
+    const p=(1-.92*black-.38*groove)*light,s=36*shine+rim
+    return rgb(245*p+s,246*p+s+2,246*p+s+6)
+  }
+
+  function basketball(x,y,z,{light,shine,rim,aa,detail}){
+    const distance=min(abs(x),abs(y),abs(abs(x)-.54-.48*y*y))
+    const leather=detail*sin(186*x+73*z)*cos(180*y-67*z)
+    const stripe=unit(.5+(max(.037,aa*.54)-distance)/aa)
+    const p=light*(1+.075*leather)*(1-stripe),s=16*stripe+21*shine+rim
+    return rgb(245*p+s,103*p+s,25*p+s)
+  }
+
+  // A single winding seam around the sphere. Normalize the saddle by its
+  // surface gradient to keep a consistent stitch width across the curves.
+  function saddle(x,y,z,bend){
+    const f=bend*z+y*y-x*x
+    return abs(f)/sqrt(max(.08,4*(x*x+y*y)+bend*bend-(2*f-bend*z)**2))
+  }
+  function tennis(x,y,z,{light,shine,rim,aa,detail}){
+    const stripe=unit(.5+(max(.057,.7*aa)-saddle(x,y,z,.56))/aa)
+    const fuzz=detail*.07*sin(357*x+61*y)*sin(245*y-242*z)
+    const p=light+fuzz,s=10*shine+rim
+    return rgb((204+44*stripe)*p+s,(235+13*stripe)*p+s,(21+221*stripe)*p+s)
+  }
+  function stitching(x,y,distance,count,width,{aa,detail}){
+    const stitch=sin(atan2(y,x)*count+distance*28)
+    return unit(.5+(width-distance)/aa)*(.68+(unit(.45+stitch*2)-.68)*detail)
+  }
+  function baseball(x,y,z,lit){
+    const distance=saddle(x,y,z,.29),thread=stitching(x,y,distance,54,.10,lit)
+    const p=lit.light*(1-.28*unit(1-distance/.027)),s=13*lit.shine+lit.rim
+    return rgb((251-41*thread)*p+s,(246-222*thread)*p+s,(230-193*thread)*p+s)
+  }
+  function softball(x,y,z,lit){
+    const distance=saddle(x,y,z,.36),thread=stitching(x,y,distance,44,.127,lit)
+    const p=lit.light*(1-.28*unit(1-distance/.027)),s=13*lit.shine+lit.rim
+    return rgb((234-33*thread)*p+s,(246-225*thread)*p+s,(23+11*thread)*p+s)
+  }
+
+  function pool(x,y,z,{w,d,shine,aa}){
+    // Two enamel roundels with an eight formed from a pair of oval strokes.
+    const label=unit(.5+(.415-sqrt(x*x+y*y))/aa)
+    const top=y>0,dy=y-(top ? .114 : -.117)
+    const oval=sqrt(x*x+dy*dy*(top?1.22:1.16))
+    const ink=unit(.5+(.05-abs(oval-(top ? .103 : .12)))/aa)
+    const white=label*(1-ink)
+    const gloss=155*shine+32*pow(1-w,2)+24*pow(d,5)
+    const p=11+11*d+white*(160+65*d)+gloss
+    return rgb(p,p+2,p+9-12*white)
+  }
+
+  function waterPolo(x,y,z,{light,shine,rim,aa,detail}){
+    // Each of the six curved panels has three ribbed rubber strips. Turn
+    // their grain a quarter turn where neighboring panels meet.
+    const a=abs(x),b=abs(y),c=abs(z),major=max(a,b,c)
+    const side=major===a,top=major===b
+    const next=side?max(b,c):top?max(c,a):max(a,b)
+    const cross=side?y:top?z:x
+    const seam=min(.707*(major-next),abs(abs(cross)-major/3))
+    const line=unit(.5+(max(.013,.36*aa)-seam)/aa)
+    const grain=detail*.055*sin(245*atan2(cross,major))
+    const p=light*(1+grain-.68*line)
+    const s=22*shine+rim
+    if(side)return rgb(19*p+s,91*p+s,219*p+s)
+    if(top)return rgb(248*p+s,45*p+s,114*p+s)
+    return rgb(255*p+s,207*p+s,19*p+s)
+  }
+
+  // Stagger the dimple centers in latitude rings. Only the nearest center
+  // in each of the two bounding rings can cover a given point on the sphere.
+  const rows=17
+  const dimples=Array.from({length:rows+1},(_,i)=>{
+    const t=i*PI/rows,r=sin(t),height=cos(t),offset=(i%2)*.5
+    const count=max(1,Math.round(31*r))
+    const centers=Array.from({length:count},(_,j)=>{
+      const angle=(j+offset)*tau/count
+      return {x:r*cos(angle), y:height, z:r*sin(angle)}
+    })
+    return {centers,offset,count}
+  })
+  function golf(x,y,z,{light,shine,rim,aa,lamp}){
+    const latitude=Math.acos(max(-1,min(1,y)))*rows/PI
+    const longitude=atan2(z,x)/tau
+    const first=min(rows-1,floor(latitude))
+    let relief=0
+    for(let i=first;i<=first+1;i++){
+      const {centers,offset,count}=dimples[i]
+      const c=centers[(Math.round(longitude*count-offset)+count)%count]
+      const dx=c.x-x,dy=c.y-y,dz=c.z-z
+      const r2=(dx*dx+dy*dy+dz*dz)/(.089*.089)
+      if(r2>=1)continue
+      // The wall of a dimple faces inward. Taper the relief at small sizes.
+      const slope=(dx*lamp.x+dy*lamp.y+dz*lamp.z)/.089
+      relief=(.44*slope-.085)*unit((1-r2)/max(.42,aa*10))*min(1,.07/aa)
+      break
+    }
+    const p=225*(light+relief)+14*shine+rim
+    return rgb(p,p+5,p+12)
+  }
+
+  const beachPanels=[
+    [255,55,46],[251,248,235],[31,147,248],
+    [251,248,235],[255,211,32],[251,248,235]
+  ]
+  function beach(x,y,z,{light,shine,rim,aa}){
+    // Six welded gores meeting under a white patch at either pole.
+    const panel=(atan2(y,x)/tau+.5)*6
+    const i=floor(panel),fraction=panel-i
+    const [r,g,b]=beachPanels[i%6]
+    const radius=sqrt(x*x+y*y)
+    const cap=unit(.5+(.195-radius)/aa)
+    const seam=min(abs(radius-.195),radius<.195?1:min(fraction,1-fraction)*radius)
+    const p=light*(1-.18*unit(1-seam/max(.018,aa))+.05*sin(fraction*PI))
+    const s=105*shine+rim
+    return rgb((r+(252-r)*cap)*p+s,(g+(249-g)*cap)*p+s,(b+(239-b)*cap)*p+s)
+  }
+
+  // Poses give the view's yaw and pitch in degrees, then the ball's tilt in
+  // radians. The flash is the color that covers most of the ball.
+  const catalog={
+    soccer:{name:'Soccer Ball',material:soccer,pose:[6,26,-.18],flash:[255,255,255]},
+    basketball:{name:'Basketball',material:basketball,pose:[8,14,-.32],flash:[245,103,25]},
+    baseball:{name:'Baseball',material:baseball,pose:[0,0,.36],flash:[251,246,230]},
+    tennis:{name:'Tennis Ball',material:tennis,pose:[14,-14,-.75],flash:[204,235,21]},
+    bowling:{name:'Bowling Ball',material:bowling,pose:[0,0,.45],flash:[226,40,26]},
+    pool:{name:'Pool Ball',material:pool,pose:[-9,-5,-.22],flash:[20,22,29]},
+    waterpolo:{name:'Water Polo Ball',material:waterPolo,pose:[-20,15,.38],flash:[255,207,19]},
+    golf:{name:'Golf Ball',material:golf,pose:[0,0,.24],flash:[255,255,255]},
+    softball:{name:'Softball',material:softball,pose:[-5,8,-.62],flash:[234,246,23]},
+    beach:{name:'Beach Ball',material:beach,pose:[-12,-19,.31],flash:[251,248,235]}
+  }
+
+  // A basis holds the camera's right, up and eye vectors in the coordinates
+  // of the ball. Every patch and seam follows it as the ball spins.
+  const combine=({right:r,up:u,eye:e},x,y,z)=>({
+    x:r.x*x+u.x*y+e.x*z, y:r.y*x+u.y*y+e.y*z, z:r.z*x+u.z*y+e.z*z
+  })
+  function rest(id){
+    const [yaw,pitch,tilt]=catalog[id].pose
+    const a=yaw*PI/180,h=pitch*PI/180,c=cos(tilt),s=sin(tilt)
+    const turn=(x,y,z)=>({x:c*x+s*y, y:c*y-s*x, z})
+    return {
+      right:turn(cos(a),0,-sin(a)),
+      up:turn(-sin(a)*sin(h),cos(h),-cos(a)*sin(h)),
+      eye:turn(sin(a)*cos(h),sin(h),cos(a)*cos(h))
+    }
+  }
+
+  // Diffuse light, highlight and rim depend only on the fixed camera. Store
+  // them once per size instead of evaluating them for every frame.
+  function light(out,k,u,v,w){
+    out[k]=max(0,-.45*u+.64*v+.63*w)
+    out[k+1]=pow(max(0,-.32*u+.5*v+.804*w),56)
+    out[k+2]=21*pow(1-w,3)
+  }
+  function painter(id,basis,radius){
+    const {right,up,eye}=basis,{material}=catalog[id]
+    const lit={
+      aa:.85/radius,detail:unit((radius-16)/35),lamp:combine(basis,-.45,.64,.63),
+      w:0,d:0,shine:0,rim:0,light:0
+    }
+    return (u,v,w,d,shine,rim)=>{
+      lit.w=w;lit.d=d;lit.shine=shine;lit.rim=rim
+      lit.light=.49+.56*d+.12*w
+      return material(
+        right.x*u+up.x*v+eye.x*w,
+        right.y*u+up.y*v+eye.y*w,
+        right.z*u+up.z*v+eye.z*w,lit)
+    }
+  }
+
+  // Draw a ball that fills a square canvas.
+  const spheres=new Map()
+  function sphere(size){
+    if(spheres.has(size))return spheres.get(size)
+    const r=size/2,points=[]
+    for(let j=0;j<size;j++)for(let i=0;i<size;i++){
+      const u=(i+.5-r)/r,v=(r-j-.5)/r,w2=1-u*u-v*v
+      if(w2<0)continue
+      const w=sqrt(w2),k=points.length
+      points.push(j*size+i,u,v,w,0,0,0)
+      light(points,k+4,u,v,w)
+    }
+    const lut=Float64Array.from(points)
+    spheres.set(size,lut)
+    return lut
+  }
+  function fill(image,id,basis){
+    const size=image.width,lut=sphere(size),paint=painter(id,basis,size/2)
+    const pixels=new Uint32Array(image.data.buffer)
+    for(let k=0;k<lut.length;k+=7){
+      pixels[lut[k]]=paint(lut[k+1],lut[k+2],lut[k+3],lut[k+4],lut[k+5],lut[k+6])
+    }
+  }
+  function blank(size){
+    const canvas=document.createElement('canvas')
+    canvas.width=canvas.height=size
+    canvas.setAttribute('aria-hidden','true')
+    return canvas
+  }
+  const portraits=new Map()
+  function portrait(id){
+    const size=240,canvas=blank(size),c=canvas.getContext('2d')
+    if(!portraits.has(id)){
+      const image=c.createImageData(size,size)
+      fill(image,id,rest(id))
+      portraits.set(id,image)
+    }
+    c.putImageData(portraits.get(id),0,0)
+    return canvas
+  }
+
+  // A slow pass across the shop uses the same model, spin and lighting as play.
+  // Travel and rotation share the same radius so the ball rolls without slipping.
+  function rollingPreview(id,travel=true){
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return portrait(id)
+    const size=travel?144:96,canvas=blank(size),c=canvas.getContext('2d')
+    canvas.className='rolling'
+    const image=c.createImageData(size,size),still=rest(id)
+    let last=0,angle=0
+    function draw(now){
+      if(now&&!canvas.closest('dialog[open]'))return
+      if(now&&canvas.closest('[hidden]'))last=0
+      else if(!now||now-last>=1000/24){
+        if(last)angle+=min(now-last,100)*.00115
+        last=now
+        const rotation=travel?1.32*sin(angle):angle
+        const cr=cos(rotation),sr=sin(rotation)
+        fill(image,id,{right:combine(still,cr,sr,0),up:combine(still,-sr,cr,0),eye:still.eye})
+        c.putImageData(image,0,0)
+        if(travel)canvas.style.transform='translateX('+(rotation*50)+'%)'
+      }
+      requestAnimationFrame(draw)
+    }
+    draw(0)
+    return canvas
+  }
+  return {catalog,combine,rest,light,painter,portrait,rollingPreview}
+})()
 </script>
 <script id="cup-scene">/*
  * Orthographic software renderer. Coordinates are measured in maze tiles.
@@ -1000,81 +1421,49 @@ const GolfScene = (() => {
     return {render,screen,unit,rows,cup,cx,cy,cupX,cupY,sign:cupX>W-1?-1:1}
   }
 
-  // The Golf Ball material from Pin Knocker. The portrait uses a .24 radian
-  // tilt. Keep its dimple layout, size response, and camera-relative light.
-  // Stagger the dimple centers in latitude rings. Only the nearest center
-  // in each of the two bounding rings can cover a given point on the sphere.
-  const tau=2*Math.PI,rows=17
-  const dimples=Array.from({length:rows+1},(_,i)=>{
-   const t=i*Math.PI/rows,r=sin(t),height=cos(t),offset=(i%2)*.5
-   const count=max(1,Math.round(31*r))
-   const centers=Array.from({length:count},(_,j)=>{
-    const angle=(j+offset)*tau/count
-    return {x:r*cos(angle), y:height, z:r*sin(angle)}
-   })
-   return {centers,offset,count}
-  })
-  function dimpleShade(x,y,z,lightDir,aa){
-   const latitude=Math.acos(max(-1,min(1,y)))*rows/Math.PI
-   const longitude=Math.atan2(z,x)/tau
-   const first=min(rows-1,Math.floor(latitude))
-   for(let i=first;i<=first+1;i++){
-    const {centers,offset,count}=dimples[i]
-    const c=centers[(Math.round(longitude*count-offset)+count)%count]
-    const dx=c.x-x,dy=c.y-y,dz=c.z-z
-    const r2=(dx*dx+dy*dy+dz*dz)/(.089*.089)
-    if(r2>=1)continue
-    // The wall of a dimple faces inward. Taper the relief at small sizes.
-    const slope=(dx*lightDir.x+dy*lightDir.y+dz*lightDir.z)/.089
-    return (.44*slope-.085)*clamp((1-r2)/max(.42,aa*10))*min(1,.07/aa)
-   }
-   return 0
-  }
-
   // Camera vectors in the rotating ball's coordinates. Begin with the same
-  // pose as the Golf Ball portrait, then accumulate the actual XYZ roll.
-  function golfBasis(rotation){
+  // pose as the ball's shop portrait, then accumulate the actual XYZ roll.
+  function ballBasis(pose,rotation){
     const [w,i,j,k]=rotation
-    const inverse=[w,-i,-j,-k], c=cos(.24),s=sin(.24)
+    const inverse=[w,-i,-j,-k]
     function local(a,b,d){
       const [x,y,z]=spinAxis(inverse,a,b,d)
-      const up=si*z-co*y
-      return {x:c*x+s*up, y:c*up-s*x, z:si*y+co*z}
+      return Balls.combine(pose,x,si*z-co*y,si*y+co*z)
     }
-    const right=local(1,0,0),up=local(0,-co,si),eye=local(0,si,co)
-    const light={}
-    for(const k of ['x','y','z'])light[k]=-.45*right[k]+.64*up[k]+.63*eye[k]
-    return {right,up,eye,light}
+    return {right:local(1,0,0),up:local(0,-co,si),eye:local(0,si,co)}
   }
 
   // The sphere's silhouette, contact shadow and incident light don't
-  // depend on the spin. Evaluate only the rotating relief per frame.
+  // depend on the spin. Evaluate only the rotating surface per frame.
   let cachedUnit=0, drawCached
+  let ballId, pose
+  function setBall(id){
+    ballId=id
+    pose=Balls.rest(id)
+  }
   function makeSphere(unit){
     if(unit===cachedUnit)return drawCached
     cachedUnit=unit
     const r=unit*radius, half=Math.ceil(r*1.98), n=half*2
     const stamp=new ImageData(n,n)
-    const stride=8, lut=new Float64Array(n*n*stride),aa=.85/r
+    const stride=9, lut=new Float64Array(n*n*stride)
     for(let y=0;y<n;y++)for(let x=0;x<n;x++){
       const k=(y*n+x)*stride
       const u=(x+.5-half)/r,v=(half-y-.5)/r,d2=u*u+v*v
       const ground=(-v-si)/co
       const foot=sq(u*1.14)+sq(ground-.03)
       const cast=sq((u-.25)*1.06)+sq((-v-.52)*1.24)
-      lut[k+6]=min(.84,.63*exp(-foot*2.55)+.34*smooth((1.54-cast)*.76)+.09*exp(-cast*.78))
+      lut[k+7]=min(.84,.63*exp(-foot*2.55)+.34*smooth((1.54-cast)*.76)+.09*exp(-cast*.78))
       if(d2>1)continue
       const w=sqrt(1-d2)
-      const d=max(0,-.45*u+.64*v+.63*w),shine=Math.pow(max(0,-.32*u+.5*v+.804*w),56)
       lut[k]=u;lut[k+1]=v;lut[k+2]=w;lut[k+3]=radius*(1+w*co+v*si)
-      lut[k+4]=.49+.56*d+.12*w
-      lut[k+5]=14*shine+21*Math.pow(1-w,3)
-      lut[k+7]=clamp((1-d2)*r*.5)
+      Balls.light(lut,k+4,u,v,w)
+      lut[k+8]=clamp((1-d2)*r*.5)
     }
     return drawCached = function drawBall(ctx,px,py,rotation,scene,zBuffer,drop,miss,opacity){
       const left=Math.round(px)-half,top=Math.round(py)-half
       const out=stamp.data,src=scene.data
-      const {right,up,eye,light}=golfBasis(rotation)
+      const paint=Balls.painter(ballId,ballBasis(pose,rotation),r)
       // Reproject the spinning sphere as it falls. Its surface passes
       // behind intact floor but remains visible through the open gap.
       const inverseScale=miss?1+.52*drop:1
@@ -1091,23 +1480,18 @@ const GolfScene = (() => {
             out[j]=src[i];out[j+1]=src[i+1];out[j+2]=src[i+2];out[j+3]=src[i+3]
             continue
           }
-          const z=zBuffer[p],s=lut[k+6]
+          const z=zBuffer[p],s=lut[k+7]
           let red=src[i],green=src[i+1],blue=src[i+2]
           if(z!==voidDepth&&z<rim-.01&&s>.003){
             const f=1-s*opacity*(z>0?.69*smooth(1-z/rim):1)*(1-smooth(drop/.45))
             red*=f;green*=f;blue*=f
           }
-          if(lut[k+3]-drop>z&&lut[k+7]>0){
-            const a=lut[k],b=lut[k+1],w=lut[k+2]
-            const X=right.x*a+up.x*b+eye.x*w
-            const Y=right.y*a+up.y*b+eye.y*w
-            const Z=right.z*a+up.z*b+eye.z*w
-            const relief=dimpleShade(X,Y,Z,light,aa)
-            const value=floor(225*(lut[k+4]+relief)+lut[k+5])
-            const coverage=lut[k+7]*visibility*opacity
-            red=mix(red,min(255,value),coverage)
-            green=mix(green,min(255,value+5),coverage)
-            blue=mix(blue,min(255,value+12),coverage)
+          if(lut[k+3]-drop>z&&lut[k+8]>0){
+            const color=paint(lut[k],lut[k+1],lut[k+2],lut[k+4],lut[k+5],lut[k+6])
+            const coverage=lut[k+8]*visibility*opacity
+            red=mix(red,color&255,coverage)
+            green=mix(green,color>>8&255,coverage)
+            blue=mix(blue,color>>16&255,coverage)
             out[j+3]=255
           }else out[j+3]=src[i+3]
           out[j]=red;out[j+1]=green;out[j+2]=blue
@@ -1116,7 +1500,7 @@ const GolfScene = (() => {
       ctx.putImageData(stamp,left,top)
     }
   }
-  return {makeBoard, roll, identity, fallDuration}
+  return {makeBoard, setBall, roll, identity, fallDuration}
 })()
 
 // Construct the next puzzle while the player is solving the current one.
@@ -1286,7 +1670,7 @@ function advancePhase(p,elapsed){
   return 1-edge*(1-p.opacity)
 }
 
-function drawPhase(c,scene,[ax,ay],flight,reduced){
+function drawPhase(c,scene,[ax,ay],flight,reduced,tint){
   const {dx,dy,phase:p}=flight
   const {elapsed:ms,launch,arrival}=p
   const [x0,y0]=scene.screen(ax,ay,.444)
@@ -1298,22 +1682,25 @@ function drawPhase(c,scene,[ax,ay],flight,reduced){
   c.translate(x0,y0)
   c.scale(scene.unit,scene.unit)
   c.rotate(Math.atan2(y1-y0,x1-x0))
-  c.strokeStyle=c.fillStyle='#fff'
+  c.strokeStyle=c.fillStyle='rgb('+tint+')'
 
-  // Add the light to the scene. Overlapping halos burn to white without a
+  // Add white light to the scene. Overlapping halos burn to white without a
   // dark boundary or a hard-edged second ball hanging over the falling tile.
+  // Any other color would wash out on the pale course that way, and the black
+  // of the Pool Ball would vanish. Lay those over the scene, with denser halos
+  // so that they fill in as solidly as the white light does.
+  const white=tint.every(v=>v===255)
   const bloom=c.createRadialGradient(0,0,0,0,0,1)
-  bloom.addColorStop(0,'white')
-  bloom.addColorStop(.22,'rgba(255,255,255,.78)')
-  bloom.addColorStop(.46,'rgba(244,250,255,.34)')
-  bloom.addColorStop(.72,'rgba(223,241,255,.08)')
-  bloom.addColorStop(1,'rgba(221,239,255,0)')
+  const halo=white
+    ?[[0,'255,255,255',1],[.22,'255,255,255',.78],[.46,'244,250,255',.34],[.72,'223,241,255',.08],[1,'221,239,255',0]]
+    :[[0,tint,1],[.3,tint,.97],[.5,tint,.74],[.74,tint,.2],[1,tint,0]]
+  for(const [at,color,alpha] of halo)bloom.addColorStop(at,'rgba('+color+','+alpha+')')
   function glow(x,y,w,h,a){
     if(a<=0)return
     c.save()
     c.translate(x,y);c.scale(w,h)
-    c.globalCompositeOperation='lighter'
-    c.globalAlpha=cap(reduced?a*.42:a)
+    if(white)c.globalCompositeOperation='lighter'
+    c.globalAlpha=cap((reduced?a*.42:a)*(white?1:1.9))
     c.fillStyle=bloom
     c.fillRect(-1,-1,2,2)
     c.restore()
@@ -1480,8 +1867,10 @@ function stars(award,podium=false){
 </script>
 <script>const $=s=>document.querySelector(s),board=$('#board'),c=board.getContext('2d'),pop=$('dialog')
 const storageKey='slideGolf.phaseCourse2'
+// Every ball costs the same, apart from the one each player starts with.
+const ballPrice=3,starterBall='golf'
 // Keep the practice board separate from numbered levels and their best scores.
-let state={level:0,bestFilled:{},sound:true,effects:true,tutorialPending:true}
+let state={level:0,bestFilled:{},purchases:[],ball:starterBall,sound:true,effects:true,tutorialPending:true}
 try{
   const settings=JSON.parse(localStorage.getItem(storageKey))
   // All 30 boards changed in this course, so progress on the previous one no
@@ -1529,6 +1918,18 @@ const falls=new Map()
 const completed=i=>Object.hasOwn(state.bestFilled,i)
 
 const bestAward=i=>courses[i].rating(state.bestFilled[i])
+
+// Best scores are the earnings ledger, so stars from older saves count and
+// spending never changes a level's rating. The tutorial pays out once too.
+const redStars=()=>courses.filter((_,i)=>bestAward(i)?.color==='red').length*3
+const earned=()=>redStars()+(state.tutorialPending?0:3)
+const balance=()=>earned()-state.purchases.length*ballPrice
+const owns=id=>id===starterBall||state.purchases.includes(id)
+state.purchases=[...new Set(Array.isArray(state.purchases)?state.purchases:[])]
+  .filter(id=>id!==starterBall&&Object.hasOwn(Balls.catalog,id))
+  .slice(0,Math.floor(earned()/ballPrice))
+if(!owns(state.ball))state.ball=starterBall
+GolfScene.setBall(state.ball)
 
 // Use only settled board states. Mid-roll, the mask already includes part
 // of the swipe, while pos still refers to the launch square.
@@ -1637,7 +2038,7 @@ function draw(now=performance.now()){
     if(!sinking.miss)approach=1
   }else if(won){drop=1.6;approach=1}
   scene.render(c,tx,ty,q,drop,falls,now,sinking?.miss,opacity)
-  if(flight?.phase)drawPhase(c,scene,ground(pos),flight,reduced.matches)
+  if(flight?.phase)drawPhase(c,scene,ground(pos),flight,reduced.matches,Balls.catalog[state.ball].flash)
   liftPin(tx,ty,approach)
   if(sinking&&!sinking.miss&&time>280){
     const t=cap((time-280)/510),r=scene.unit
@@ -1690,6 +2091,9 @@ function start(n){
   document.body.classList.toggle('tutorial',practice)
   $('#guide').disabled=practice
   $('#menu').disabled=practice
+  $('#shop').hidden=practice
+  payout=0
+  updateBalance()
   updateFilled()
   showPotential(course.minimum)
   $('#level').textContent=practice?'Tutorial':'Level '+String(n+1).padStart(2,'0')+' / '+levels.length
@@ -1772,8 +2176,11 @@ function finish(now){
   if(time>=415&&!won){
     won=true
     playVictory()
+    const before=balance()
     if(activeLevel===PRACTICE)state.tutorialPending=false
     else state.bestFilled[state.level]=Math.min(falls.size,state.bestFilled[state.level]||Infinity)
+    payout=balance()-before
+    updateBalance()
     save();label()
   }
   draw(now)
@@ -1782,7 +2189,7 @@ function finish(now){
 }
 function show(mode){
   const count=Object.keys(state.bestFilled).length,n=state.level
-  const win=mode==='win',guide=mode==='guide',practice=activeLevel===PRACTICE
+  const win=mode==='win',guide=mode==='guide',shop=mode==='shop',practice=activeLevel===PRACTICE
   if(!win&&(flight||sinking||settleUntil)){cancelAnimationFrame(frame);pausedAt=performance.now()}
   const diff=falls.size-par
   const award=win?course.rating(falls.size):null
@@ -1790,19 +2197,24 @@ function show(mode){
   const result=perfect?'Perfect!':diff<=-2?'Eagle!':diff===-1?'Birdie!':diff===0?'On par!':'In the cup!'
   pop.className=mode
   const winTitle=practice?'Tutorial complete!':count===levels.length?'Course complete!':result
-  $('#title').textContent=guide?'How to play':win?winTitle:'Choose a level'
+  $('#title').textContent=guide?'How to play':shop?'Ball Shop':win?winTitle:'Choose a level'
   $('#practice').hidden=mode!=='picker'
   $('#close').hidden=practice
   $('#instructions').hidden=!guide
   $('#podium').hidden=$('#actions').hidden=!win
-  $('#stats').hidden=guide
+  $('#stats').hidden=guide||shop
+  $('#goods').hidden=!shop
   $('#list').hidden=mode!=='picker'
   $('#list').replaceChildren()
   if(guide){
     showTargets()
+  }else if(shop){
+    stockShelf()
   }else if(win){
     $('#winStars').innerHTML=stars(award,true)
     $('#starNote').textContent=perfect?'Minimum reached · '+squares(course.minimum):'Fill '+squares(course.minimum)+' for three red stars'
+    $('#payout').hidden=!payout
+    $('#payout').innerHTML=redStar+'<span>+'+payout+' red stars</span>'
     $('#winLevel').textContent=practice?'Practice':'Level '+String(n+1).padStart(2,'0')
     if(practice){
       $('#stats').textContent='You filled '+squares(falls.size)+'. Find the shortest route on each level to earn three red stars.'
@@ -1825,12 +2237,12 @@ function show(mode){
     if(levels.every((_,i)=>state.bestFilled[i]))$('#stats').textContent+=' · Best total '+Object.values(state.bestFilled).reduce((a,b)=>a+b,0)
     // Compute the collection from best scores, so old records count and
     // replaying a perfect level never adds duplicate stars.
-    const red=courses.filter((_,i)=>bestAward(i)?.color==='red').length*3
+    const red=redStars()
     const total=document.createElement('span')
     total.className='redTotal'
     total.setAttribute('aria-label',red+' of '+levels.length*3+' red stars')
     total.setAttribute('role','img')
-    total.innerHTML=stars({count:1,color:'red'})+red+' / '+levels.length*3
+    total.innerHTML=redStar+red+' / '+levels.length*3
     $('#stats').append(total)
     levels.forEach((level,i)=>{
       const b=document.createElement('button')
@@ -1862,6 +2274,110 @@ function show(mode){
   else $('#title').focus({preventScroll:true})
   pop.scrollTop=0
 }
+// The same red star marks earnings, prices and the spendable balance.
+const redStar=stars({count:1,color:'red'})
+let payout=0
+function updateBalance(){
+  const amount=balance()
+  for(const label of document.querySelectorAll('.balance')){
+    label.innerHTML=redStar+'<b>'+amount+'</b>'
+    label.setAttribute('role','img')
+    label.setAttribute('aria-label',amount+' red star'+(amount===1?'':'s')+' to spend')
+  }
+}
+for(const id of ['soccer','basketball','beach','pool'])$('#collection').append(Balls.portrait(id))
+
+const shelf=$('#shelf'),purchase=$('#purchase')
+const priceTag='<b>'+ballPrice+'</b>'+redStar
+function refreshShelf(){
+  updateBalance()
+  for(const button of shelf.children){
+    const id=button.dataset.ball,equipped=id===state.ball
+    const tag=button.querySelector('small')
+    button.setAttribute('aria-pressed',equipped)
+    tag.classList.toggle('price',!owns(id))
+    if(owns(id)){
+      tag.removeAttribute('aria-label')
+      tag.textContent=equipped?'Equipped':'Equip'
+    }else{
+      tag.setAttribute('aria-label',ballPrice+' red stars')
+      tag.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3"/></svg>'+priceTag
+    }
+  }
+}
+function animateSample(button){
+  if(button.querySelector('.rolling'))return
+  button.querySelector('canvas').replaceWith(Balls.rollingPreview(button.dataset.ball,false))
+}
+function equip(id){
+  if(!owns(id)||state.ball===id)return
+  state.ball=id
+  save()
+  GolfScene.setBall(id)
+  refreshShelf()
+  // Repaint the course behind the shop without advancing a paused shot.
+  draw(pausedAt??performance.now())
+}
+function buyBall(id){
+  if(owns(id)||balance()<ballPrice)return
+  state.purchases.push(id)
+  equip(id)
+}
+function offer(button){
+  const id=button.dataset.ball,goods=$('#goods'),scroll=goods.scrollTop
+  shelf.hidden=true
+  purchase.hidden=false
+  purchase.innerHTML='<h3></h3><button class="action" id="buy"></button><button id="cancelBuy">Cancel</button>'
+  purchase.prepend(Balls.rollingPreview(id))
+  purchase.querySelector('h3').textContent=Balls.catalog[id].name
+  const buy=$('#buy'),cancel=$('#cancelBuy')
+  function back(){
+    purchase.replaceChildren()
+    purchase.hidden=true
+    shelf.hidden=false
+    goods.scrollTop=scroll
+    button.focus({preventScroll:true})
+  }
+  cancel.onclick=back
+  buy.disabled=balance()<ballPrice
+  if(buy.disabled)buy.textContent='Not enough red stars'
+  else{
+    buy.innerHTML='Buy &amp; equip<span class="cost">'+priceTag+'</span>'
+    buy.setAttribute('aria-label','Buy and equip for '+ballPrice+' red stars')
+  }
+  buy.onclick=()=>{buyBall(id);animateSample(button);back()}
+  goods.scrollTop=0
+  cancel.focus({preventScroll:true})
+}
+function stockShelf(){
+  clearShop()
+  for(const id of [starterBall,...Object.keys(Balls.catalog).filter(id=>id!==starterBall)]){
+    const button=document.createElement('button')
+    button.dataset.ball=id
+    button.innerHTML='<strong></strong><small></small>'
+    button.querySelector('strong').textContent=Balls.catalog[id].name
+    button.prepend(Balls.portrait(id))
+    button.onclick=()=>{
+      if(!owns(id)){offer(button);return}
+      animateSample(button)
+      equip(id)
+    }
+    button.onpointerenter=button.onfocus=()=>animateSample(button)
+    button.onpointerleave=button.onblur=()=>{
+      if(button!==document.activeElement)button.querySelector('canvas').replaceWith(Balls.portrait(id))
+    }
+    shelf.append(button)
+  }
+  refreshShelf()
+}
+function clearShop(){
+  shelf.replaceChildren()
+  purchase.replaceChildren()
+  shelf.hidden=false
+  purchase.hidden=true
+}
+// Removing the previews also ends their animation.
+pop.addEventListener('close',()=>{if(!pop.open)clearShop()})
 pop.addEventListener('close',()=>{
   if(pausedAt===null)return
   const active=flight||sinking
@@ -1884,6 +2400,7 @@ pop.addEventListener('cancel',e=>{
 $('#practice').onclick=()=>start(PRACTICE)
 $('#menu').onclick=()=>show('picker')
 $('#guide').onclick=()=>show('guide')
+$('#shop').onclick=()=>show('shop')
 $('#resume').onclick=$('#close').onclick=()=>pop.close()
 $('#again').onclick=$('#reset').onclick=()=>start(activeLevel)
 const musicButton=$('#sound'),track=$('#music'),effectsButton=$('#effects')
