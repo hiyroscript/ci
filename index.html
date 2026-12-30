@@ -638,9 +638,14 @@ dialog.shop[open]{display:flex;flex-direction:column;overflow:hidden}
 #shelf #rewards strong{font-size:17px}
 #rewards button>span{font-size:13px;line-height:1.28;color:var(--muted);text-wrap:pretty;overflow-wrap:anywhere}
 #shelf #rewards small{margin-top:5px}
-#shelf #rewards .price{background:#ffe493;font-size:14px;font-variant-numeric:tabular-nums}
+#shelf #rewards .goal{
+ width:100%;display:grid;grid-template-columns:auto 1fr;align-items:start;gap:7px;
+ padding:0;background:none;font-weight:500;letter-spacing:0;text-transform:none
+}
+#rewards .goal>svg{width:14px;height:14px;stroke-width:2.4;margin-top:-3px;color:var(--ink)}
+#rewards .progress{margin-top:0}
 #purchase p{max-width:380px;margin:-8px 0 14px;font-size:16px;line-height:1.3;color:#40536c;text-wrap:balance}
-#purchase .progress{width:min(100%,300px);margin-bottom:14px}
+#purchase .progress{width:min(100%,300px);margin:0 0 14px;font-size:14px}
 #purchase{
  display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden;
  padding:clamp(10px,3vh,28px) 10px 6px
@@ -810,10 +815,11 @@ dialog.win{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:cen
  .prize button{width:100%;height:34px}
 }
 @media(hover:hover){.prize button:hover:enabled{background:#2d3d56}}
-.progress{display:flex;align-items:center;gap:9px;margin-top:6px;font-variant-numeric:tabular-nums}
-.progress>i{flex:1;height:8px;border-radius:9px;background:#1b26381f;overflow:hidden}
+.progress{display:grid;gap:5px;margin-top:7px;font-size:12px;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums}
+.progress>span{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1px 10px}
+.progress>span>span{color:#5c4a1c}
+.progress>i{height:8px;border-radius:9px;background:#1b26381f;overflow:hidden}
 .progress i i{display:block;height:100%;border-radius:9px;background:linear-gradient(#ffc53d,#f09a0a)}
-.progress small{font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap}
 
 /* The end of the campaign */
 #trophy{width:min(30vw,17dvh,124px);height:auto;stroke:none;filter:drop-shadow(0 7px 5px #07132780)}
@@ -1136,7 +1142,7 @@ dialog.reboot{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:
       <tbody></tbody>
     </table>
     <div id="prizes"></div>
-    <p id="runNote" hidden data-text>Your personal bests stay when you Reboot.</p>
+    <p id="runNote" hidden data-text>Reboot starts a new run from zero. Your personal bests stay.</p>
     <div id="scoring" hidden></div>
     <div id="list" hidden></div>
     <div id="languages" hidden></div>
@@ -2685,7 +2691,8 @@ Best: {n}|最佳：{n}|Récord: {n}|Рекорд: {n}|ベスト：{n}|Recorde: {
 Mazes finished|完成的迷宫|Laberintos superados|Пройдено лабиринтов|クリアした迷路|Labirintos concluídos|Labyrinthe geschafft|Labyrinthes terminés|완료한 미로|Ukończone labirynty
 Perfect ratings|完美评分|Puntuaciones perfectas|Идеальных оценок|パーフェクト評価|Avaliações perfeitas|Perfekte Wertungen|Scores parfaits|퍼펙트 평가|Idealne oceny
 Perfect streak|连续完美|Racha perfecta|Идеальных подряд|連続パーフェクト|Sequência perfeita|Perfekt in Folge|Série parfaite|연속 퍼펙트|Idealne z rzędu
-Your personal bests stay when you Reboot.|重启后，个人最佳会保留。|Tus récords se conservan tras un reinicio total.|Рекорды сохраняются после перезапуска.|自己ベストはリブートしても残ります。|Seus recordes continuam após um reinício total.|Deine Rekorde bleiben bei einem Reboot erhalten.|Vos records sont conservés quand vous redémarrez.|최고 기록은 리부트해도 유지돼요.|Rekordy pozostają po resecie.
+Reboot starts a new run from zero. Your personal bests stay.|重启会从零开始新的一轮，个人最佳会保留。|El reinicio total empieza una partida nueva desde cero. Conservas tus récords.|Перезапуск начинает новый забег с нуля. Рекорды сохраняются.|リブートすると新しい挑戦がゼロから始まります。自己ベストは残ります。|O reinício total começa uma nova rodada do zero. Seus recordes continuam.|Ein Reboot startet einen neuen Lauf bei null. Deine Rekorde bleiben.|Redémarrer lance une nouvelle partie à partir de zéro. Vos records restent.|리부트하면 새로운 도전이 0부터 시작돼요. 최고 기록은 유지돼요.|Reset zaczyna nowe podejście od zera. Rekordy pozostają.
+Current streak|当前连续|Racha actual|Текущая серия|現在の連続|Sequência atual|Aktuelle Serie|Série actuelle|현재 연속|Obecna seria
 Got it|明白了|Entendido|Понятно|わかった|Entendi|Alles klar|Compris|알겠어요|Jasne
 Level {n}|第 {n} 关|Nivel {n}|Уровень {n}|レベル {n}|Fase {n}|Level {n}|Niveau {n}|레벨 {n}|Poziom {n}
 Par|标准杆|Par|Пар|パー|Par|Par|Par|파|Par
@@ -3040,11 +3047,13 @@ keepBest()
 const redStars=()=>courses.filter((_,i)=>perfected(i)).length*3
 const earned=()=>redStars()+state.loops.red*3+(state.tutorialPending?0:3)
 // Rewards can't be bought. They follow from saved results that never go down,
-// so nothing else has to be stored and older saves receive them as well.
+// so nothing else has to be stored and older saves receive them as well. In
+// Loops unlocks them by the best of any run, but an attempt at that best starts
+// from zero in each run. now and label follow the attempt.
 const rewards={
   golden:{goal:levels.length*3,have:redStars,text:'Earn all {n} red stars in Classic Levels.'},
-  ruby:{goal:25,have:()=>state.loops.best.streak,text:'In Loops: finish {n} mazes in a row with a perfect rating.'},
-  galaxy:{goal:50,have:()=>state.loops.best.mazes,text:'In Loops: finish {n} mazes in one run.'}
+  ruby:{goal:25,have:()=>state.loops.best.streak,now:()=>runFigures().streak,label:'Current streak',text:'In Loops: finish {n} mazes in a row with a perfect rating.'},
+  galaxy:{goal:50,have:()=>state.loops.best.mazes,now:()=>runFigures().mazes,label:'This run',text:'In Loops: finish {n} mazes in one run.'}
 }
 const isReward=id=>Object.hasOwn(rewards,id)
 const achieved=id=>rewards[id].have()>=rewards[id].goal
@@ -3783,8 +3792,13 @@ function prizeCard(id){
   card.append(button)
   return card
 }
-const rewardCount=id=>Math.min(rewards[id].goal,rewards[id].have())+' / '+rewards[id].goal
-const progressBar=id=>'<span class="progress"><i><i style="width:'+100*cap(rewards[id].have()/rewards[id].goal)+'%"></i></i><small>'+rewardCount(id)+'</small></span>'
+// The bar shows the current attempt. The best is only named beside it, because
+// none of it counts toward the next one.
+function progressBar(id){
+  const {goal,have,now=have,label}=rewards[id]
+  return '<span class="progress"><i><i style="width:'+100*cap(now()/goal)+'%"></i></i><span><b>'+
+    (label?t(label)+' ':'')+now()+' / '+goal+'</b>'+(label?'<span>'+t('Personal best')+' '+have()+'</span>':'')+'</span></span>'
+}
 const levelName=i=>i===DRILL?t('Practice maze'):i===LOOP?t('In Loops')+' · '+state.loops.level:t('Level {n}',{n:String(i+1).padStart(2,'0')})
 const canRebirth=i=>rated(i)&&!perfected(i)&&balance()>=rebirthPrice
 const shortOf=price=>t('{n} more red {star/stars} needed',{n:price-balance()})
@@ -3882,12 +3896,12 @@ function refreshShelf(){
     const id=button.dataset.ball,equipped=id===state.ball
     const tag=button.querySelector('small')
     button.setAttribute('aria-pressed',equipped)
-    tag.classList.toggle('price',!owns(id))
+    tag.className=owns(id)?'':isReward(id)?'goal':'price'
     if(owns(id)){
       tag.removeAttribute('aria-label')
       tag.textContent=t(equipped?'Equipped':'Equip')
     }else if(isReward(id)){
-      tag.innerHTML=lockIcon+rewardCount(id)
+      tag.innerHTML=lockIcon+progressBar(id)
     }else{
       tag.setAttribute('aria-label',t(ballPrice+' red stars'))
       tag.innerHTML=lockIcon+priceTag
