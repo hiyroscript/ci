@@ -111,6 +111,10 @@ header button:disabled{
 }
 @media(max-height:450px) and (min-width:510px){
  dialog.picker #list button{height:clamp(36px,calc(20dvh - 41px),45px)}
+ .picker .sheet{display:grid;grid-template-columns:1fr auto;align-items:center}
+ .picker .sheet>:not(#unlockNote,#practice){grid-column:1/-1}
+ .picker #unlockNote{margin-top:12px;text-align:left}
+ #practice{width:auto;padding:0 20px}
 }
 #cue.warning #tip{color:#123fa8}
 .restart{position:relative;height:min(14cqw,68px);display:grid;place-items:center}
@@ -267,6 +271,7 @@ dialog::backdrop{background:#18263c68;backdrop-filter:blur(6px)}
  flex-direction:column;gap:2px;background:var(--ice);box-shadow:0 2px 0 #c6d4e6;
  font-variant-numeric:tabular-nums
 }
+#list .unlocked{background:var(--accent);color:white;box-shadow:0 2px 0 var(--accent-shadow)}
 #list .done{background:#d5e5ff;box-shadow:0 2px 0 #a2bfe9}
 #list .current{background:var(--ink);color:white;box-shadow:0 2px 0 #101727}
 #list small{
@@ -274,9 +279,14 @@ dialog::backdrop{background:#18263c68;backdrop-filter:blur(6px)}
  letter-spacing:-.025em;font-weight:700;line-height:1
 }
 #list .current small{color:#f4f8ff}
+#list button:disabled{
+ background:#e9eef5;color:#5a6d84;box-shadow:none;transform:none;cursor:default;font-size:14px
+}
+#list button:disabled svg{width:15px;height:15px}
+#unlockNote{font-size:14px;line-height:1.3;color:var(--muted);text-align:center;text-wrap:balance;margin-top:14px}
 @media(hover:hover){
- #list button:hover{background:var(--accent);color:#fff;box-shadow:0 2px 0 var(--accent-shadow)}
- #list button:hover small{color:white}
+ #list button:hover:enabled{background:var(--accent);color:#fff;box-shadow:0 2px 0 var(--accent-shadow)}
+ #list button:hover:enabled small{color:white}
 }
 #instructions{margin-top:20px}
 #instructions article{display:flex;align-items:flex-start;gap:11px;padding:14px;border-radius:18px;background:var(--ice);margin:9px 0}
@@ -711,6 +721,7 @@ dialog.win{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:cen
     <h2 id="title" tabindex="-1" autofocus></h2>
     <div id="stats"></div>
     <div id="list" hidden></div>
+    <p id="unlockNote" hidden></p>
     <div id="goods" hidden>
       <div id="shopInfo"><span class="balance"></span><p>All balls roll the same way. Only the look changes.</p></div>
       <div id="shelf"></div>
@@ -739,7 +750,7 @@ dialog.win{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:cen
         <div id="starTable"></div>
         <p>The stars above the maze show the best finish still possible on your route.</p>
         <p><b>Spend red stars on balls or Rebirth. Yellow stars only show your rating.</b></p>
-        <p>Your first finish sets a level’s rating. Free replays keep your original rating and give no extra stars. Rebirth costs 1 red star and resets your rating.</p>
+        <p>Your first finish unlocks the next level and sets the rating. Free replays keep your original rating and give no extra stars. Rebirth costs 1 red star and resets your rating.</p>
       </section>
       <p class="keys keyboard">Use the arrow keys or WASD to move and R to restart.</p>
       <button class="action" id="resume">Got it</button>
@@ -1975,6 +1986,17 @@ const falls=new Map()
 const completed=i=>Object.hasOwn(state.bestFilled,i)
 const rated=i=>!!state.bestFilled[i]
 
+// Only an unbroken run of finished levels unlocks the next one, as in Pin
+// Knocker. Finishes from before levels were locked are kept, and count once
+// the gaps before them are filled. A Rebirth never locks a level again.
+function frontier(){
+  let i=0
+  while(i<levels.length-1&&completed(i))i++
+  return i
+}
+const available=i=>Number.isInteger(i)&&i>=0&&i<=frontier()
+if(!available(state.level))state.level=frontier()
+
 const savedAward=i=>courses[i].rating(state.bestFilled[i])
 const perfected=i=>savedAward(i)?.color==='red'
 
@@ -2133,8 +2155,9 @@ function prepareNext(index){
   }catch{ /* Fall back to synchronous rendering. */ }
 }
 function start(n){
-  stop();pop.close();activeLevel=n
   const practice=n===PRACTICE
+  if(!practice&&!available(n))return
+  stop();pop.close();activeLevel=n
   if(!practice){
     state.level=n
     state.tutorialPending=false
@@ -2258,7 +2281,7 @@ let replay=false,finale=false
 const padlock='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>'
 function show(mode,index=null){
   pickedLevel=index
-  const count=Object.keys(state.bestFilled).length,picked=index!==null,n=index??state.level
+  const picked=index!==null,n=index??state.level
   const win=mode==='win',guide=mode==='guide',shop=mode==='shop',practice=activeLevel===PRACTICE
   // The picker can swap views while a shot is paused. Keep the first pause.
   if(!win&&(flight||sinking||settleUntil)){cancelAnimationFrame(frame);pausedAt??=performance.now()}
@@ -2278,7 +2301,7 @@ function show(mode,index=null){
   $('#rebirthPrompt').hidden=true
   $('#stats').hidden=guide||shop
   $('#goods').hidden=!shop
-  $('#list').hidden=mode!=='picker'
+  $('#list').hidden=$('#unlockNote').hidden=mode!=='picker'
   $('#list').replaceChildren()
   if(guide){
     showTargets()
@@ -2301,9 +2324,10 @@ function show(mode,index=null){
       $('#nextLabel').textContent=(n===0?'Play Level ':'Back to Level ')+(n+1)
       $('#next').onclick=()=>start(state.level)
     }else{
-      const next=n+1<levels.length?n+1:levels.findIndex((_,i)=>!completed(i))
-      $('#nextLabel').textContent=next<0?'All levels':next===n+1?'Next level':'Level '+(next+1)
-      $('#next').onclick=()=>next<0?show('picker'):start(next)
+      // Finishing the last level means every level before it is complete.
+      const last=n===levels.length-1
+      $('#nextLabel').textContent=last?'All levels':'Next level'
+      $('#next').onclick=()=>last?show('picker'):start(n+1)
       $('#stats').replaceChildren()
       const filled=picked?['Original filled',original]:[replay?'Replay filled':'Filled',falls.size]
       for(const [label,value] of [filled,['Par',levels[n][3]]]){
@@ -2314,7 +2338,9 @@ function show(mode,index=null){
       }
     }
   }else{
+    const count=levels.filter((_,i)=>available(i)&&completed(i)).length
     $('#stats').textContent=count+' of '+levels.length+' complete'
+    $('#unlockNote').textContent=count===levels.length?'All '+count+' cleared':'Clear each level to unlock the next.'
     if(levels.every((_,i)=>rated(i)))$('#stats').textContent+=' · Total filled '+Object.values(state.bestFilled).reduce((a,b)=>a+b,0)
     // Compute the collection from saved scores, so old records count and
     // replaying a perfect level never adds duplicate stars.
@@ -2328,6 +2354,14 @@ function show(mode,index=null){
     levels.forEach((level,i)=>{
       const b=document.createElement('button')
       b.textContent=i+1
+      b.disabled=!available(i)
+      if(b.disabled){
+        b.insertAdjacentHTML('beforeend',padlock)
+        b.title='Level '+(i+1)+', locked'
+        b.setAttribute('aria-label',b.title)
+        $('#list').append(b)
+        return
+      }
       const award=savedAward(i)
       if(award){
         const badge=document.createElement('span')
@@ -2340,7 +2374,7 @@ function show(mode,index=null){
         score.textContent=rated(i)?'Filled '+state.bestFilled[i]:'Reborn'
         b.append(score)
         b.classList.add('done')
-      }
+      }else b.classList.add('unlocked')
       if(i===activeLevel){
         b.classList.add('current')
         b.setAttribute('aria-current','true')
