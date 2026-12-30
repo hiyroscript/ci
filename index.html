@@ -2398,7 +2398,8 @@ const ballPrice=3,rebirthPrice=1,starterBall='golf'
 // leaves a 0 there, so the level stays complete but waits for a new rating.
 // In Loops keeps only the maze in play. filled is its rating, 0 until it is
 // finished, and red counts every maze finished with three red stars.
-let state={mode:'classic',level:0,bestFilled:{},loops:null,purchases:[],rebirthSpend:0,ball:starterBall,sound:true,effects:true,tutorialPending:true}
+// practicing marks an unfinished tutorial, including a replay from the picker.
+let state={mode:'classic',level:0,bestFilled:{},loops:null,purchases:[],rebirthSpend:0,ball:starterBall,sound:true,effects:true,tutorialPending:true,practicing:false}
 try{
   const settings=JSON.parse(localStorage.getItem(storageKey))
   // All 30 boards changed in this course, so progress on the previous one no
@@ -2665,6 +2666,7 @@ function start(n){
   if(!practice&&!loop&&!available(n))return
   stop();pop.close();activeLevel=n
   waiting=false
+  state.practicing=practice
   if(!practice){
     state.mode=loop?'loops':'classic'
     if(!loop)state.level=n
@@ -2821,7 +2823,7 @@ function finish(now){
     final=falls.size
     playVictory()
     const before=balance(),cleared=Object.keys(state.bestFilled).length
-    if(activeLevel===PRACTICE)state.tutorialPending=false
+    if(activeLevel===PRACTICE)state.tutorialPending=state.practicing=false
     else if(!replay)record(activeLevel,final)
     payout=balance()-before
     finale=cleared<levels.length&&Object.keys(state.bestFilled).length===levels.length
@@ -3361,7 +3363,22 @@ document.addEventListener('keydown',e=>{
  let d=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft','w','d','s','a'].indexOf(key)
  if(d>=0){e.preventDefault();move(d%4)}
 })
-localize();state.tutorialPending?start(PRACTICE):resume();requestAnimationFrame(wave)
+// As in Pin Knocker, an unfinished tutorial starts over when the player comes
+// back to the page. Mobile browsers may keep it alive while they are away. A
+// focus change alone, such as opening a dialog, does not end the lesson.
+let leftLesson=false
+function leaveLesson(){
+  leftLesson=activeLevel===PRACTICE&&!won
+}
+function returnToLesson(){
+  if(!leftLesson||document.hidden)return
+  leftLesson=false
+  start(PRACTICE)
+}
+window.addEventListener('pagehide',leaveLesson)
+window.addEventListener('pageshow',returnToLesson)
+document.addEventListener('visibilitychange',()=>document.hidden?leaveLesson():returnToLesson())
+localize();state.tutorialPending||state.practicing?start(PRACTICE):resume();requestAnimationFrame(wave)
 </script>
 </body>
 </html>
