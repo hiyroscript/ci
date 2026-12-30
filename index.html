@@ -486,21 +486,56 @@ dialog.win{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:cen
  position:relative;margin:16px 8px 3px;color:#f1f6ff;font-size:14px;line-height:1.3;
  text-shadow:0 1px 3px #0f1f36;text-wrap:balance
 }
-.win .sheet{padding:25px 7% 16px}
+.win .sheet{padding:25px 6% 18px}
 .win #title{font-size:clamp(28px,8vw,38px);letter-spacing:-.055em;margin:0}
 .win #stats{
  display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
- margin:14px 0 22px;font-size:16px;letter-spacing:-.025em;line-height:1.3
+ margin:14px 0 18px;font-size:16px;letter-spacing:-.025em;line-height:1.3;text-wrap:balance
 }
 .win #stats span+span{border-left:1px solid #c1cede;padding-left:10px}
 .win #stats b{color:var(--ink)}
-#actions{display:flex;align-items:center;gap:12px;margin-bottom:10px}
-#actions button{width:auto;min-width:0;flex:1}
-#actions #next{flex:1.45}
+#actions button,#rebirthPrompt button{width:100%;letter-spacing:-.025em;gap:10px}
 #next{height:56px;font-size:19px}
-#again{background:none;box-shadow:none;color:var(--muted);gap:8px;font-size:16px;letter-spacing:-.025em}
+#again{margin-top:9px;height:46px;background:none;box-shadow:none;color:var(--muted);font-size:16px}
 #again svg{width:18px;height:18px;stroke-width:2.6}
 #again:hover{background:var(--ice);color:var(--ink)}
+.choiceNote{line-height:1.25;color:var(--muted);font-size:13px;text-wrap:balance;margin-top:8px}
+.win:not(.picked) #replayNote{margin:-3px 0 3px}
+
+/* Keep spending separate from the free replay and require a second choice. */
+#rebirth{
+ margin-top:15px;height:auto;min-height:51px;padding:9px 16px;font-size:17px;line-height:1.15;font-weight:700;
+ background:var(--ink);color:var(--paper);box-shadow:0 3px 0 #0b1220
+}
+#rebirth svg{stroke-width:2.6}
+#rebirth:disabled{background:#dfe8f4;color:#40536c;box-shadow:none;cursor:default;transform:none}
+#rebirthReason{display:block;margin-top:3px;font-size:13px;font-weight:500;line-height:1.15;letter-spacing:0}
+.win .cost{flex:none;font-size:16px;padding:4px 8px 4px 10px}
+.win .cost .stars{font-size:18px}
+#rebirthPrompt .balance{margin-top:13px}
+#rebirthText{font-size:16px;line-height:1.32;text-wrap:balance;margin:14px 0 20px;color:#40536c}
+#confirmRebirth{height:50px;font-size:18px}
+#cancelRebirth{margin-top:10px;height:46px;font-size:16px;font-weight:700;color:var(--muted);background:none;box-shadow:none}
+#cancelRebirth:hover{background:var(--ice)}
+.win:has(#rebirthPrompt:not([hidden])) :is(#stats,#payout,#starNote){display:none}
+.win:has(#rebirthPrompt:not([hidden])) #title{font-size:29px}
+#starNote svg{width:14px;height:14px;margin-right:7px;vertical-align:-2px}
+
+/* A saved rating can be inspected without leaving the level picker. */
+.picked .burst{display:none}
+.picked #winLevel{letter-spacing:.08em;gap:8px}
+.picked #winStars{font-size:clamp(46px,min(17vw,12dvh),74px)}
+.picked #rebirth{margin-top:0}
+.picked #again{
+ margin-top:14px;height:51px;font-size:17px;font-weight:700;color:white;background:var(--accent);
+ box-shadow:0 4px 0 var(--accent-shadow),0 7px 14px #103fae30
+}
+.picked .sheet{padding-bottom:26px}
+@media(hover:hover){
+ #rebirth:hover:enabled{background:#2d3d56}
+ #rebirth:disabled:hover{background:#dfe8f4;transform:none}
+ .picked #again:hover{background:#2669ed;color:white}
+}
 @media(max-width:360px),(max-height:610px){
  dialog.win{border-radius:26px}
  #podium{padding:18px 0}
@@ -508,16 +543,18 @@ dialog.win{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:cen
  #badge{margin-top:22px}
  #winStars{font-size:clamp(43px,min(19vw,12dvh),68px)}
  #starNote{margin-top:11px;font-size:13px}
- .win .sheet{padding:18px 6% 10px}
+ .win .sheet{padding:18px 6% 12px}
  .win #title{font-size:clamp(24px,7.6vw,30px)}
- .win #stats{margin:10px 0 17px;font-size:14px}
+ .win #stats{margin:10px 0 12px;font-size:14px}
  #next{height:48px;font-size:17px}
- #again{font-size:15px;height:42px}
-}
-@media(max-width:390px),(max-height:440px){
- #actions{gap:6px}
- #actions #next{font-size:16px;gap:4px}
- #actions #again{font-size:15px;gap:5px}
+ #again{font-size:15px;height:42px;margin-top:7px}
+ .choiceNote{font-size:12px}
+ #rebirth{margin-top:12px;min-height:45px;font-size:16px;padding:7px 10px}
+ #rebirthPrompt .balance{margin-top:10px}
+ #rebirthText{font-size:15px;margin:10px 0 15px}
+ #cancelRebirth{margin-top:6px;height:42px}
+ .picked #again{height:46px;font-size:16px;margin-top:12px}
+ .picked .sheet{padding-bottom:20px}
 }
 @media(max-height:440px) and (min-width:500px){
  dialog.win[open]{width:min(610px,94vw);display:grid;grid-template-columns:43% 57%}
@@ -526,7 +563,8 @@ dialog.win{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:cen
  .win #close{width:28px;height:28px;top:8px;left:8px}
  #winStars{font-size:min(10vw,57px)}
  .win #title{font-size:26px}
- .win #stats{margin-bottom:15px}
+ .win #stats{margin:8px 0 12px}
+ #confirmRebirth{height:43px}
 }
 @media(prefers-reduced-motion:no-preference){
  dialog[open]{animation:present .26s cubic-bezier(.16,.86,.32,1.19)}
@@ -700,14 +738,31 @@ dialog.win{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:cen
         <p>Each fallen square adds one to Filled. Reach the cup with the fewest squares for three red stars.</p>
         <div id="starTable"></div>
         <p>The stars above the maze show the best finish still possible on your route.</p>
-        <p>Spend red stars on balls in the Ball Shop. Yellow stars only show your rating.</p>
+        <p><b>Spend red stars on balls or Rebirth. Yellow stars only show your rating.</b></p>
+        <p>Your first finish sets a level’s rating. Free replays keep your original rating and give no extra stars. Rebirth costs 1 red star and resets your rating.</p>
       </section>
       <p class="keys keyboard">Use the arrow keys or WASD to move and R to restart.</p>
       <button class="action" id="resume">Got it</button>
     </div>
     <div id="actions" hidden>
-      <button id="again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.3 8.3 0 1 1 1 7M4 4v6h6"/></svg>Replay</button>
       <button id="next" class="action"><span id="nextLabel">Next level</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+      <button id="rebirth">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-4.6-7.2M20 3v6h-6" transform="rotate(-45 12 12)"/><path stroke="none" fill="currentColor" d="M12 7q.9 4 5 5-4 .9-5 5-1-4-5-5 4-1 5-5"/></svg>
+        <span><span id="rebirthLabel"></span><small id="rebirthReason" hidden></small></span>
+        <span class="cost"></span>
+      </button>
+      <p class="choiceNote" id="rebirthNote"></p>
+      <button id="again" aria-describedby="replayNote">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.3 8.3 0 1 1 1 7M4 4v6h6"/></svg>
+        <span id="againLabel"></span>
+      </button>
+      <p class="choiceNote" id="replayNote">Free replays keep your original rating and give no extra stars.</p>
+    </div>
+    <div id="rebirthPrompt" hidden>
+      <span class="balance"></span>
+      <p id="rebirthText"></p>
+      <button id="confirmRebirth" class="action" aria-describedby="rebirthText">Confirm<span class="cost"></span></button>
+      <button id="cancelRebirth">Cancel</button>
     </div>
   </div>
 </dialog>
@@ -1868,9 +1923,11 @@ function stars(award,podium=false){
 <script>const $=s=>document.querySelector(s),board=$('#board'),c=board.getContext('2d'),pop=$('dialog')
 const storageKey='slideGolf.phaseCourse2'
 // Every ball costs the same, apart from the one each player starts with.
-const ballPrice=3,starterBall='golf'
-// Keep the practice board separate from numbered levels and their best scores.
-let state={level:0,bestFilled:{},purchases:[],ball:starterBall,sound:true,effects:true,tutorialPending:true}
+const ballPrice=3,rebirthPrice=1,starterBall='golf'
+// Keep the practice board separate from numbered levels and their scores.
+// The first finish on a level sets its score in bestFilled. A paid Rebirth
+// leaves a 0 there, so the level stays complete but waits for a new rating.
+let state={level:0,bestFilled:{},purchases:[],rebirthSpend:0,ball:starterBall,sound:true,effects:true,tutorialPending:true}
 try{
   const settings=JSON.parse(localStorage.getItem(storageKey))
   // All 30 boards changed in this course, so progress on the previous one no
@@ -1916,18 +1973,23 @@ const squares=n=>n+' square'+(n===1?'':'s')
 let gaps=0n,stuck=false,settleUntil=0
 const falls=new Map()
 const completed=i=>Object.hasOwn(state.bestFilled,i)
+const rated=i=>!!state.bestFilled[i]
 
-const bestAward=i=>courses[i].rating(state.bestFilled[i])
+const savedAward=i=>courses[i].rating(state.bestFilled[i])
+const perfected=i=>savedAward(i)?.color==='red'
 
-// Best scores are the earnings ledger, so stars from older saves count and
-// spending never changes a level's rating. The tutorial pays out once too.
-const redStars=()=>courses.filter((_,i)=>bestAward(i)?.color==='red').length*3
+// Saved scores are the earnings ledger, so stars from older saves count and
+// buying a ball never changes a level's rating. Rebirth can't reset a perfect
+// level, so earnings never go down. The tutorial pays out once too.
+const redStars=()=>courses.filter((_,i)=>perfected(i)).length*3
 const earned=()=>redStars()+(state.tutorialPending?0:3)
-const balance=()=>earned()-state.purchases.length*ballPrice
+const unspent=()=>earned()-state.purchases.length*ballPrice
+const balance=()=>unspent()-state.rebirthSpend
 const owns=id=>id===starterBall||state.purchases.includes(id)
 state.purchases=[...new Set(Array.isArray(state.purchases)?state.purchases:[])]
   .filter(id=>id!==starterBall&&Object.hasOwn(Balls.catalog,id))
   .slice(0,Math.floor(earned()/ballPrice))
+if(!Number.isSafeInteger(state.rebirthSpend)||state.rebirthSpend<0||state.rebirthSpend>unspent())state.rebirthSpend=0
 if(!owns(state.ball))state.ball=starterBall
 GolfScene.setBall(state.ball)
 
@@ -1937,7 +1999,7 @@ function showPotential(total){
   const row=$('#potential')
   row.hidden=activeLevel===PRACTICE||!total
   if(row.hidden)return
-  row.innerHTML=stars(course.rating(total))+'<span>Best possible · '+squares(total)+'</span>'
+  row.innerHTML=stars(course.rating(total))+'<span>'+(replay?'Replay · ':'')+'Best possible · '+squares(total)+'</span>'
 }
 function showTargets(){
   $('#starHeading').textContent='Level '+(activeLevel+1)+' · Star targets'
@@ -2082,6 +2144,7 @@ function start(n){
   const [rows,tee,,target]=level
   course=practice?tutorial:courses[n]
   pos=tee;par=target;gaps=0n
+  replay=!practice&&rated(n)
   swipes=0;orientation=GolfScene.identity()
   if(scene?.rows!==rows){
     scene=GolfScene.makeBoard(rows,course.cup,upcoming?.index===n?upcoming.ready:null)
@@ -2176,10 +2239,11 @@ function finish(now){
   if(time>=415&&!won){
     won=true
     playVictory()
-    const before=balance()
+    const before=balance(),cleared=Object.keys(state.bestFilled).length
     if(activeLevel===PRACTICE)state.tutorialPending=false
-    else state.bestFilled[state.level]=Math.min(falls.size,state.bestFilled[state.level]||Infinity)
+    else if(!replay)state.bestFilled[activeLevel]=falls.size
     payout=balance()-before
+    finale=cleared<levels.length&&Object.keys(state.bestFilled).length===levels.length
     updateBalance()
     save();label()
   }
@@ -2187,21 +2251,31 @@ function finish(now){
   if(time<810){frame=requestAnimationFrame(finish);return}
   sinking=null;show('win')
 }
-function show(mode){
-  const count=Object.keys(state.bestFilled).length,n=state.level
+// Browsing a saved rating from the picker never changes the running level.
+let pickedLevel=null
+// Whether this run is a free replay, and whether it completed the course.
+let replay=false,finale=false
+const padlock='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>'
+function show(mode,index=null){
+  pickedLevel=index
+  const count=Object.keys(state.bestFilled).length,picked=index!==null,n=index??state.level
   const win=mode==='win',guide=mode==='guide',shop=mode==='shop',practice=activeLevel===PRACTICE
-  if(!win&&(flight||sinking||settleUntil)){cancelAnimationFrame(frame);pausedAt=performance.now()}
+  // The picker can swap views while a shot is paused. Keep the first pause.
+  if(!win&&(flight||sinking||settleUntil)){cancelAnimationFrame(frame);pausedAt??=performance.now()}
   const diff=falls.size-par
-  const award=win?course.rating(falls.size):null
+  // A replay shows the rating it kept, not the one it would have earned.
+  const award=picked||win&&replay?savedAward(n):win?course.rating(falls.size):null
   const perfect=award?.color==='red'
   const result=perfect?'Perfect!':diff<=-2?'Eagle!':diff===-1?'Birdie!':diff===0?'On par!':'In the cup!'
-  pop.className=mode
-  const winTitle=practice?'Tutorial complete!':count===levels.length?'Course complete!':result
-  $('#title').textContent=guide?'How to play':shop?'Ball Shop':win?winTitle:'Choose a level'
+  pop.className=picked?'win picked':mode
+  const winTitle=practice?'Tutorial complete!':replay?'Level complete!':finale?'Course complete!':result
+  dialogTitle=guide?'How to play':shop?'Ball Shop':picked?'Level '+(n+1):win?winTitle:'Choose a level'
+  $('#title').textContent=dialogTitle
   $('#practice').hidden=mode!=='picker'
   $('#close').hidden=practice
   $('#instructions').hidden=!guide
-  $('#podium').hidden=$('#actions').hidden=!win
+  $('#podium').hidden=$('#actions').hidden=!win&&!picked
+  $('#rebirthPrompt').hidden=true
   $('#stats').hidden=guide||shop
   $('#goods').hidden=!shop
   $('#list').hidden=mode!=='picker'
@@ -2210,14 +2284,20 @@ function show(mode){
     showTargets()
   }else if(shop){
     stockShelf()
-  }else if(win){
+  }else if(win||picked){
+    const {minimum}=practice?tutorial:courses[n],original=state.bestFilled[n]
     $('#winStars').innerHTML=stars(award,true)
-    $('#starNote').textContent=perfect?'Minimum reached · '+squares(course.minimum):'Fill '+squares(course.minimum)+' for three red stars'
-    $('#payout').hidden=!payout
+    $('#starNote').textContent=perfect?'Minimum reached · '+squares(minimum):'Fill '+squares(minimum)+' for three red stars'
+    if(replay&&!picked)$('#starNote').innerHTML=padlock+'Original rating · '+squares(original)
+    $('#payout').hidden=picked||!payout
     $('#payout').innerHTML=redStar+'<span>+'+payout+' red stars</span>'
-    $('#winLevel').textContent=practice?'Practice':'Level '+String(n+1).padStart(2,'0')
+    $('#winLevel').textContent=picked?'Original rating':practice?'Practice':levelName(n)
+    $('#next').hidden=picked
+    $('#againLabel').textContent=picked?'Replay level':'Replay'
+    $('#replayNote').hidden=practice
+    offerRebirth(practice?null:n)
     if(practice){
-      $('#stats').textContent='You filled '+squares(falls.size)+'. Find the shortest route on each level to earn three red stars.'
+      $('#stats').textContent='You filled '+squares(falls.size)+'. Your first finish on each level sets its rating. Find the shortest route to earn three red stars.'
       $('#nextLabel').textContent=(n===0?'Play Level ':'Back to Level ')+(n+1)
       $('#next').onclick=()=>start(state.level)
     }else{
@@ -2225,7 +2305,8 @@ function show(mode){
       $('#nextLabel').textContent=next<0?'All levels':next===n+1?'Next level':'Level '+(next+1)
       $('#next').onclick=()=>next<0?show('picker'):start(next)
       $('#stats').replaceChildren()
-      for(const [label,value] of [['Filled',falls.size],['Par',par],['Best',state.bestFilled[n]]]){
+      const filled=picked?['Original filled',original]:[replay?'Replay filled':'Filled',falls.size]
+      for(const [label,value] of [filled,['Par',levels[n][3]]]){
         const stat=document.createElement('span'),num=document.createElement('b')
         num.textContent=value
         stat.append(label+' ',num)
@@ -2234,8 +2315,8 @@ function show(mode){
     }
   }else{
     $('#stats').textContent=count+' of '+levels.length+' complete'
-    if(levels.every((_,i)=>state.bestFilled[i]))$('#stats').textContent+=' · Best total '+Object.values(state.bestFilled).reduce((a,b)=>a+b,0)
-    // Compute the collection from best scores, so old records count and
+    if(levels.every((_,i)=>rated(i)))$('#stats').textContent+=' · Total filled '+Object.values(state.bestFilled).reduce((a,b)=>a+b,0)
+    // Compute the collection from saved scores, so old records count and
     // replaying a perfect level never adds duplicate stars.
     const red=redStars()
     const total=document.createElement('span')
@@ -2247,7 +2328,7 @@ function show(mode){
     levels.forEach((level,i)=>{
       const b=document.createElement('button')
       b.textContent=i+1
-      const award=bestAward(i)
+      const award=savedAward(i)
       if(award){
         const badge=document.createElement('span')
         badge.className='bestStars'
@@ -2256,7 +2337,7 @@ function show(mode){
       }
       if(completed(i)){
         const score=document.createElement('small')
-        score.textContent=state.bestFilled[i]?'Best '+state.bestFilled[i]:'Done'
+        score.textContent=rated(i)?'Filled '+state.bestFilled[i]:'Reborn'
         b.append(score)
         b.classList.add('done')
       }
@@ -2264,15 +2345,61 @@ function show(mode){
         b.classList.add('current')
         b.setAttribute('aria-current','true')
       }
-      b.title='Level '+(i+1)+', par '+level[3]+(state.bestFilled[i]?', best '+squares(state.bestFilled[i]):completed(i)?', complete':'')
+      b.title='Level '+(i+1)+', par '+level[3]+(rated(i)?', filled '+squares(state.bestFilled[i]):completed(i)?', reborn':'')
       if(award)b.title+=', '+awardName(award)
       b.setAttribute('aria-label',b.title)
-      b.onclick=()=>start(i);$('#list').append(b)
+      if(rated(i))b.setAttribute('aria-haspopup','dialog')
+      b.onclick=()=>rated(i)?show('level',i):start(i)
+      $('#list').append(b)
     })
   }
   if(!pop.open)pop.showModal()
   else $('#title').focus({preventScroll:true})
   pop.scrollTop=0
+}
+const levelName=i=>'Level '+String(i+1).padStart(2,'0')
+const canRebirth=i=>rated(i)&&!perfected(i)&&balance()>=rebirthPrice
+// Rebirth trades one red star for another chance at a level's rating. Free
+// replays never raise it, and a perfect level has nothing left to earn.
+function offerRebirth(i){
+  const button=$('#rebirth'),note=$('#rebirthNote'),reason=$('#rebirthReason')
+  button.hidden=i===null
+  note.hidden=button.hidden||perfected(i)
+  if(button.hidden)return
+  button.disabled=!canRebirth(i)
+  $('#rebirthLabel').textContent=pickedLevel===null?'Rebirth':'Rebirth level'
+  reason.hidden=!button.disabled
+  reason.textContent=perfected(i)?'Perfect score':'Not enough red stars'
+  note.textContent='Reset your rating. Fill '+squares(courses[i].minimum)+' for 3 red stars.'
+  if(note.hidden)button.removeAttribute('aria-describedby')
+  else button.setAttribute('aria-describedby','rebirthNote')
+}
+let dialogTitle=''
+function confirmRebirth(open){
+  const i=pickedLevel??activeLevel
+  $('#actions').hidden=open
+  $('#rebirthPrompt').hidden=!open
+  $('#title').textContent=open?'Rebirth':dialogTitle
+  if(pickedLevel!==null)$('#winLevel').textContent=open?levelName(i):'Original rating'
+  if(open){
+    $('#rebirthText').textContent='Spend 1 red star to reset this level’s rating. Your next finish sets a new one. Fill '+squares(courses[i].minimum)+' to earn 3 red stars.'
+    updateBalance()
+  }
+  $(open?'#cancelRebirth':'#rebirth').focus({preventScroll:true})
+  pop.scrollTop=0
+}
+function rebirth(i){
+  if(!canRebirth(i))return
+  state.rebirthSpend+=rebirthPrice
+  state.bestFilled[i]=0
+  // Starting the level saves the payment and the reset together.
+  start(i)
+}
+// Closing a saved rating returns to the level it was opened from.
+function backToPicker(){
+  const i=pickedLevel
+  show('picker')
+  $('#list').children[i].focus()
 }
 // The same red star marks earnings, prices and the spendable balance.
 const redStar=stars({count:1,color:'red'})
@@ -2286,6 +2413,12 @@ function updateBalance(){
   }
 }
 for(const id of ['soccer','basketball','beach','pool'])$('#collection').append(Balls.portrait(id))
+
+for(const cost of document.querySelectorAll('#rebirth .cost,#confirmRebirth .cost')){
+  cost.innerHTML='<b>'+rebirthPrice+'</b>'+redStar
+  cost.setAttribute('role','img')
+  cost.setAttribute('aria-label',rebirthPrice+' red star')
+}
 
 const shelf=$('#shelf'),purchase=$('#purchase')
 const priceTag='<b>'+ballPrice+'</b>'+redStar
@@ -2389,20 +2522,34 @@ pop.addEventListener('close',()=>{
   if(active){active.start+=delay;frame=requestAnimationFrame(flight?tick:finish)}
   pausedAt=null
 })
-// Dismissing a completed tutorial should never leave a finished board
-// with no way to move on. Regular levels retain their normal dialog behavior.
-pop.addEventListener('cancel',e=>{
-  if(activeLevel===PRACTICE&&won){
-    e.preventDefault()
-    start(state.level)
-  }
+// Step back one view at a time. Dismissing a completed tutorial should never
+// leave a finished board with no way to move on. Regular levels retain their
+// normal dialog behavior.
+function dismiss(e){
+  if(!$('#rebirthPrompt').hidden)confirmRebirth(false)
+  else if(pickedLevel!==null)backToPicker()
+  else if(activeLevel===PRACTICE&&won)start(state.level)
+  else return
+  e.preventDefault()
+}
+pop.addEventListener('cancel',dismiss)
+pop.addEventListener('keydown',e=>{
+  // Browsers may skip the cancel event when Escape is pressed twice in a row.
+  if(e.key==='Escape')dismiss(e)
+  // Holding a key down should never pay for a Rebirth.
+  if(e.repeat&&(e.key==='Enter'||e.key===' ')&&e.target.closest('#actions,#rebirthPrompt'))e.preventDefault()
 })
 $('#practice').onclick=()=>start(PRACTICE)
 $('#menu').onclick=()=>show('picker')
 $('#guide').onclick=()=>show('guide')
 $('#shop').onclick=()=>show('shop')
-$('#resume').onclick=$('#close').onclick=()=>pop.close()
-$('#again').onclick=$('#reset').onclick=()=>start(activeLevel)
+$('#resume').onclick=()=>pop.close()
+$('#close').onclick=()=>pickedLevel===null?pop.close():backToPicker()
+$('#reset').onclick=()=>start(activeLevel)
+$('#again').onclick=()=>start(pickedLevel??activeLevel)
+$('#rebirth').onclick=()=>{if(canRebirth(pickedLevel??activeLevel))confirmRebirth(true)}
+$('#cancelRebirth').onclick=()=>confirmRebirth(false)
+$('#confirmRebirth').onclick=()=>rebirth(pickedLevel??activeLevel)
 const musicButton=$('#sound'),track=$('#music'),effectsButton=$('#effects')
 const Engine=window.AudioContext||window.webkitAudioContext
 let engine,unlocked=false,streamMusic=false
