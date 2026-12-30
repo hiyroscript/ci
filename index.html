@@ -117,6 +117,31 @@ header button:disabled{
  #practice{width:auto;padding:0 20px}
 }
 #cue.warning #tip{color:#123fa8}
+/* In Loops has no lesson to show here, so its Reboot takes the caption line. */
+#reboot{
+ position:absolute;left:50%;top:50%;translate:-50% -50%;
+ width:max-content;height:clamp(30px,7.2vh,44px);gap:8px;padding:0 7px 0 14px;
+ font-size:15px;font-weight:700;letter-spacing:-.025em;white-space:nowrap;
+ background:var(--ink);color:var(--paper);box-shadow:0 3px 0 #0b1220,0 6px 12px -4px #17335f73
+}
+#reboot>svg{width:17px;height:17px;stroke-width:2.6}
+#reboot .cost{font-size:14px;padding:4px 7px 4px 9px}
+#reboot .stars{font-size:16px}
+@media(hover:hover){#reboot:hover{background:#2d3d56}}
+@media(max-height:480px){
+ #reboot{font-size:13px;gap:6px;padding:0 5px 0 11px}
+ #reboot>svg{width:15px;height:15px}
+ #reboot .cost{font-size:12px;padding:3px 6px 3px 8px}
+ #reboot .stars{font-size:14px}
+}
+/* Here the tiles beside Restart reach up to the caption line. */
+@media(max-height:540px) and (max-width:599px){
+ #reboot{height:30px;font-size:13px;gap:6px;padding:0 4px 0 10px}
+ #reboot>svg{display:none}
+ #reboot .cost{font-size:12px;padding:3px 5px 3px 7px;gap:2px}
+ #reboot .stars{font-size:14px}
+ html:not(:lang(en)) #reboot{font-size:12px;letter-spacing:-.04em;gap:4px;padding:0 2px 0 7px}
+}
 .restart{position:relative;height:min(14cqw,68px);display:grid;place-items:center}
 #reset{min-width:154px;width:auto;padding:0 16px;height:56px;font-size:17px;white-space:nowrap}
 @media(max-width:1100px),(max-height:670px){
@@ -595,7 +620,7 @@ dialog.win{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:cen
 }
 .win #stats span+span{border-left:1px solid #c1cede;padding-left:10px}
 .win #stats b{color:var(--ink)}
-#actions button,#rebirthPrompt button{width:100%;letter-spacing:-.025em;gap:10px}
+#actions button,:is(#rebirthPrompt,#rebootPrompt) button{width:100%;letter-spacing:-.025em;gap:10px}
 #next{height:56px;font-size:19px}
 #next:disabled{background:#cfdbea;color:#40536c;box-shadow:none;transform:none;cursor:default}
 #next:disabled svg{display:none}
@@ -613,13 +638,16 @@ dialog.win{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:cen
 #rebirth svg{stroke-width:2.6}
 #rebirth:disabled{background:#dfe8f4;color:#40536c;box-shadow:none;cursor:default;transform:none}
 #rebirthReason{display:block;margin-top:3px;font-size:13px;font-weight:500;line-height:1.15;letter-spacing:0}
-.win .cost{flex:none;font-size:16px;padding:4px 8px 4px 10px}
-.win .cost .stars{font-size:18px}
-#rebirthPrompt .balance{margin-top:13px}
-#rebirthText{font-size:16px;line-height:1.32;text-wrap:balance;margin:14px 0 20px;color:#40536c}
-#confirmRebirth{height:50px;font-size:18px}
-#cancelRebirth{margin-top:10px;height:46px;font-size:16px;font-weight:700;color:var(--muted);background:none;box-shadow:none}
-#cancelRebirth:hover{background:var(--ice)}
+:is(.win,.reboot) .cost{flex:none;font-size:16px;padding:4px 8px 4px 10px}
+:is(.win,.reboot) .cost .stars{font-size:18px}
+:is(#rebirthPrompt,#rebootPrompt) .balance{margin-top:13px}
+#rebirthText,#rebootText{font-size:16px;line-height:1.32;text-wrap:balance;margin:14px 0 20px;color:#40536c}
+#confirmRebirth,#confirmReboot{height:50px;font-size:18px}
+#confirmReboot:disabled{background:#cfdbea;color:#40536c;box-shadow:none;transform:none;cursor:default}
+#cancelRebirth,#cancelReboot{margin-top:10px;height:46px;font-size:16px;font-weight:700;color:var(--muted);background:none;box-shadow:none}
+#cancelRebirth:hover,#cancelReboot:hover{background:var(--ice)}
+dialog.reboot{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:center}
+.reboot #title{margin:0 40px}
 .win:has(#rebirthPrompt:not([hidden])) :is(#stats,#payout,#starNote){display:none}
 .win:has(#rebirthPrompt:not([hidden])) #title{font-size:29px}
 #starNote svg{width:14px;height:14px;margin-right:7px;vertical-align:-2px}
@@ -653,9 +681,9 @@ dialog.win{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:cen
  #again{font-size:15px;height:42px;margin-top:7px}
  .choiceNote{font-size:12px}
  #rebirth{margin-top:12px;min-height:45px;font-size:16px;padding:7px 10px}
- #rebirthPrompt .balance{margin-top:10px}
- #rebirthText{font-size:15px;margin:10px 0 15px}
- #cancelRebirth{margin-top:6px;height:42px}
+ :is(#rebirthPrompt,#rebootPrompt) .balance{margin-top:10px}
+ #rebirthText,#rebootText{font-size:15px;margin:10px 0 15px}
+ #cancelRebirth,#cancelReboot{margin-top:6px;height:42px}
  .picked #again{height:46px;font-size:16px;margin-top:12px}
  .picked .sheet{padding-bottom:20px}
 }
@@ -667,7 +695,7 @@ dialog.win{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:cen
  #winStars{font-size:min(10vw,57px)}
  .win #title{font-size:26px}
  .win #stats{margin:8px 0 12px}
- #confirmRebirth{height:43px}
+ #confirmRebirth,#confirmReboot{height:43px}
 }
 @media(prefers-reduced-motion:no-preference){
  dialog[open]{animation:present .26s cubic-bezier(.16,.86,.32,1.19)}
@@ -785,6 +813,11 @@ dialog.win{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:cen
         <p id="lesson"></p>
         <p id="tip"></p>
       </div>
+      <button id="reboot" aria-haspopup="dialog" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M6.6 6.4a8 8 0 1 0 10.8 0"/></svg>
+        <span data-text>Reboot</span>
+        <span class="cost"></span>
+      </button>
     </div>
     <div class="restart">
       <button id="shop" data-title="Ball Shop" aria-haspopup="dialog" hidden>
@@ -853,13 +886,13 @@ dialog.win{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:cen
         <p data-text>Each fallen square adds one to Filled. Reach the cup with the fewest squares for three red stars.</p>
         <div id="starTable"></div>
         <p data-text>The stars above the maze show the best finish still possible on your route.</p>
-        <p><b data-text>Spend red stars on balls or Rebirth. Yellow stars only show your rating.</b></p>
+        <p><b data-text>Spend red stars on balls, Rebirth or Reboot. Yellow stars only show your rating.</b></p>
         <p data-text>Your first finish unlocks the next level and sets the rating. Free replays keep your original rating and give no extra stars. Rebirth costs 1 red star and resets your rating.</p>
       </section>
       <section class="starGuide">
         <h3 data-text>Game modes</h3>
         <p><b data-text>Classic Levels</b> · <span data-text>Beat 30 levels in order. Each win unlocks the next level.</span></p>
-        <p><b data-text>In Loops</b> · <span data-text>Every maze is randomly generated and 3% harder than the last. Your place is saved on this device.</span></p>
+        <p><b data-text>In Loops</b> · <span data-text>Every maze is randomly generated and 3% harder than the last. Your place is saved on this device. Reboot costs 10 red stars and takes you back to Level 1.</span></p>
       </section>
       <p class="keys keyboard" data-text>Use the arrow keys or WASD to move and R to restart.</p>
       <button class="action" id="resume" data-text>Got it</button>
@@ -883,6 +916,12 @@ dialog.win{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:cen
       <p id="rebirthText"></p>
       <button id="confirmRebirth" class="action" aria-describedby="rebirthText"><span data-text>Confirm</span><span class="cost"></span></button>
       <button id="cancelRebirth" data-text>Cancel</button>
+    </div>
+    <div id="rebootPrompt" hidden>
+      <span class="balance"></span>
+      <p id="rebootText"></p>
+      <button id="confirmReboot" class="action" aria-describedby="rebootText"><span></span><span class="cost"></span></button>
+      <button id="cancelReboot" data-text>Cancel</button>
     </div>
   </div>
 </dialog>
@@ -2213,7 +2252,7 @@ Game modes|游戏模式|Modos de juego|Режимы игры|ゲームモード|
 Classic Levels|经典关卡|Niveles clásicos|Классика|クラシック|Fases clássicas|Klassische Level|Niveaux classiques|클래식 레벨|Klasyczne poziomy
 Beat 30 levels in order. Each win unlocks the next level.|依次挑战30关。每过一关即可解锁下一关。|Supera 30 niveles en orden. Cada victoria desbloquea el siguiente.|Пройдите 30 уровней по порядку. Каждая победа открывает следующий уровень.|全30ステージ。クリアするたびに次のステージが開きます。|Vença 30 fases em ordem. Cada vitória libera a próxima.|Spiele 30 Level der Reihe nach. Jeder Sieg schaltet das nächste frei.|Débloquez les 30 niveaux un à un.|30개 레벨을 순서대로 완료하세요. 성공할 때마다 다음 레벨이 열려요.|Przejdź 30 poziomów po kolei. Każda wygrana odblokowuje kolejny.
 In Loops|无限循环|En bucle|По кругу|無限ループ|Em loop|Endlosschleife|En boucle|무한 루프|W pętli
-Every maze is randomly generated and 3% harder than the last. Your place is saved on this device.|每个迷宫都随机生成，难度比上一个高3%。进度会保存在此设备上。|Cada laberinto se genera al azar y es un 3 % más difícil que el anterior. Tu progreso se guarda en este dispositivo.|Каждый лабиринт создаётся случайно и на 3% сложнее предыдущего. Прогресс сохраняется на этом устройстве.|迷路は毎回ランダムに生成され、3%ずつ難しくなります。進行状況はこの端末に保存されます。|Cada labirinto é gerado ao acaso e é 3% mais difícil que o anterior. Seu progresso fica salvo neste dispositivo.|Jedes Labyrinth wird zufällig erzeugt und ist 3 % schwerer als das vorige. Dein Fortschritt wird auf diesem Gerät gespeichert.|Chaque labyrinthe est généré au hasard et 3 % plus difficile que le précédent. Votre progression est enregistrée sur cet appareil.|미로는 매번 무작위로 생성되고 이전보다 3% 더 어려워져요. 진행 상황은 이 기기에 저장돼요.|Każdy labirynt jest losowy i o 3% trudniejszy od poprzedniego. Postęp zapisuje się na tym urządzeniu.
+Every maze is randomly generated and 3% harder than the last. Your place is saved on this device. Reboot costs 10 red stars and takes you back to Level 1.|每个迷宫都随机生成，难度比上一个高3%。进度会保存在此设备上。重启消耗 10 颗红星，并回到第 1 关。|Cada laberinto se genera al azar y es un 3 % más difícil que el anterior. Tu progreso se guarda en este dispositivo. El reinicio total cuesta 10 estrellas rojas y te devuelve al nivel 1.|Каждый лабиринт создаётся случайно и на 3% сложнее предыдущего. Прогресс сохраняется на этом устройстве. Перезапуск стоит 10 красных звёзд и возвращает на уровень 1.|迷路は毎回ランダムに生成され、3%ずつ難しくなります。進行状況はこの端末に保存されます。リブートは赤い星10個でレベル 1 に戻ります。|Cada labirinto é gerado ao acaso e é 3% mais difícil que o anterior. Seu progresso fica salvo neste dispositivo. O reinício total custa 10 estrelas vermelhas e leva você de volta à fase 1.|Jedes Labyrinth wird zufällig erzeugt und ist 3 % schwerer als das vorige. Dein Fortschritt wird auf diesem Gerät gespeichert. Ein Reboot kostet 10 rote Sterne und bringt dich zurück zu Level 1.|Chaque labyrinthe est généré au hasard et 3 % plus difficile que le précédent. Votre progression est enregistrée sur cet appareil. Redémarrer coûte 10 étoiles rouges et vous ramène au niveau 1.|미로는 매번 무작위로 생성되고 이전보다 3% 더 어려워져요. 진행 상황은 이 기기에 저장돼요. 리부트는 빨간 별 10개를 쓰고 레벨 1로 돌아가요.|Każdy labirynt jest losowy i o 3% trudniejszy od poprzedniego. Postęp zapisuje się na tym urządzeniu. Reset kosztuje 10 czerwonych gwiazdek i cofa cię do poziomu 1.
 Building the next maze…|正在生成下一个迷宫…|Creando el siguiente laberinto…|Создаём следующий лабиринт…|次の迷路を作成中…|Criando o próximo labirinto…|Nächstes Labyrinth entsteht…|Création du labyrinthe suivant…|다음 미로를 만드는 중…|Tworzenie kolejnego labiryntu…
 Got it|明白了|Entendido|Понятно|わかった|Entendi|Alles klar|Compris|알겠어요|Jasne
 Level {n}|第 {n} 关|Nivel {n}|Уровень {n}|レベル {n}|Fase {n}|Level {n}|Niveau {n}|레벨 {n}|Poziom {n}
@@ -2270,6 +2309,7 @@ Reborn|已重生|Renacido|Сброшен|リバース|Renascida|Neu offen|À ref
 {n} of {total} red stars|{n} / {total} 颗红星|{n} de {total} estrellas rojas|Красные звёзды: {n} из {total}|赤い星 {n} / {total}|{n} de {total} estrelas vermelhas|{n} von {total} roten Sternen|{n} étoiles rouges sur {total}|빨간 별 {total}개 중 {n}개|Czerwone gwiazdki: {n} z {total}
 {n} red {star/stars} to spend|可用红星：{n} 颗|{n} {estrella roja/estrellas rojas} para gastar|Доступно красных звёзд: {n}|使える赤い星：{n}|{n} {estrela vermelha/estrelas vermelhas} para gastar|{n} {roter Stern/rote Sterne} zum Ausgeben|{n} {étoile rouge/étoiles rouges} à dépenser|쓸 수 있는 빨간 별 {n}개|Czerwone gwiazdki do wydania: {n}
 +{n} red {star/stars}|+{n} 颗红星|+{n} {estrella roja/estrellas rojas}|+{n} {красная звезда/красные звезды/красных звёзд}|赤い星 +{n}|+{n} {estrela vermelha/estrelas vermelhas}|+{n} {roter Stern/rote Sterne}|+{n} {étoile rouge/étoiles rouges}|빨간 별 +{n}개|+{n} {czerwona gwiazdka/czerwone gwiazdki/czerwonych gwiazdek}
+10 red stars|10 颗红星|10 estrellas rojas|10 красных звёзд|赤い星10個|10 estrelas vermelhas|10 rote Sterne|10 étoiles rouges|빨간 별 10개|10 czerwonych gwiazdek
 3 red stars|3 颗红星|3 estrellas rojas|3 красные звезды|赤い星3つ|3 estrelas vermelhas|3 rote Sterne|3 étoiles rouges|빨간 별 3개|3 czerwone gwiazdki
 1 red star|1 颗红星|1 estrella roja|1 красная звезда|赤い星1つ|1 estrela vermelha|1 roter Stern|1 étoile rouge|빨간 별 1개|1 czerwona gwiazdka
 3 yellow stars|3 颗黄星|3 estrellas amarillas|3 жёлтые звезды|黄色い星3つ|3 estrelas amarelas|3 gelbe Sterne|3 étoiles jaunes|노란 별 3개|3 żółte gwiazdki
@@ -2284,7 +2324,7 @@ Tiles fall away behind you. Rolling or phasing into a gap restarts the level.|�
 Star targets|星级目标|Objetivos de estrellas|Цели по звёздам|星の目標|Metas de estrelas|Sternziele|Objectifs d’étoiles|별 목표|Progi gwiazdek
 Each fallen square adds one to Filled. Reach the cup with the fewest squares for three red stars.|每掉落一个格子，“格数”就加一。用最少的格数进洞，即可获得三颗红星。|Cada casilla que cae suma 1 a «Casillas». Llega al hoyo con el mínimo para ganar tres estrellas rojas.|Каждая упавшая клетка прибавляет единицу к счётчику «Клетки». Доберитесь до лунки с наименьшим числом и получите три красные звезды.|マスが1つ落ちるたびに「マス」が1増えます。最少のマスでカップに入れると赤い星を3つ獲得。|Cada bloco que cai soma 1 em “Blocos”. Chegue ao buraco com o mínimo para ganhar três estrelas vermelhas.|Jedes gefallene Feld erhöht „Felder“ um eins. Erreiche das Loch mit den wenigsten Feldern und verdiene drei rote Sterne.|Chaque case tombée ajoute 1 à « Cases ». Atteignez le trou avec le minimum pour gagner trois étoiles rouges.|칸이 하나 떨어질 때마다 ‘칸’이 1씩 늘어요. 가장 적은 칸으로 홀에 들어가면 빨간 별 3개를 받아요.|Każde pole, które spadnie, dodaje jeden do licznika „Pola”. Dotrzyj do dołka z najmniejszą liczbą, aby zdobyć trzy czerwone gwiazdki.
 The stars above the maze show the best finish still possible on your route.|迷宫上方的星星表示当前路线还能达到的最好成绩。|Las estrellas sobre el laberinto muestran el mejor final aún posible en tu ruta.|Звёзды над лабиринтом показывают лучший результат, который ещё возможен на вашем пути.|迷路の上の星は、今のルートでまだ狙える最高の評価です。|As estrelas acima do labirinto mostram o melhor resultado ainda possível na sua rota.|Die Sterne über dem Labyrinth zeigen das beste Ergebnis, das auf deinem Weg noch möglich ist.|Les étoiles au-dessus du labyrinthe indiquent le meilleur résultat encore possible sur votre trajet.|미로 위의 별은 지금 경로에서 아직 가능한 최고 결과를 보여 줘요.|Gwiazdki nad labiryntem pokazują najlepszy wynik, jaki wciąż możesz osiągnąć na tej trasie.
-Spend red stars on balls or Rebirth. Yellow stars only show your rating.|红星可以用来购买球或重生。黄星仅代表评分。|Usa las estrellas rojas para comprar pelotas o renacer. Las amarillas solo indican tu puntuación.|Красные звёзды можно тратить на мячи и возрождение. Жёлтые показывают только оценку.|赤い星はボールやリバースに使えます。黄色い星は評価のみです。|Use estrelas vermelhas para comprar bolas ou renascer. As amarelas só indicam sua avaliação.|Rote Sterne kannst du für Bälle oder Wiedergeburt ausgeben. Gelbe Sterne zeigen nur deine Wertung.|Dépensez vos étoiles rouges en balles ou en Renaissance. Les jaunes indiquent seulement votre score.|빨간 별로 공을 사거나 환생할 수 있어요. 노란 별은 평가만 나타내요.|Czerwone gwiazdki wydajesz na piłki lub odrodzenie. Żółte pokazują tylko ocenę.
+Spend red stars on balls, Rebirth or Reboot. Yellow stars only show your rating.|红星可以用来购买球、重生或重启。黄星仅代表评分。|Usa las estrellas rojas para comprar pelotas, renacer o hacer un reinicio total. Las amarillas solo indican tu puntuación.|Красные звёзды можно тратить на мячи, возрождение и перезапуск. Жёлтые показывают только оценку.|赤い星はボール、リバース、リブートに使えます。黄色い星は評価のみです。|Use estrelas vermelhas para comprar bolas, renascer ou fazer um reinício total. As amarelas só indicam sua avaliação.|Rote Sterne kannst du für Bälle, Wiedergeburt oder Reboot ausgeben. Gelbe Sterne zeigen nur deine Wertung.|Dépensez vos étoiles rouges en balles, en Renaissance ou pour redémarrer. Les jaunes indiquent seulement votre score.|빨간 별로 공을 사거나 환생 또는 리부트할 수 있어요. 노란 별은 평가만 나타내요.|Czerwone gwiazdki wydajesz na piłki, odrodzenie lub reset. Żółte pokazują tylko ocenę.
 Your first finish unlocks the next level and sets the rating. Free replays keep your original rating and give no extra stars. Rebirth costs 1 red star and resets your rating.|首次通关会解锁下一关并确定评分。免费重玩会保留原评分，不会额外获得星星。重生消耗 1 颗红星，并重置评分。|Tu primera victoria desbloquea el siguiente nivel y fija la puntuación. Repetir es gratis: conservas tu puntuación y no ganas más estrellas. Renacer cuesta 1 estrella roja y reinicia tu puntuación.|Первое прохождение открывает следующий уровень и определяет оценку. Бесплатный повтор сохраняет оценку и не даёт дополнительных звёзд. Возрождение стоит 1 красную звезду и сбрасывает оценку.|初クリアで次のレベルが開き、評価が決まります。再プレイは無料。元の評価が残り、星は追加されません。リバースは赤い星1つで評価をリセットします。|Sua primeira vitória libera a próxima fase e define a avaliação. Jogar de novo é grátis, mas a avaliação não muda e você não ganha mais estrelas. Renascer custa 1 estrela vermelha e zera a avaliação.|Dein erster Abschluss schaltet das nächste Level frei und legt die Wertung fest. Kostenlose Wiederholungen behalten die Wertung und bringen keine weiteren Sterne. Wiedergeburt kostet 1 roten Stern und setzt die Wertung zurück.|Votre première réussite débloque le niveau suivant et fixe votre score. Rejouer est gratuit, sans changer de score ni gagner d’étoiles. La Renaissance coûte 1 étoile rouge et remet le score à zéro.|처음 완료하면 다음 레벨이 열리고 평가가 정해져요. 무료 재도전은 기존 평가를 유지하며 별을 추가로 주지 않아요. 환생은 빨간 별 1개를 쓰고 평가를 초기화해요.|Pierwsze ukończenie odblokowuje kolejny poziom i ustala ocenę. Darmowa powtórka zachowuje ocenę i nie daje kolejnych gwiazdek. Odrodzenie kosztuje 1 czerwoną gwiazdkę i zeruje ocenę.
 Use the arrow keys or WASD to move and R to restart.|用方向键或 WASD 移动，按 R 重新开始。|Usa las flechas o WASD para moverte y R para reiniciar.|Двигайтесь стрелками или WASD, а R начинает уровень заново.|矢印キーかWASDで移動、Rでやり直し。|Use as setas ou WASD para mover e R para reiniciar.|Pfeiltasten oder WASD zum Bewegen, R für einen Neustart.|Flèches ou WASD pour bouger, R pour recommencer.|방향키나 WASD로 움직이고 R로 다시 시작하세요.|Strzałki lub WASD poruszają piłką, a R zaczyna od nowa.
 Free replays keep your original rating and give no extra stars.|免费重玩会保留原评分，不会额外获得星星。|Repetir es gratis. Conservas tu puntuación y no ganas más estrellas.|Бесплатный повтор сохраняет оценку и не даёт дополнительных звёзд.|再プレイは無料。元の評価が残り、星は追加されません。|Jogar de novo é grátis. Sua avaliação não muda e você não ganha mais estrelas.|Kostenlose Wiederholungen behalten die Wertung und bringen keine weiteren Sterne.|Rejouez gratuitement, sans changer de score ni gagner d’étoiles.|무료 재도전은 기존 평가를 유지하며 별을 추가로 주지 않아요.|Darmowa powtórka zachowuje ocenę i nie daje kolejnych gwiazdek.
@@ -2294,6 +2334,9 @@ Perfect score|已获满星|Puntuación perfecta|Идеальный резуль�
 Not enough red stars|红星不足|Faltan estrellas rojas|Не хватает красных звёзд|赤い星が足りません|Estrelas vermelhas insuficientes|Nicht genug rote Sterne|Pas assez d’étoiles rouges|빨간 별이 부족해요|Za mało czerwonych gwiazdek
 Reset your rating. Fill {n} {square/squares} for 3 red stars.|重置评分。用 {n} 格进洞可得 3 颗红星。|Reinicia tu puntuación. Termina con {n} {casilla/casillas} para ganar 3 estrellas rojas.|Сбросьте оценку. Пройдите за {n} {клетку/клетки/клеток} и получите 3 красные звезды.|評価をリセット。{n}マスでクリアすると赤い星を3つ獲得。|Zere sua avaliação. Termine com {n} {bloco/blocos} para ganhar 3 estrelas vermelhas.|Setze deine Wertung zurück. Mit {n} {Feld/Feldern} gibt es 3 rote Sterne.|Remettez votre score à zéro. Terminez en {n} {case/cases} pour gagner 3 étoiles rouges.|평가를 초기화해요. {n}칸으로 완료하면 빨간 별 3개를 받아요.|Wyzeruj ocenę. Ukończ z {n} {polem/polami} i zdobądź 3 czerwone gwiazdki.
 Spend 1 red star to reset this level’s rating. Your next finish sets a new one. Fill {n} {square/squares} to earn 3 red stars.|花费 1 颗红星重置本关评分。下次通关会确定新评分。用 {n} 格进洞可获得 3 颗红星。|Gasta 1 estrella roja para reiniciar la puntuación de este nivel. Tu próxima victoria fijará una nueva. Termina con {n} {casilla/casillas} para ganar 3 estrellas rojas.|Потратьте 1 красную звезду, чтобы сбросить оценку уровня. Следующее прохождение определит новую. Пройдите за {n} {клетку/клетки/клеток} и получите 3 красные звезды.|赤い星を1つ使って、このレベルの評価をリセットします。次のクリアで新しい評価が決まります。{n}マスでクリアすると赤い星を3つ獲得。|Use 1 estrela vermelha para zerar a avaliação desta fase. Sua próxima vitória define uma nova. Termine com {n} {bloco/blocos} para ganhar 3 estrelas vermelhas.|Setze die Wertung dieses Levels für 1 roten Stern zurück. Dein nächster Abschluss legt eine neue fest. Mit {n} {Feld/Feldern} gibt es 3 rote Sterne.|Dépensez 1 étoile rouge pour remettre à zéro le score de ce niveau. Votre prochaine réussite en fixera un nouveau. Terminez en {n} {case/cases} pour gagner 3 étoiles rouges.|빨간 별 1개로 이 레벨의 평가를 초기화해요. 다음에 완료할 때 새 평가가 정해져요. {n}칸으로 완료하면 빨간 별 3개를 받아요.|Wydaj 1 czerwoną gwiazdkę, aby wyzerować ocenę tego poziomu. Kolejne ukończenie ustali nową. Ukończ z {n} {polem/polami} i zdobądź 3 czerwone gwiazdki.
+Reboot|重启|Reinicio total|Перезапуск|リブート|Reinício total|Reboot|Redémarrer|리부트|Reset
+Spend 10 red stars to go back to Level 1 with new mazes. You keep your other stars and your balls.|花费 10 颗红星，回到第 1 关并换上新的迷宫。其余的星星和球都会保留。|Gasta 10 estrellas rojas para volver al nivel 1 con laberintos nuevos. Conservas las demás estrellas y tus pelotas.|Потратьте 10 красных звёзд, чтобы вернуться на уровень 1 с новыми лабиринтами. Остальные звёзды и мячи останутся у вас.|赤い星を10個使ってレベル 1 に戻り、新しい迷路で始めます。残りの星とボールはそのままです。|Use 10 estrelas vermelhas para voltar à fase 1 com labirintos novos. Você mantém as outras estrelas e suas bolas.|Kehre für 10 rote Sterne mit neuen Labyrinthen zu Level 1 zurück. Deine übrigen Sterne und Bälle behältst du.|Dépensez 10 étoiles rouges pour revenir au niveau 1 avec de nouveaux labyrinthes. Vous gardez vos autres étoiles et vos balles.|빨간 별 10개를 써서 새로운 미로로 레벨 1부터 다시 시작해요. 남은 별과 공은 그대로 유지돼요.|Wydaj 10 czerwonych gwiazdek, aby wrócić do poziomu 1 z nowymi labiryntami. Pozostałe gwiazdki i piłki zachowasz.
+Already on Level 1|已在第 1 关|Ya estás en el nivel 1|Вы уже на уровне 1|すでにレベル 1 です|Você já está na fase 1|Du bist schon auf Level 1|Vous êtes déjà au niveau 1|이미 레벨 1이에요|To już poziom 1
 Ball Shop|球商店|Tienda de pelotas|Магазин мячей|ボールショップ|Loja de bolas|Ballshop|Boutique de balles|공 상점|Sklep z piłkami
 All balls roll the same way. Only the look changes.|所有球的滚动方式相同，只有外观不同。|Todas las pelotas ruedan igual. Solo cambia su aspecto.|Все мячи катятся одинаково. Отличается только внешний вид.|どのボールも転がり方は同じです。見た目だけが変わります。|Todas as bolas rolam do mesmo jeito. Só muda a aparência.|Alle Bälle rollen gleich. Nur das Aussehen ändert sich.|Toutes les balles roulent de la même façon. Seule leur apparence change.|모든 공은 똑같이 굴러가요. 모양만 달라져요.|Wszystkie piłki toczą się tak samo. Różnią się tylko wyglądem.
 Equip|使用|Usar|Выбрать|使う|Usar|Auswählen|Utiliser|사용하기|Wybierz
@@ -2392,12 +2435,13 @@ function stars(award,podium){
 <script>const $=s=>document.querySelector(s),board=$('#board'),c=board.getContext('2d'),pop=$('dialog')
 const storageKey='slideGolf.phaseCourse2'
 // Every ball costs the same, apart from the one each player starts with.
-const ballPrice=3,rebirthPrice=1,starterBall='golf'
+const ballPrice=3,rebirthPrice=1,rebootPrice=10,starterBall='golf'
 // Keep the practice board separate from numbered levels and their scores.
 // The first finish on a level sets its score in bestFilled. A paid Rebirth
 // leaves a 0 there, so the level stays complete but waits for a new rating.
 // In Loops keeps only the maze in play. filled is its rating, 0 until it is
-// finished, and red counts every maze finished with three red stars.
+// finished, and red counts every maze finished with three red stars. A Reboot
+// goes back to level 1 but keeps red. rebirthSpend pays for Reboots as well.
 // practicing marks an unfinished tutorial, including a replay from the picker.
 let state={mode:'classic',level:0,bestFilled:{},loops:null,purchases:[],rebirthSpend:0,ball:starterBall,sound:true,effects:true,tutorialPending:true,practicing:false}
 try{
@@ -2447,14 +2491,16 @@ let gaps=0n,stuck=false,settleUntil=0
 const falls=new Map()
 const completed=i=>Object.hasOwn(state.bestFilled,i)
 
+const newSeed=()=>Math.floor(Math.random()*2**32)
 // Older saves have no In Loops progress, so they start at its first level.
 state.loops=(saved=>{
   const whole=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max
   const loops={
-    seed:whole(saved?.seed,0,2**32-1)?saved.seed:Math.floor(Math.random()*2**32),
+    seed:whole(saved?.seed,0,2**32-1)?saved.seed:newSeed(),
     level:whole(saved?.level,1,1e9)?saved.level:1,filled:0,red:0,maze:null
   }
-  if(whole(saved?.red,0,loops.level))loops.red=saved.red
+  // After a Reboot, red can be far ahead of the level.
+  if(whole(saved?.red,0,1e9))loops.red=saved.red
   if(Loops.playable(saved?.maze)){
     loops.maze=saved.maze
     if(solveLevel(loops.maze).rating(saved.filled))loops.filled=saved.filled
@@ -2688,6 +2734,7 @@ function start(n){
   $('#guide').disabled=practice
   $('#menu').disabled=practice
   $('#shop').hidden=$('#mode').hidden=practice
+  $('#reboot').hidden=!loop
   payout=0
   updateBalance()
   showMode()
@@ -2848,7 +2895,7 @@ const padlock='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" wi
 function show(mode,index=null){
   pickedLevel=index
   const picked=index!==null,n=index??(state.mode==='loops'?LOOP:state.level)
-  const win=mode==='win',guide=mode==='guide',shop=mode==='shop',language=mode==='languages'
+  const win=mode==='win',guide=mode==='guide',shop=mode==='shop',language=mode==='languages',rebooting=mode==='reboot'
   const practice=activeLevel===PRACTICE
   // The picker can swap views while a shot is paused. Keep the first pause.
   if(!win&&(flight||sinking||settleUntil)){cancelAnimationFrame(frame);pausedAt??=performance.now()}
@@ -2860,14 +2907,15 @@ function show(mode,index=null){
   pop.className=picked?'win picked':mode
   const winTitle=practice?'Tutorial complete!':replay?'Level complete!':finale?'Course complete!':result
   dialogTitle=picked?t('Level {n}',{n:n+1}):
-    t(guide?'How to play':shop?'Ball Shop':language?'Language':win?winTitle:'Classic Levels')
+    t(guide?'How to play':shop?'Ball Shop':language?'Language':rebooting?'Reboot':win?winTitle:'Classic Levels')
   $('#title').textContent=dialogTitle
   $('#practice').hidden=mode!=='picker'
   $('#close').hidden=practice&&!language
   $('#instructions').hidden=!guide
   $('#podium').hidden=$('#actions').hidden=!win&&!picked
   $('#rebirthPrompt').hidden=true
-  $('#stats').hidden=guide||shop||language
+  $('#rebootPrompt').hidden=!rebooting
+  $('#stats').hidden=guide||shop||language||rebooting
   $('#goods').hidden=!shop
   $('#list').hidden=$('#unlockNote').hidden=mode!=='picker'
   $('#list').replaceChildren()
@@ -2878,6 +2926,8 @@ function show(mode,index=null){
     showTargets()
   }else if(shop){
     stockShelf()
+  }else if(rebooting){
+    offerReboot()
   }else if(win||picked){
     const {minimum}=courseOf(practice?PRACTICE:n),original=filledOn(n)
     $('#winStars').innerHTML=stars(award,true)
@@ -3004,6 +3054,22 @@ function rebirth(i){
   // Starting the level saves the payment and the reset together.
   start(i)
 }
+// Reboot starts In Loops over from level 1. On level 1 there is nothing to undo.
+const canReboot=()=>state.loops.level>1&&balance()>=rebootPrice
+function offerReboot(){
+  const confirm=$('#confirmReboot'),[label,cost]=confirm.children
+  $('#rebootText').textContent=t('Spend 10 red stars to go back to Level 1 with new mazes. You keep your other stars and your balls.')
+  confirm.disabled=cost.hidden=!canReboot()
+  label.textContent=t(!confirm.disabled?'Confirm':state.loops.level===1?'Already on Level 1':'Not enough red stars')
+}
+function reboot(){
+  if(!canReboot())return
+  state.rebirthSpend+=rebootPrice
+  // A new seed draws new mazes, so old routes can't be replayed for stars.
+  Object.assign(state.loops,{seed:newSeed(),level:1,filled:0,maze:null})
+  // Opening the first maze saves the payment and the reset together.
+  openLoops()
+}
 // Closing a saved rating returns to the level it was opened from.
 function backToPicker(){
   const i=pickedLevel
@@ -3024,11 +3090,16 @@ function updateBalance(){
 }
 for(const id of ['soccer','basketball','beach','pool'])$('#collection').append(Balls.portrait(id))
 
-for(const cost of document.querySelectorAll('#rebirth .cost,#confirmRebirth .cost')){
-  cost.innerHTML='<b>'+rebirthPrice+'</b>'+redStar
-  cost.setAttribute('role','img')
-  cost.dataset.label=rebirthPrice+' red star'
+function showPrice(buttons,price){
+  for(const button of buttons){
+    const cost=$(button+' .cost')
+    cost.innerHTML='<b>'+price+'</b>'+redStar
+    cost.setAttribute('role','img')
+    cost.dataset.label=price+' red star'+(price===1?'':'s')
+  }
 }
+showPrice(['#rebirth','#confirmRebirth'],rebirthPrice)
+showPrice(['#reboot','#confirmReboot'],rebootPrice)
 
 const shelf=$('#shelf'),purchase=$('#purchase')
 const priceTag='<b>'+ballPrice+'</b>'+redStar
@@ -3147,8 +3218,8 @@ pop.addEventListener('cancel',dismiss)
 pop.addEventListener('keydown',e=>{
   // Browsers may skip the cancel event when Escape is pressed twice in a row.
   if(e.key==='Escape')dismiss(e)
-  // Holding a key down should never pay for a Rebirth.
-  if(e.repeat&&(e.key==='Enter'||e.key===' ')&&e.target.closest('#actions,#rebirthPrompt'))e.preventDefault()
+  // Holding a key down should never pay for a Rebirth or a Reboot.
+  if(e.repeat&&(e.key==='Enter'||e.key===' ')&&e.target.closest('#actions,#rebirthPrompt,#rebootPrompt'))e.preventDefault()
 })
 $('#practice').onclick=()=>start(PRACTICE)
 $('#menu').onclick=()=>show('picker')
@@ -3168,6 +3239,13 @@ $('#again').onclick=()=>start(pickedLevel??activeLevel)
 $('#rebirth').onclick=()=>{if(canRebirth(pickedLevel??activeLevel))confirmRebirth(true)}
 $('#cancelRebirth').onclick=()=>confirmRebirth(false)
 $('#confirmRebirth').onclick=()=>rebirth(pickedLevel??activeLevel)
+$('#reboot').onclick=()=>{
+  // Don't let a next maze that is still being built replace the prompt.
+  waiting=false
+  show('reboot')
+}
+$('#cancelReboot').onclick=()=>pop.close()
+$('#confirmReboot').onclick=reboot
 
 // Fixed text and labels are written in English in the page, which makes them
 // their own translation keys. Views inside the dialog translate as they open.
