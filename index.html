@@ -111,8 +111,17 @@ kbd{
  font:700 .74em/1 Saira,system-ui,sans-serif;vertical-align:.12em;letter-spacing:0;
  background:var(--paper);border-radius:.45em;box-shadow:0 2px 0 var(--rim),0 0 0 1px #26374e26
 }
-/* While there is something to say, it takes the place of Reboot. */
-.caption:has(#tip:not(:empty)) #reboot{visibility:hidden}
+/* While there is something to say, it takes the place of Reboot. The line about
+   the lost red stars stays longer, so it moves up where there is room. */
+.caption:has(#tip:not(:empty)) #loopTools{visibility:hidden}
+.lost:has(#tip:empty) #lesson{margin-bottom:0}
+@media(min-height:541px){
+ .lost:has(~#loopTools:not([hidden])):has(#tip:empty){top:auto;bottom:calc(50% + var(--tools)/2 + 4px);translate:-50% 0;line-height:1.12}
+}
+@media(max-height:540px),(max-width:540px) and (max-height:700px){
+ .caption:has(.lost) #loopTools{visibility:hidden}
+ .caption .lost:has(~#loopTools:not([hidden])):has(#tip:empty){top:50%;bottom:auto;translate:-50% -50%}
+}
 /* A glowing outline picks out one floor tile. The scene paints it once and
    the pulse only fades it, so a waiting board costs nothing to show. */
 #mark{position:absolute;pointer-events:none}
@@ -134,24 +143,42 @@ header button:disabled{
 }
 #practice:hover{background:#d5e5ff}
 #practice svg{width:18px;height:18px}
+#honors{
+ margin-top:18px;height:44px;width:100%;gap:8px;font-weight:700;letter-spacing:-.02em;color:#4d3000;
+ background:linear-gradient(#ffe894,#ffc93c);box-shadow:0 3px 0 #c98a10
+}
+#honors+#practice{margin-top:14px}
+#honors svg{width:19px;height:19px}
+@media(hover:hover){#honors:hover{background:linear-gradient(#fff0b0,#ffd252)}}
 @media(max-width:540px),(max-height:580px){
- #practice{margin-top:12px;height:38px;font-size:14px}
+ #practice,#honors{margin-top:12px;height:38px;font-size:14px}
 }
 @media(max-height:450px) and (min-width:510px){
  dialog.picker #list button{height:clamp(36px,calc(20dvh - 41px),45px)}
  .picker .sheet{display:grid;grid-template-columns:1fr auto;align-items:center}
- .picker .sheet>:not(#unlockNote,#practice){grid-column:1/-1}
+ .picker .sheet>:not(#unlockNote,#honors,#practice){grid-column:1/-1}
  .picker #unlockNote{margin-top:12px;text-align:left}
  #practice{width:auto;padding:0 20px}
+ #honors,#honors+#practice{margin:12px 12px 0 0;width:auto}
 }
 #cue.warning #tip{color:#123fa8}
+/* Stays in view from the move that loses the red stars until the next attempt. */
+.lost #lesson{color:#6b3f00;font-weight:700;letter-spacing:-.01em}
+@media(max-width:350px){.lost #lesson{font-size:12px;line-height:1.15}}
 /* What a button does or costs, in a second line under its name. */
 .named{display:grid;justify-items:center;gap:2px;line-height:1}
 .named small{font-size:11px;font-weight:500;letter-spacing:0;line-height:1;opacity:.86}
-/* In Loops has no lesson to show here, so its Reboot takes the caption line. */
+/* In Loops has no lesson to show here, so its records and Reboot take the
+   caption line. */
+.caption{--tools:clamp(30px,7.2vh,44px)}
+#loopTools{
+ position:absolute;left:50%;top:50%;translate:-50% -50%;width:max-content;
+ display:flex;align-items:center;gap:8px
+}
+#record{width:var(--tools);height:var(--tools)}
+#record svg{width:54%;height:54%}
 #reboot{
- position:absolute;left:50%;top:50%;translate:-50% -50%;
- width:max-content;height:clamp(30px,7.2vh,44px);gap:8px;padding:0 7px 0 14px;
+ width:max-content;height:var(--tools);gap:8px;padding:0 7px 0 14px;
  font-size:15px;font-weight:700;letter-spacing:-.025em;white-space:nowrap;
  background:var(--ink);color:var(--paper);box-shadow:0 3px 0 #0b1220,0 6px 12px -4px #17335f73
 }
@@ -168,7 +195,9 @@ header button:disabled{
 }
 /* Here the tiles beside Restart reach up to the caption line. */
 @media(max-height:540px) and (max-width:599px){
- #reboot{height:30px;font-size:13px;gap:6px;padding:0 4px 0 10px}
+ .caption{--tools:30px}
+ #loopTools{gap:5px}
+ #reboot{font-size:13px;gap:6px;padding:0 4px 0 10px}
  #reboot small{display:none}
  #reboot>svg{display:none}
  #reboot .cost{font-size:12px;padding:3px 5px 3px 7px;gap:2px}
@@ -233,6 +262,7 @@ header button:disabled{
 }
 @media(max-height:420px){
  #lesson{display:none}
+ .lost:has(#tip:empty) #lesson{display:block;font-size:13px}
  body.tutorial #course{bottom:10px}
  body.tutorial #lesson{display:block;font-size:12px}
  body.tutorial #cue{margin-top:-4px}
@@ -389,7 +419,8 @@ dt{display:flex;align-items:center;justify-content:space-between;gap:10px;min-he
 dd{margin:2px 0 0;font-size:14px;line-height:1.35;color:#40536c;text-wrap:pretty}
 dl .cost{font-size:14px;padding:4px 9px 4px 10px;letter-spacing:0}
 dl .cost .stars{font-size:16px}
-#restartRow .cost{padding:6px 11px;font-size:13px}
+dl [data-text].cost{padding:6px 11px;font-size:13px}
+@media(max-width:350px){#tabs button{padding:0 3px;font-size:14px;letter-spacing:-.045em}}
 @media(max-height:640px){#tabs button{height:33px;font-size:14px}#tabs{margin-bottom:10px}}
 
 /* Course picker and quick guide */
@@ -471,6 +502,7 @@ h3{font-size:18px;letter-spacing:-.035em}
  #list button{height:clamp(35px,calc(20dvh - 32px),48px);gap:1px}
  #list button:has(.bestStars) small{display:none}
  #stats{margin:3px 0 11px}
+ .picker #stats{margin-right:42px}
  .sheet{padding:15px 17px 17px}
 }
 
@@ -557,7 +589,8 @@ dialog.shop{
 }
 dialog.shop[open]{display:flex;flex-direction:column;overflow:hidden}
 .shop .sheet{display:flex;flex-direction:column;min-height:0;padding:24px 12px 10px}
-.shop #title{margin:0 54px 10px 14px;font-size:32px}
+.shop #title{margin:0 54px 0 14px;font-size:32px}
+.shop #stats{margin:3px 54px 10px 14px}
 #goods{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y}
 #shopInfo{
  display:flex;align-items:center;gap:14px;margin:4px 10px 9px;padding:11px 16px;
@@ -592,6 +625,22 @@ dialog.shop[open]{display:flex;flex-direction:column;overflow:hidden}
 }
 #shelf .price>svg{width:14px;height:14px;stroke-width:2.4;margin-right:4px}
 #shelf .price .stars{font-size:18px}
+/* Rewards say how to earn them, so they lie on their side to make room. */
+#rewards{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:6px}
+#rewards h3{grid-column:1/-1;margin:0 4px -4px}
+#shelf #rewards button{
+ display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr auto;column-gap:13px;row-gap:3px;
+ justify-items:start;align-items:start;text-align:left;padding:13px 13px 13px 12px;
+ background:linear-gradient(150deg,#fff,#fff3cc);box-shadow:0 3px 0 #dfc27a,0 6px 9px #1a305212
+}
+#shelf #rewards [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--accent),0 3px 0 var(--accent-shadow)}
+#shelf #rewards canvas{grid-row:1/4;align-self:center;width:clamp(58px,8vw,84px);margin:0}
+#shelf #rewards strong{font-size:17px}
+#rewards button>span{font-size:13px;line-height:1.28;color:var(--muted);text-wrap:pretty;overflow-wrap:anywhere}
+#shelf #rewards small{margin-top:5px}
+#shelf #rewards .price{background:#ffe493;font-size:14px;font-variant-numeric:tabular-nums}
+#purchase p{max-width:380px;margin:-8px 0 14px;font-size:16px;line-height:1.3;color:#40536c;text-wrap:balance}
+#purchase .progress{width:min(100%,300px);margin-bottom:14px}
 #purchase{
  display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden;
  padding:clamp(10px,3vh,28px) 10px 6px
@@ -627,7 +676,8 @@ dialog.shop[open]{display:flex;flex-direction:column;overflow:hidden}
 @media(max-width:800px),(max-height:620px){
  dialog.shop{border-radius:24px}
  .shop .sheet{padding:17px 5px 6px}
- .shop #title{font-size:25px;margin-bottom:6px}
+ .shop #title{font-size:25px}
+ .shop #stats{font-size:14px;margin-bottom:7px}
  .shop #close{top:12px;right:14px;width:34px;height:34px}
  #shopInfo{gap:10px;padding:9px 10px;margin:3px 9px 4px;border-radius:14px}
  #shopInfo p{font-size:14px}
@@ -642,6 +692,8 @@ dialog.shop[open]{display:flex;flex-direction:column;overflow:hidden}
 @media(max-width:640px) and (orientation:portrait),(max-width:550px){
  dialog.shop{width:min(465px,95vw)}
  #shelf{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #rewards{grid-template-columns:1fr;gap:10px}
+ #shelf #rewards canvas{width:64px}
  #shelf canvas{width:clamp(50px,calc(18dvh - 90px),86px);margin-bottom:1px}
  #shelf strong{font-size:clamp(14px,4vw,17px)}
 }
@@ -650,10 +702,14 @@ dialog.shop[open]{display:flex;flex-direction:column;overflow:hidden}
  #shelf strong{font-size:clamp(12px,2vw,16px)}
  #shelf small{padding:4px 7px}
  #shelf button{padding:7px 4px;gap:4px}
+ #shelf #rewards button{padding:9px;column-gap:9px}
+ #shelf #rewards canvas{width:50px}
+ #shelf #rewards strong{font-size:14px}
+ #rewards button>span{font-size:12px}
 }
 @media(max-height:440px) and (min-width:500px){
  #purchase{display:grid;grid-template-columns:1fr 2fr;justify-items:center;padding:6px 12px}
- #purchase canvas{grid-row:1/4;width:min(18vw,30vh,102px);transform:none!important}
+ #purchase canvas{grid-row:1/6;width:min(18vw,30vh,102px);transform:none!important}
  #purchase h3{margin:4px 0 10px}
  #buy{min-height:42px;padding:6px 12px;font-size:16px}
 }
@@ -696,11 +752,83 @@ dialog.win{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:cen
 #winStars svg:nth-child(2){font-size:1.22em;transform:translateY(-.125em);--lag:.11s}
 #winStars svg:nth-child(3){transform:translateY(.035em) rotate(12deg);--lag:.22s}
 #winStars .empty{filter:none}
+/* A replay shows the rating that stays beside the one it would have earned. */
+#versus{display:grid;grid-template-columns:1fr 1fr;width:100%;padding:0 10px;gap:10px;margin-top:-8px}
+#versus>div{display:grid;justify-items:center;align-content:start;gap:11px;padding:12px 4px 10px;border-radius:18px}
+#versus>div:last-child{background:#ffffff1f;box-shadow:inset 0 0 0 1px #ffffff2e}
+#versus h3{display:grid;align-content:center;min-height:2.3em;font-size:14px;line-height:1.15;letter-spacing:-.01em;text-wrap:balance}
+#versus .stars{font-size:clamp(30px,10vw,42px)}
+#versus p{font-size:14px;line-height:1.2;color:#e6eefb}
+#versus svg:not(.stars svg){width:13px;height:13px;margin-right:5px;vertical-align:-1.5px}
+.win:has(#versus:not([hidden])) .burst{display:none}
+#starNote{padding:0 12px}
 #starNote{
  position:relative;margin:16px 8px 3px;color:#f1f6ff;font-size:14px;line-height:1.3;
  text-shadow:0 1px 3px #0f1f36;text-wrap:balance
 }
 .win .sheet{padding:25px 6% 18px}
+
+/* Large figures, in the celebration and after each maze of In Loops. */
+#figures{display:flex;gap:8px;margin:0 0 16px}
+#figures>div{
+ flex:1 1 0;min-width:0;display:grid;justify-items:center;align-content:center;gap:4px;
+ padding:10px 4px 9px;border-radius:16px;background:var(--ice);line-height:1.12
+}
+#figures b{font-size:23px;line-height:1;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums}
+#figures span,#figures small{max-width:100%;font-size:13px;color:#40536c;text-wrap:balance;overflow-wrap:anywhere}
+#figures small{font-size:12px;font-weight:700}
+#figures .gold{background:linear-gradient(#fff2c0,#ffe08c)}
+#figures .gold :is(span,small){color:#5c3b00}
+
+/* The current run of In Loops beside the best of all runs. */
+#run{width:100%;margin:18px 0 14px;border-spacing:0;background:var(--ice);border-radius:18px;padding:6px 14px;font-variant-numeric:tabular-nums}
+#run :is(th,td){padding:9px 0;text-align:center;font-weight:700;line-height:1.15}
+#run thead :is(th,td){font-size:13px;color:var(--muted);vertical-align:bottom}
+#run tbody th{text-align:left;font-size:15px;padding-right:8px}
+#run tbody td{font-size:20px;width:27%}
+#run tbody td:last-child{color:#7a4b00}
+#run tbody :is(th,td){border-top:1px solid #c9d6e8}
+#runNote{margin-top:13px;font-size:14px;line-height:1.3;color:var(--muted);text-align:center;text-wrap:balance}
+.reboot #run{margin:16px 0 18px}
+
+/* Reward balls, with Equip or what is still missing. */
+#prizes{display:grid;gap:9px}
+#prizes:empty{display:none}
+.win #prizes{margin-bottom:16px}
+.prize{
+ display:flex;align-items:center;gap:12px;padding:10px 13px 10px 10px;border-radius:18px;text-align:left;
+ background:linear-gradient(150deg,#fff8e0,#ffe9a8);box-shadow:inset 0 0 0 1px #e9c65f
+}
+.prize canvas{width:56px;height:56px;flex:none;filter:drop-shadow(0 3px 2px #1a2c4838)}
+.prize>div{flex:1;min-width:0}
+.prize strong{display:block;font-size:17px;line-height:1.15;letter-spacing:-.03em;overflow-wrap:anywhere}
+.prize p{margin-top:2px;font-size:13px;line-height:1.28;color:#5c4a1c;text-wrap:pretty}
+.prize button{width:auto;height:38px;padding:0 15px;font-size:14px;font-weight:700;background:var(--ink);color:var(--paper);box-shadow:0 2px 0 #0b1220}
+.prize button:disabled{background:#ffffffa8;color:#5c4a1c;box-shadow:none;transform:none;cursor:default}
+@media(max-width:350px){
+ .prize{flex-wrap:wrap}
+ .prize button{width:100%;height:34px}
+}
+@media(hover:hover){.prize button:hover:enabled{background:#2d3d56}}
+.progress{display:flex;align-items:center;gap:9px;margin-top:6px;font-variant-numeric:tabular-nums}
+.progress>i{flex:1;height:8px;border-radius:9px;background:#1b26381f;overflow:hidden}
+.progress i i{display:block;height:100%;border-radius:9px;background:linear-gradient(#ffc53d,#f09a0a)}
+.progress small{font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap}
+
+/* The end of the campaign */
+#trophy{width:min(30vw,17dvh,124px);height:auto;stroke:none;filter:drop-shadow(0 7px 5px #07132780)}
+.finale #podium{
+ padding:24px 0 20px;
+ background:radial-gradient(ellipse at 50% 62%,#8a6416,#2b2c4c 52%,#131f38 88%)
+}
+.finale #podium::before{background:repeating-conic-gradient(from -8deg at 50% 62%,#ffdf7a2e 0deg 12deg,transparent 12deg 28deg);mask-image:radial-gradient(ellipse at 50% 62%,black,transparent 78%)}
+@media(max-width:360px){#winLevel::before,#winLevel::after{width:14px}}
+.finale #badge{margin-top:16px}
+.finale #winLevel .stars{font-size:18px;margin-left:-3px}
+.finale #starNote{margin-top:13px;font-size:15px}
+.win.finale #title{margin-bottom:16px}
+.finale .sheet{padding-top:20px}
+#confetti{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .win #title{font-size:clamp(28px,8vw,38px);letter-spacing:-.055em;margin:0}
 .win #stats{
  display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
@@ -734,9 +862,12 @@ dialog.win{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:cen
 #confirmReboot:disabled{background:#cfdbea;color:#40536c;box-shadow:none;transform:none;cursor:default}
 #cancelRebirth,#cancelReboot{margin-top:10px;height:46px;font-size:16px;font-weight:700;color:var(--muted);background:none;box-shadow:none}
 #cancelRebirth:hover,#cancelReboot:hover{background:var(--ice)}
+/* These appear under a resting pointer. Lifting them could make them slip out
+   from under it and back again without end. */
+:is(#rebirthPrompt,#rebootPrompt) button:hover:not(:active){transform:none}
 dialog.reboot{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:center}
 .reboot #title{margin:0 40px}
-.win:has(#rebirthPrompt:not([hidden])) :is(#stats,#payout,#starNote){display:none}
+.win:has(#rebirthPrompt:not([hidden])) :is(#stats,#payout,#starNote,#figures,#prizes){display:none}
 .win:has(#rebirthPrompt:not([hidden])) #title{font-size:29px}
 #starNote svg{width:14px;height:14px;margin-right:7px;vertical-align:-2px}
 
@@ -779,6 +910,12 @@ dialog.reboot{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:
  #badge{margin-top:22px}
  #winStars{font-size:clamp(43px,min(19vw,12dvh),68px)}
  #starNote{margin-top:11px;font-size:13px}
+ #versus{gap:6px;padding:0 7px}
+ #versus>div{padding:8px 3px;gap:8px}
+ #figures b{font-size:20px}
+ #figures span{font-size:12px}
+ #figures small{font-size:11px}
+ .win.finale #title{margin-bottom:12px}
  .win .sheet{padding:18px 6% 12px}
  .win #title{font-size:clamp(24px,7.6vw,30px)}
  .win #stats{margin:10px 0 12px;font-size:14px}
@@ -800,6 +937,8 @@ dialog.reboot{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:
  #podium{display:grid;align-content:center;padding:20px 0}
  .win .sheet{align-self:center;padding:24px 6% 12px}
  .win #close{width:28px;height:28px;top:8px;left:8px}
+ #versus .stars{font-size:min(4.6vw,27px)}
+ #trophy{width:min(17vw,29dvh)}
  #winStars{font-size:min(10vw,57px)}
  .win #title{font-size:26px}
  .win #stats{margin:8px 0 12px}
@@ -928,11 +1067,16 @@ dialog.reboot{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:
         <p id="lesson"></p>
         <p id="advice"><span id="tip"></span><span id="keys" class="keyboard" aria-hidden="true" hidden></span></p>
       </div>
-      <button id="reboot" aria-haspopup="dialog" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M6.6 6.4a8 8 0 1 0 10.8 0"/></svg>
-        <span class="named"><span data-text>Reboot</span><small></small></span>
-        <span class="cost"></span>
-      </button>
+      <div id="loopTools" hidden>
+        <button id="record" data-title="Your run" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 5.5H3.5q0 5 4.5 5.5M17 5.5h3.5q0 5-4.5 5.5M12 15v5M8 20.5h8"/></svg>
+        </button>
+        <button id="reboot" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M6.6 6.4a8 8 0 1 0 10.8 0"/></svg>
+          <span class="named"><span data-text>Reboot</span><small></small></span>
+          <span class="cost"></span>
+        </button>
+      </div>
     </div>
     <div class="restart">
       <button id="shop" data-title="Ball Shop" aria-haspopup="dialog" hidden>
@@ -967,7 +1111,17 @@ dialog.reboot{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:
         <path fill="#fcfeff" d="M279 74q1 7 8 8-7 1-8 9-1-8-8-9 7-1 8-8M82 7q2 6 8 7-6 1-8 8-1-7-8-8 7-1 8-7M77 95l9 3-2 5-8-4zM112 44q2 10 11 11-9 2-11 12-2-10-10-12 9-1 10-11"/>
         <g fill="#9cd7ff"><circle cx="321" cy="73" r="3"/><circle cx="246" cy="31" r="2.5"/><circle cx="34" cy="35" r="2.6"/></g>
       </svg>
+      <svg id="trophy" viewBox="0 0 120 116" aria-hidden="true" hidden>
+        <path fill="none" stroke="#e8a411" stroke-width="8" d="M31 25H13q0 31 26 35M89 25h18q0 31-26 35"/>
+        <path fill="#c57707" d="M53 74h14v19H53z"/>
+        <path fill="url(#gold)" d="M26 12h68v26q0 32-34 41Q26 70 26 38zM37 91h46v9H37z"/>
+        <path fill="#fff" opacity=".45" d="M33 20h8v20q0 15 9 24-17-8-17-26z"/>
+        <path fill="#fff3a0" d="M24 8h72q4 0 4 4t-4 4H24q-4 0-4-4t4-4z"/>
+        <path fill="#0c1a2e" d="M33 100h54q4 0 4 4v8H29v-8q0-4 4-4z"/>
+        <svg x="43" y="24" width="34" height="34" viewBox="0 0 100 101"><use/></svg>
+      </svg>
       <div id="winStars"></div>
+      <div id="versus" hidden></div>
       <p id="starNote"></p>
       <div id="payout" hidden></div>
     </div>
@@ -976,10 +1130,21 @@ dialog.reboot{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:
   <div class="sheet">
     <h2 id="title" tabindex="-1" autofocus></h2>
     <div id="stats"></div>
+    <div id="figures" hidden></div>
+    <table id="run" hidden>
+      <thead><tr><td></td><th scope="col" data-text>This run</th><th scope="col" data-text>Personal best</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div id="prizes"></div>
+    <p id="runNote" hidden data-text>Your personal bests stay when you Reboot.</p>
     <div id="scoring" hidden></div>
     <div id="list" hidden></div>
     <div id="languages" hidden></div>
     <p id="unlockNote" hidden></p>
+    <button id="honors" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 5.5H3.5q0 5 4.5 5.5M17 5.5h3.5q0 5-4.5 5.5M12 15v5M8 20.5h8"/></svg>
+      <span></span>
+    </button>
     <div id="goods" hidden>
       <div id="shopInfo"><span class="balance"></span><p data-text>All balls roll the same way. Only the look changes.</p></div>
       <div id="shelf"></div>
@@ -1025,12 +1190,13 @@ dialog.reboot{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:
       <div role="tabpanel" id="pageModes" aria-labelledby="tabModes" hidden>
         <dl>
           <div><dt data-text>Classic Levels</dt><dd data-text>Beat 30 levels in order. Each win unlocks the next level.</dd></div>
-          <div><dt data-text>In Loops</dt><dd data-text>Every maze is randomly generated and 3% harder than the last. Your place is saved on this device.</dd></div>
+          <div><dt data-text>In Loops</dt><dd data-text>Every maze is randomly generated, and they generally get harder as you go. Your place and your personal bests are saved on this device.</dd></div>
         </dl>
         <dl>
           <div id="restartRow"><dt><span data-text>Restart</span><span class="cost" data-text>Free retry</span></dt><dd data-text>Starts the level again. It never costs stars or changes a saved rating.</dd></div>
+          <div id="replayRow"><dt><span data-text>Replay</span><span class="cost" data-text>Free</span></dt><dd data-text>Free replays keep your original rating and give no extra stars.</dd></div>
           <div id="rebirthRow"><dt><span data-text>Rebirth</span><span class="cost"></span></dt><dd data-text>Erases a finished level’s rating. Your next finish sets a new one, so you can try again for red stars.</dd></div>
-          <div id="rebootRow"><dt><span data-text>Reboot</span><span class="cost"></span></dt><dd data-text>Takes In Loops back to Level 1 with new mazes. You keep your other stars and your balls.</dd></div>
+          <div id="rebootRow"><dt><span data-text>Reboot</span><span class="cost"></span></dt><dd data-text>Takes In Loops back to Level 1 with new mazes. You keep your personal bests, your other stars and your balls.</dd></div>
         </dl>
       </div>
       <button class="action" id="resume" data-text>Got it</button>
@@ -1039,7 +1205,7 @@ dialog.reboot{width:min(410px,calc(100vw - 28px));border-radius:34px;text-align:
       <button id="next" class="action"><span id="nextLabel"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
       <button id="rebirth">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-4.6-7.2M20 3v6h-6" transform="rotate(-45 12 12)"/><path stroke="none" fill="currentColor" d="M12 7q.9 4 5 5-4 .9-5 5-1-4-5-5 4-1 5-5"/></svg>
-        <span><span id="rebirthLabel"></span><small id="rebirthReason" hidden></small></span>
+        <span><span id="rebirthLabel"></span><small id="rebirthReason"></small></span>
         <span class="cost"></span>
       </button>
       <p class="choiceNote" id="rebirthNote"></p>
@@ -1219,11 +1385,10 @@ const Balls=(()=>{
     })
     return {centers,offset,count}
   })
-  function golf(x,y,z,{light,shine,rim,aa,lamp}){
+  function dent(x,y,z,{aa,lamp}){
     const latitude=Math.acos(max(-1,min(1,y)))*rows/PI
     const longitude=atan2(z,x)/tau
     const first=min(rows-1,floor(latitude))
-    let relief=0
     for(let i=first;i<=first+1;i++){
       const {centers,offset,count}=dimples[i]
       const c=centers[(Math.round(longitude*count-offset)+count)%count]
@@ -1232,11 +1397,80 @@ const Balls=(()=>{
       if(r2>=1)continue
       // The wall of a dimple faces inward. Taper the relief at small sizes.
       const slope=(dx*lamp.x+dy*lamp.y+dz*lamp.z)/.089
-      relief=(.44*slope-.085)*unit((1-r2)/max(.42,aa*10))*min(1,.07/aa)
-      break
+      return (.44*slope-.085)*unit((1-r2)/max(.42,aa*10))*min(1,.07/aa)
     }
-    const p=225*(light+relief)+14*shine+rim
+    return 0
+  }
+  function golf(x,y,z,lit){
+    const p=225*(lit.light+dent(x,y,z,lit))+14*lit.shine+lit.rim
     return rgb(p,p+5,p+12)
+  }
+
+  // The three rewards. Metal and gems have deeper shadows than painted balls,
+  // so each one runs through its own dark, middle and bright color.
+  function golden(x,y,z,lit){
+    const t=(lit.light+1.7*dent(x,y,z,lit)-.5)/.62
+    const a=unit(1.7*t),b=unit(1.9*t-.85),s=175*lit.shine+.7*lit.rim
+    return rgb(122+122*a+11*b+s,60+104*a+72*b+s,2+14*a+122*b+.75*s)
+  }
+
+  // Facets lie around the 12 vertices, 20 faces and 30 edges of an icosahedron.
+  const facets=[]
+  function facet(...v){
+    const [a,b,c]=v.map(n=>n/Math.hypot(...v)),key=n=>Math.round(n*1e6)
+    for(const f of [[a,b,c],[b,c,a],[c,a,b]]){
+      if(!facets.some(g=>g.every((n,i)=>key(n)===key(f[i]))))facets.push(f)
+    }
+  }
+  for(const i of [-1,1])for(const j of [-1,1]){
+    facet(0,i,j*phi);facet(0,i*phi,j/phi);facet(i,0,0)
+    for(const k of [-1,1]){facet(i,j,k);facet(i,j*phi*phi,k*phi)}
+  }
+  function ruby(x,y,z,{light,shine,rim,aa,lamp}){
+    let first=-1,second=-1,face
+    for(const f of facets){
+      const p=f[0]*x+f[1]*y+f[2]*z
+      if(p>first){second=first;first=p;face=f}
+      else if(p>second)second=p
+    }
+    const [a,b,c]=face
+    // Each facet is flat, so its light is the same from edge to edge. A little
+    // of the round shading keeps the ball from looking like a paper model.
+    const flat=a*lamp.x+b*lamp.y+c*lamp.z
+    const edge=unit(1-(first-second)/max(.022,1.5*aa))
+    const spark=pow(max(0,flat),14)
+    const t=.62*max(0,flat)+.38*light-.17+.25*sin(41*a+67*b+23*c)
+    const p=unit(1.4*t),q=unit(2.3*t-1.2),s=46*edge*light+80*spark+80*shine+rim
+    return rgb(84+146*p+25*q+s,18*p+104*q+s,20+20*p+92*q+s)
+  }
+
+  // Stars sit near the dimple centers of the Golf Ball, moved, sized and left
+  // out by a hash. A bright, wavy band of dust circles the ball.
+  const hash=n=>{const v=sin(n)*43758.5453;return v-floor(v)}
+  const skies=dimples.map(({centers},i)=>centers.map((c,j)=>{
+    const seed=i*71.7+j*13.1,h=hash(seed)
+    if(h<.42)return null
+    const p=[c.x+.09*(hash(seed+1)-.5),c.y+.09*(hash(seed+2)-.5),c.z+.09*(hash(seed+3)-.5)]
+    const r=Math.hypot(...p)
+    return {x:p[0]/r,y:p[1]/r,z:p[2]/r,size:.009+.034*pow((h-.42)/.58,5)}
+  }))
+  function galaxy(x,y,z,{light,shine,rim,aa}){
+    const latitude=Math.acos(max(-1,min(1,y)))*rows/PI,longitude=atan2(z,x)/tau
+    const first=min(rows-1,floor(latitude))
+    let star=0
+    for(let i=first;i<=first+1;i++){
+      const {offset,count}=dimples[i]
+      const c=skies[i][(Math.round(longitude*count-offset)+count)%count]
+      if(!c)continue
+      const r=sqrt((c.x-x)**2+(c.y-y)**2+(c.z-z)**2),size=max(c.size,.6*aa)
+      star=max(star,unit(1-r/size)*min(1,c.size/size)*1.6)
+    }
+    const swirl=.42*x+.79*y-.45*z+.13*sin(4*x+3*z)+.05*sin(11*z-7*x+5*y)
+    const band=Math.exp(-13*swirl*swirl)
+    const dust=.5+.27*sin(9*x-6*y+4*sin(5*z))+.23*sin(13*y+8*z+3*sin(7*x))
+    const pink=band*dust,blue=band*(1-dust),core=Math.exp(-60*swirl*swirl)*(.35+.5*dust)
+    const p=.42+.68*light,s=120*shine+1.5*rim+225*unit(star)
+    return rgb((26+165*pink+30*blue+110*core)*p+s,(16+42*pink+92*blue+95*core)*p+s,(64+110*pink+165*blue+80*core)*p+s)
   }
 
   const beachPanels=[
@@ -1257,7 +1491,8 @@ const Balls=(()=>{
   }
 
   // Poses give the view's yaw and pitch in degrees, then the ball's tilt in
-  // radians. The flash is the color that covers most of the ball.
+  // radians. The flash is the color that covers most of the ball. The last
+  // three balls are rewards, which can't be bought.
   const catalog={
     soccer:{name:'Soccer Ball',material:soccer,pose:[6,26,-.18],flash:[255,255,255]},
     basketball:{name:'Basketball',material:basketball,pose:[8,14,-.32],flash:[245,103,25]},
@@ -1268,7 +1503,10 @@ const Balls=(()=>{
     waterpolo:{name:'Water Polo Ball',material:waterPolo,pose:[-20,15,.38],flash:[255,207,19]},
     golf:{name:'Golf Ball',material:golf,pose:[0,0,.24],flash:[255,255,255]},
     softball:{name:'Softball',material:softball,pose:[-5,8,-.62],flash:[234,246,23]},
-    beach:{name:'Beach Ball',material:beach,pose:[-12,-19,.31],flash:[251,248,235]}
+    beach:{name:'Beach Ball',material:beach,pose:[-12,-19,.31],flash:[251,248,235]},
+    golden:{name:'Golden Ball',material:golden,pose:[0,0,.24],flash:[255,204,64]},
+    ruby:{name:'Ruby Ball',material:ruby,pose:[12,-14,.2],flash:[230,32,48]},
+    galaxy:{name:'Galaxy Ball',material:galaxy,pose:[24,8,.3],flash:[128,92,255]}
   }
 
   // A basis holds the camera's right, up and eye vectors in the coordinates
@@ -2438,8 +2676,16 @@ Classic Levels|经典关卡|Niveles clásicos|Классика|クラシック|F
 Beat 30 levels in order. Each win unlocks the next level.|依次挑战30关。每过一关即可解锁下一关。|Supera 30 niveles en orden. Cada victoria desbloquea el siguiente.|Пройдите 30 уровней по порядку. Каждая победа открывает следующий уровень.|全30ステージ。クリアするたびに次のステージが開きます。|Vença 30 fases em ordem. Cada vitória libera a próxima.|Spiele 30 Level der Reihe nach. Jeder Sieg schaltet das nächste frei.|Débloquez les 30 niveaux un à un.|30개 레벨을 순서대로 완료하세요. 성공할 때마다 다음 레벨이 열려요.|Przejdź 30 poziomów po kolei. Każda wygrana odblokowuje kolejny.
 In Loops|无限循环|En bucle|По кругу|無限ループ|Em loop|Endlos­schleife|En boucle|무한 루프|W pętli
 Endless|无尽模式|Sin fin|Без конца|エンドレス|Sem fim|Ohne Ende|Sans fin|끝없이|Bez końca
-Every maze is randomly generated and 3% harder than the last. Your place is saved on this device.|每个迷宫都随机生成，难度比上一个高3%。进度会保存在此设备上。|Cada laberinto se genera al azar y es un 3 % más difícil que el anterior. Tu progreso se guarda en este dispositivo.|Каждый лабиринт создаётся случайно и на 3% сложнее предыдущего. Прогресс сохраняется на этом устройстве.|迷路は毎回ランダムに生成され、3%ずつ難しくなります。進行状況はこの端末に保存されます。|Cada labirinto é gerado ao acaso e é 3% mais difícil que o anterior. Seu progresso fica salvo neste dispositivo.|Jedes Labyrinth wird zufällig erzeugt und ist 3 % schwerer als das vorige. Dein Fortschritt wird auf diesem Gerät gespeichert.|Chaque labyrinthe est généré au hasard et 3 % plus difficile que le précédent. Votre progression est enregistrée sur cet appareil.|미로는 매번 무작위로 생성되고 이전보다 3% 더 어려워져요. 진행 상황은 이 기기에 저장돼요.|Każdy labirynt jest losowy i o 3% trudniejszy od poprzedniego. Postęp zapisuje się na tym urządzeniu.
+Every maze is randomly generated, and they generally get harder as you go. Your place and your personal bests are saved on this device.|每个迷宫都随机生成，整体难度会逐渐提高。进度和个人最佳会保存在此设备上。|Cada laberinto se genera al azar y, en general, son cada vez más difíciles. Tu progreso y tus récords se guardan en este dispositivo.|Каждый лабиринт создаётся случайно, и в целом они становятся всё сложнее. Прогресс и рекорды сохраняются на этом устройстве.|迷路は毎回ランダムに生成され、進むほど全体的に難しくなります。進行状況と自己ベストはこの端末に保存されます。|Cada labirinto é gerado ao acaso e, em geral, eles ficam cada vez mais difíceis. Seu progresso e seus recordes ficam salvos neste dispositivo.|Jedes Labyrinth wird zufällig erzeugt, und insgesamt werden sie immer schwerer. Dein Fortschritt und deine Rekorde werden auf diesem Gerät gespeichert.|Chaque labyrinthe est généré au hasard et, dans l’ensemble, ils deviennent de plus en plus difficiles. Votre progression et vos records sont enregistrés sur cet appareil.|미로는 매번 무작위로 생성되고, 갈수록 전반적으로 어려워져요. 진행 상황과 최고 기록은 이 기기에 저장돼요.|Każdy labirynt jest losowy, a z czasem stają się ogólnie coraz trudniejsze. Postęp i rekordy zapisują się na tym urządzeniu.
 Building the next maze…|正在生成下一个迷宫…|Creando el siguiente laberinto…|Создаём следующий лабиринт…|次の迷路を作成中…|Criando o próximo labirinto…|Nächstes Labyrinth entsteht…|Création du labyrinthe suivant…|다음 미로를 만드는 중…|Tworzenie kolejnego labiryntu…
+Your run|本轮成绩|Tu partida|Ваш забег|今回の挑戦|Sua rodada|Dein Lauf|Votre partie|나의 도전|Twoje podejście
+This run|本轮|Esta partida|Этот забег|今回|Esta rodada|Dieser Lauf|Cette partie|이번 도전|To podejście
+Personal best|个人最佳|Récord|Рекорд|自己ベスト|Recorde|Rekord|Record|최고 기록|Rekord
+Best: {n}|最佳：{n}|Récord: {n}|Рекорд: {n}|ベスト：{n}|Recorde: {n}|Rekord: {n}|Record : {n}|최고: {n}|Rekord: {n}
+Mazes finished|完成的迷宫|Laberintos superados|Пройдено лабиринтов|クリアした迷路|Labirintos concluídos|Labyrinthe geschafft|Labyrinthes terminés|완료한 미로|Ukończone labirynty
+Perfect ratings|完美评分|Puntuaciones perfectas|Идеальных оценок|パーフェクト評価|Avaliações perfeitas|Perfekte Wertungen|Scores parfaits|퍼펙트 평가|Idealne oceny
+Perfect streak|连续完美|Racha perfecta|Идеальных подряд|連続パーフェクト|Sequência perfeita|Perfekt in Folge|Série parfaite|연속 퍼펙트|Idealne z rzędu
+Your personal bests stay when you Reboot.|重启后，个人最佳会保留。|Tus récords se conservan tras un reinicio total.|Рекорды сохраняются после перезапуска.|自己ベストはリブートしても残ります。|Seus recordes continuam após um reinício total.|Deine Rekorde bleiben bei einem Reboot erhalten.|Vos records sont conservés quand vous redémarrez.|최고 기록은 리부트해도 유지돼요.|Rekordy pozostają po resecie.
 Got it|明白了|Entendido|Понятно|わかった|Entendi|Alles klar|Compris|알겠어요|Jasne
 Level {n}|第 {n} 关|Nivel {n}|Уровень {n}|レベル {n}|Fase {n}|Level {n}|Niveau {n}|레벨 {n}|Poziom {n}
 Par|标准杆|Par|Пар|パー|Par|Par|Par|파|Par
@@ -2470,7 +2716,7 @@ Phasing through…|穿墙中…|Atravesando…|Сквозь стену…|すり
 No route left. Restart to try again.|无路可走了。重新开始再试一次。|No quedan rutas. Reinicia.|Путей не осталось. Начните заново.|もう道がないよ。やり直そう。|Não há mais caminho. Reinicie.|Kein Weg mehr übrig. Starte neu.|Plus aucun chemin. Recommencez.|남은 길이 없어요. 다시 시작하세요.|Nie ma już drogi. Zacznij od nowa.
 That tile had already fallen! Tiles drop once you leave them.|那个格子已经掉落了！格子在你离开后就会掉落。|¡Esa casilla ya había caído! Las casillas caen cuando las dejas.|Эта клетка уже упала! Клетки падают, когда вы их покидаете.|そのマスはもう落ちていたよ！マスは離れると落ちるよ。|Esse bloco já tinha caído! Os blocos caem quando você sai deles.|Dieses Feld war schon weggefallen! Felder fallen, sobald du sie verlässt.|Cette case était déjà tombée ! Les cases tombent dès que vous les quittez.|이미 떨어진 칸이에요! 칸은 떠나면 바로 떨어져요.|To pole już spadło! Pola spadają, gdy je opuszczasz.
 That tile had already fallen! Try this step again.|那个格子已经掉落了！再试一次这一步。|¡Esa casilla ya había caído! Repite este paso.|Эта клетка уже упала! Повторите этот шаг.|そのマスはもう落ちていたよ！このステップをもう一度やってみよう。|Esse bloco já tinha caído! Tente esta etapa de novo.|Dieses Feld war schon weggefallen! Versuch den Schritt noch einmal.|Cette case était déjà tombée ! Réessayez cette étape.|이미 떨어진 칸이에요! 이 단계를 다시 해 보세요.|To pole już spadło! Spróbuj tego kroku jeszcze raz.
-Perfect rating no longer possible. Restart for another chance.|已无法获得完美评分。重新开始可再试一次。|Ya no puedes lograr la puntuación perfecta. Reinicia para intentarlo de nuevo.|Идеальная оценка уже недоступна. Начните заново, чтобы попробовать ещё раз.|パーフェクト評価はもう狙えないよ。やり直せばもう一度挑戦できるよ。|A avaliação perfeita não é mais possível. Reinicie para tentar de novo.|Die perfekte Wertung ist nicht mehr möglich. Starte neu für eine weitere Chance.|Le score parfait n’est plus possible. Recommencez pour retenter votre chance.|이제 퍼펙트 평가는 받을 수 없어요. 다시 시작하면 또 도전할 수 있어요.|Idealna ocena nie jest już możliwa. Zacznij od nowa, aby spróbować jeszcze raz.
+Perfect rating no longer possible. Restart for free.|已无法获得完美评分。可免费重新开始。|Ya no puedes lograr la puntuación perfecta. Reinicia gratis.|Идеальная оценка уже недоступна. Начните заново бесплатно.|パーフェクト評価はもう狙えないよ。無料でやり直せるよ。|A avaliação perfeita não é mais possível. Reinicie de graça.|Die perfekte Wertung ist nicht mehr möglich. Starte kostenlos neu.|Le score parfait n’est plus possible. Recommencez gratuitement.|이제 퍼펙트 평가는 받을 수 없어요. 무료로 다시 시작하세요.|Idealna ocena nie jest już możliwa. Zacznij od nowa za darmo.
 No arrows this time. Some walls are thicker.|这次没有箭头，有些墙更厚。|Esta vez no hay flechas y algunos muros son más gruesos.|Теперь без стрелок. Некоторые стены толще.|今度は矢印なし。厚い壁もあるよ。|Desta vez não há setas, e algumas paredes são mais grossas.|Diesmal ohne Pfeile. Manche Wände sind dicker.|Cette fois, pas de flèches. Certains murs sont plus épais.|이번에는 화살표가 없어요. 더 두꺼운 벽도 있어요.|Tym razem bez strzałek. Niektóre ściany są grubsze.
 Reach the cup with as few tiles as you can|用尽可能少的格子进洞|Llega al hoyo usando las menos casillas posibles|Дойдите до лунки, потратив как можно меньше клеток|できるだけ少ないマスでカップを目指そう|Chegue ao buraco usando o mínimo de blocos|Erreiche das Loch mit möglichst wenigen Feldern|Atteignez le trou avec le moins de cases possible|최대한 적은 칸으로 홀까지 가세요|Dotrzyj do dołka, zużywając jak najmniej pól
 Hint|提示|Pista|Подсказка|ヒント|Dica|Tipp|Indice|힌트|Podpowiedź
@@ -2480,11 +2726,16 @@ Eagle!|老鹰球！|¡Eagle!|Игл!|イーグル！|Eagle!|Eagle!|Eagle !|이�
 Birdie!|小鸟球！|¡Birdie!|Бёрди!|バーディー！|Birdie!|Birdie!|Birdie !|버디!|Birdie!
 On par!|平标准杆！|¡Par!|Точно в пар!|パー！|No par!|Par!|Dans le par !|파!|Równo z parem!
 Tutorial complete!|教程完成！|¡Tutorial completado!|Обучение завершено!|チュートリアル完了！|Tutorial concluído!|Tutorial geschafft!|Tutoriel terminé !|튜토리얼 완료!|Samouczek ukończony!
-Level complete!|过关了！|¡Nivel superado!|Уровень пройден!|レベルクリア！|Fase concluída!|Level geschafft!|Niveau terminé !|레벨 완료!|Poziom ukończony!
 Course complete!|全部通关！|¡Recorrido completado!|Все уровни пройдены!|全レベルクリア！|Percurso concluído!|Alle Level geschafft!|Parcours terminé !|모든 레벨 완료!|Wszystkie poziomy ukończone!
+Perfect course!|完美通关！|¡Recorrido perfecto!|Идеальное прохождение!|全レベルパーフェクト！|Percurso perfeito!|Alles perfekt!|Parcours parfait !|전 레벨 퍼펙트!|Idealne przejście!
+Every level finished with a perfect rating|所有关卡都获得了完美评分|Todos los niveles con puntuación perfecta|Все уровни пройдены на идеальную оценку|すべてのレベルでパーフェクト評価を達成|Todas as fases com avaliação perfeita|Jedes Level mit perfekter Wertung geschafft|Tous les niveaux avec un score parfait|모든 레벨에서 퍼펙트 평가 달성|Każdy poziom z idealną oceną
+You finished all {n} levels|你已通过全部 {n} 关|Superaste los {n} niveles|Вы прошли все уровни: {n}|全{n}レベルをクリアしました|Você concluiu as {n} fases|Du hast alle {n} Level geschafft|Vous avez terminé les {n} niveaux|{n}개 레벨을 모두 완료했어요|Ukończono wszystkie poziomy: {n}
+Levels|关卡|Niveles|Уровни|レベル|Fases|Level|Niveaux|레벨|Poziomy
+Red stars|红星|Estrellas rojas|Красные звёзды|赤い星|Estrelas vermelhas|Rote Sterne|Étoiles rouges|빨간 별|Czerwone gwiazdki
 Minimum reached|已达最少格数|Mínimo alcanzado|Минимум достигнут|最少マス達成|Mínimo atingido|Minimum erreicht|Minimum atteint|최소 칸 달성|Osiągnięto minimum
 Use only {n} {tile/tiles} for three red stars|用 {n} 格进洞，即可获得三颗红星|Termina con {n} {casilla/casillas} para ganar tres estrellas rojas|Пройдите за {n} {клетку/клетки/клеток} и получите три красные звезды|{n}マスでクリアすると赤い星を3つ獲得|Termine com {n} {bloco/blocos} para ganhar três estrelas vermelhas|Mit {n} {Feld/Feldern} gibt es drei rote Sterne|Terminez en {n} {case/cases} pour gagner trois étoiles rouges|{n}칸으로 완료하면 빨간 별 3개를 받아요|Ukończ z {n} {polem/polami} i zdobądź trzy czerwone gwiazdki
 Original rating|原评分|Puntuación original|Исходная оценка|元の評価|Avaliação original|Ursprüngliche Wertung|Score d’origine|기존 평가|Pierwotna ocena
+This attempt|本次评分|Este intento|Эта попытка|今回の評価|Esta tentativa|Dieser Versuch|Cet essai|이번 평가|Ta próba
 Play Level {n}|开始第 {n} 关|Jugar al nivel {n}|Начать уровень {n}|レベル {n} をプレイ|Jogar a fase {n}|Level {n} spielen|Jouer au niveau {n}|레벨 {n} 시작하기|Zagraj w poziom {n}
 Back to Level {n}|回到第 {n} 关|Volver al nivel {n}|Вернуться на уровень {n}|レベル {n} に戻る|Voltar à fase {n}|Zurück zu Level {n}|Revenir au niveau {n}|레벨 {n} 계속하기|Wróć do poziomu {n}
 Next level|下一关|Siguiente nivel|Следующий уровень|次のレベル|Próxima fase|Nächstes Level|Niveau suivant|다음 레벨|Następny poziom
@@ -2492,10 +2743,8 @@ Replay|重玩|Repetir|Сыграть ещё раз|もう一度プレイ|Jogar d
 Replay level|重玩本关|Repetir nivel|Сыграть ещё раз|レベルを再プレイ|Repetir fase|Level wiederholen|Rejouer le niveau|레벨 다시 하기|Powtórz poziom
 Replay tutorial|重玩教程|Repetir tutorial|Повторить обучение|チュートリアルを再プレイ|Repetir tutorial|Tutorial wiederholen|Rejouer le tutoriel|튜토리얼 다시 보기|Powtórz samouczek
 Original tiles|原格数|Casillas originales|Клеток исходно|元のマス|Blocos originais|Felder zuerst|Cases d’origine|기존 칸|Pola pierwotnie
-Replay tiles|本次格数|Casillas esta vez|Клеток сейчас|今回のマス|Blocos desta vez|Felder diesmal|Cases cette fois|이번 칸|Pola tym razem
 Total tiles|总格数|Casillas en total|Всего клеток|合計マス|Total de blocos|Felder insgesamt|Cases au total|총 칸|Pola łącznie
 {n} of {total} complete|已完成 {n} / {total}|{n} de {total} completados|Пройдено {n} из {total}|{n} / {total} クリア|{n} de {total} concluídas|{n} von {total} geschafft|{n} sur {total} terminés|{total}개 중 {n}개 완료|Ukończono {n} z {total}
-All {n} cleared|已通过全部 {n} 关|{n} completados|Все {n} пройдены|全{n}レベルクリア|{n} concluídas|Alle {n} geschafft|{n} terminés|{n}개 모두 완료|Ukończono {n}
 Clear each level to unlock the next.|完成当前关卡即可解锁下一关。|Supera cada nivel para desbloquear el siguiente.|Пройдите уровень, чтобы открыть следующий.|クリアすると次のレベルが開きます。|Conclua cada fase para liberar a próxima.|Schließe ein Level ab, um das nächste freizuschalten.|Terminez chaque niveau pour débloquer le suivant.|레벨을 완료하면 다음 레벨이 열립니다.|Ukończ poziom, aby odblokować kolejny.
 Locked|未解锁|Bloqueado|Закрыто|ロック中|Bloqueada|Gesperrt|Verrouillé|잠김|Zablokowany
 Reborn|已重生|Renacido|Сброшен|リバース|Renascida|Neu offen|À refaire|환생|Odrodzony
@@ -2523,22 +2772,32 @@ Red stars are for a perfect finish. Spend them on balls, Rebirth or Reboot.|红�
 Yellow stars only show your rating. They can’t be spent.|黄星仅代表评分，不能消费。|Las estrellas amarillas solo indican tu puntuación. No se pueden gastar.|Жёлтые звёзды показывают только оценку. Потратить их нельзя.|黄色い星は評価を表すだけで、使うことはできません。|As estrelas amarelas só indicam sua avaliação. Não dá para gastá-las.|Gelbe Sterne zeigen nur deine Wertung. Ausgeben kannst du sie nicht.|Les étoiles jaunes indiquent seulement votre score. Elles ne se dépensent pas.|노란 별은 평가만 나타내며 쓸 수 없어요.|Żółte gwiazdki pokazują tylko ocenę. Nie można ich wydać.
 Your first finish locks a level’s rating. Until then, restart as often as you like.|首次通关会锁定该关评分。在那之前可以随意重新开始。|Tu primera victoria fija la puntuación del nivel. Hasta entonces, reinicia cuanto quieras.|Первое прохождение закрепляет оценку уровня. До этого начинайте заново сколько угодно.|評価は各レベルの初クリアで確定します。それまでは何度でもやり直せます。|Sua primeira vitória trava a avaliação da fase. Até lá, reinicie quantas vezes quiser.|Dein erster Abschluss legt die Wertung eines Levels fest. Bis dahin kannst du beliebig oft neu starten.|Votre première réussite fixe le score du niveau. Avant cela, recommencez autant que vous voulez.|각 레벨의 평가는 처음 완료할 때 확정돼요. 그 전에는 얼마든지 다시 시작할 수 있어요.|Pierwsze ukończenie ustala ocenę poziomu. Do tego czasu zaczynaj od nowa, ile chcesz.
 Free retry|免费重试|Gratis|Бесплатно|無料|Grátis|Kostenlos|Gratuit|무료|Za darmo
+Free|免费|Gratis|Бесплатно|無料|Grátis|Kostenlos|Gratuit|무료|Za darmo
 Starts the level again. It never costs stars or changes a saved rating.|从头开始本关。不消耗星星，也不会改变已保存的评分。|Vuelve a empezar el nivel. No cuesta estrellas ni cambia una puntuación guardada.|Начинает уровень заново. Не стоит звёзд и не меняет сохранённую оценку.|レベルを最初からやり直します。星は使わず、保存済みの評価も変わりません。|Começa a fase de novo. Não custa estrelas nem muda uma avaliação salva.|Startet das Level von vorn. Kostet keine Sterne und ändert keine gespeicherte Wertung.|Relance le niveau. Ne coûte aucune étoile et ne change pas un score enregistré.|레벨을 처음부터 다시 시작해요. 별이 들지 않고 저장된 평가도 그대로예요.|Zaczyna poziom od nowa. Nie kosztuje gwiazdek i nie zmienia zapisanej oceny.
 Erases a finished level’s rating. Your next finish sets a new one, so you can try again for red stars.|清除已通关关卡的评分。下次通关会确定新评分，可以再次争取红星。|Borra la puntuación de un nivel superado. Tu próxima victoria fija una nueva, así que puedes volver a intentar ganar estrellas rojas.|Сбрасывает оценку пройденного уровня. Следующее прохождение определит новую, и вы снова сможете получить красные звёзды.|クリア済みレベルの評価を消します。次のクリアで新しい評価が決まるので、もう一度赤い星を狙えます。|Apaga a avaliação de uma fase concluída. Sua próxima vitória define uma nova, então você pode tentar de novo ganhar estrelas vermelhas.|Löscht die Wertung eines geschafften Levels. Dein nächster Abschluss legt eine neue fest, so kannst du wieder rote Sterne holen.|Efface le score d’un niveau terminé. Votre prochaine réussite en fixe un nouveau et vous donne une autre chance de gagner des étoiles rouges.|완료한 레벨의 평가를 지워요. 다음에 완료할 때 새 평가가 정해지니 빨간 별에 다시 도전할 수 있어요.|Kasuje ocenę ukończonego poziomu. Kolejne ukończenie ustala nową, więc możesz znów powalczyć o czerwone gwiazdki.
-Takes In Loops back to Level 1 with new mazes. You keep your other stars and your balls.|让无限循环回到第 1 关，并换上新的迷宫。其余的星星和球都会保留。|Devuelve En bucle al nivel 1 con laberintos nuevos. Conservas las demás estrellas y tus pelotas.|Возвращает режим «По кругу» на уровень 1 с новыми лабиринтами. Остальные звёзды и мячи останутся у вас.|無限ループをレベル 1 に戻し、新しい迷路にします。残りの星とボールはそのままです。|Leva o modo Em loop de volta à fase 1 com labirintos novos. Você mantém as outras estrelas e suas bolas.|Setzt die Endlosschleife mit neuen Labyrinthen auf Level 1 zurück. Deine übrigen Sterne und Bälle behältst du.|Ramène le mode En boucle au niveau 1 avec de nouveaux labyrinthes. Vous gardez vos autres étoiles et vos balles.|무한 루프를 새로운 미로와 함께 레벨 1로 되돌려요. 남은 별과 공은 그대로 유지돼요.|Cofa tryb W pętli do poziomu 1 z nowymi labiryntami. Pozostałe gwiazdki i piłki zachowasz.
+Takes In Loops back to Level 1 with new mazes. You keep your personal bests, your other stars and your balls.|让无限循环回到第 1 关，并换上新的迷宫。个人最佳、其余的星星和球都会保留。|Devuelve En bucle al nivel 1 con laberintos nuevos. Conservas tus récords, las demás estrellas y tus pelotas.|Возвращает режим «По кругу» на уровень 1 с новыми лабиринтами. Рекорды, остальные звёзды и мячи останутся у вас.|無限ループをレベル 1 に戻し、新しい迷路にします。自己ベスト、残りの星、ボールはそのままです。|Leva o modo Em loop de volta à fase 1 com labirintos novos. Você mantém seus recordes, as outras estrelas e suas bolas.|Setzt die Endlosschleife mit neuen Labyrinthen auf Level 1 zurück. Deine Rekorde, übrigen Sterne und Bälle behältst du.|Ramène le mode En boucle au niveau 1 avec de nouveaux labyrinthes. Vous gardez vos records, vos autres étoiles et vos balles.|무한 루프를 새로운 미로와 함께 레벨 1로 되돌려요. 최고 기록과 남은 별, 공은 그대로 유지돼요.|Cofa tryb W pętli do poziomu 1 z nowymi labiryntami. Rekordy, pozostałe gwiazdki i piłki zachowasz.
 Use the arrow keys or WASD to move and R to restart.|用方向键或 WASD 移动，按 R 重新开始。|Usa las flechas o WASD para moverte y R para reiniciar.|Двигайтесь стрелками или WASD, а R начинает уровень заново.|矢印キーかWASDで移動、Rでやり直し。|Use as setas ou WASD para mover e R para reiniciar.|Pfeiltasten oder WASD zum Bewegen, R für einen Neustart.|Flèches ou WASD pour bouger, R pour recommencer.|방향키나 WASD로 움직이고 R로 다시 시작하세요.|Strzałki lub WASD poruszają piłką, a R zaczyna od nowa.
 Free replays keep your original rating and give no extra stars.|免费重玩会保留原评分，不会额外获得星星。|Repetir es gratis. Conservas tu puntuación y no ganas más estrellas.|Бесплатный повтор сохраняет оценку и не даёт дополнительных звёзд.|再プレイは無料。元の評価が残り、星は追加されません。|Jogar de novo é grátis. Sua avaliação não muda e você não ganha mais estrelas.|Kostenlose Wiederholungen behalten die Wertung und bringen keine weiteren Sterne.|Rejouez gratuitement, sans changer de score ni gagner d’étoiles.|무료 재도전은 기존 평가를 유지하며 별을 추가로 주지 않아요.|Darmowa powtórka zachowuje ocenę i nie daje kolejnych gwiazdek.
 Rebirth|重生|Renacer|Возрождение|リバース|Renascer|Wiedergeburt|Renaissance|환생|Odrodzenie
 Rebirth level|重生本关|Renacer en este nivel|Возродить уровень|レベルをリセット|Renascer nesta fase|Level zurücksetzen|Réinitialiser le niveau|레벨 환생|Odrodź poziom
+Replace this rating|更换此评分|Reemplaza esta puntuación|Заменить эту оценку|この評価を付け直す|Substitui esta avaliação|Ersetzt diese Wertung|Remplace ce score|이 평가를 새로 받기|Zastępuje tę ocenę
+Free replays don’t change your rating. Use Rebirth to replace it.|免费重玩不会改变评分。使用重生即可更换评分。|Repetir gratis no cambia tu puntuación. Usa Renacer para reemplazarla.|Бесплатный повтор не меняет оценку. Чтобы заменить её, используйте «Возрождение».|無料の再プレイでは評価は変わりません。リバースを使うと評価を付け直せます。|Jogar de novo de graça não muda sua avaliação. Use Renascer para substituí-la.|Kostenlose Wiederholungen ändern deine Wertung nicht. Mit Wiedergeburt kannst du sie ersetzen.|Rejouer gratuitement ne change pas votre score. Utilisez Renaissance pour le remplacer.|무료 재도전은 평가를 바꾸지 않아요. 환생을 사용하면 새 평가를 받을 수 있어요.|Darmowa powtórka nie zmienia oceny. Użyj Odrodzenia, aby ją zastąpić.
+A perfect rating also brings back your streak of {n}.|获得完美评分还能恢复连续 {n} 次完美的纪录。|Una puntuación perfecta también recupera tu racha de {n}.|Идеальная оценка также вернёт вашу серию: {n}.|パーフェクトなら{n}連続の記録も復活します。|Uma avaliação perfeita também recupera sua sequência de {n}.|Eine perfekte Wertung bringt auch deine Serie von {n} zurück.|Un score parfait rétablit aussi votre série de {n}.|퍼펙트 평가를 받으면 {n}연속 기록도 되살아나요.|Idealna ocena przywraca też twoją serię: {n}.
 Perfect score|已获满星|Puntuación perfecta|Идеальный результат|最高評価|Pontuação máxima|Höchstwertung|Score parfait|최고 등급|Maksymalny wynik
-Not enough red stars|红星不足|Faltan estrellas rojas|Не хватает красных звёзд|赤い星が足りません|Estrelas vermelhas insuficientes|Nicht genug rote Sterne|Pas assez d’étoiles rouges|빨간 별이 부족해요|Za mało czerwonych gwiazdek
-Reset your rating. Use only {n} {tile/tiles} for 3 red stars.|重置评分。用 {n} 格进洞可得 3 颗红星。|Reinicia tu puntuación. Termina con {n} {casilla/casillas} para ganar 3 estrellas rojas.|Сбросьте оценку. Пройдите за {n} {клетку/клетки/клеток} и получите 3 красные звезды.|評価をリセット。{n}マスでクリアすると赤い星を3つ獲得。|Zere sua avaliação. Termine com {n} {bloco/blocos} para ganhar 3 estrelas vermelhas.|Setze deine Wertung zurück. Mit {n} {Feld/Feldern} gibt es 3 rote Sterne.|Remettez votre score à zéro. Terminez en {n} {case/cases} pour gagner 3 étoiles rouges.|평가를 초기화해요. {n}칸으로 완료하면 빨간 별 3개를 받아요.|Wyzeruj ocenę. Ukończ z {n} {polem/polami} i zdobądź 3 czerwone gwiazdki.
+{n} more red {star/stars} needed|还差 {n} 颗红星|{Falta/Faltan} {n} {estrella roja/estrellas rojas}|Не хватает красных звёзд: {n}|赤い星があと{n}個必要です|{Falta/Faltam} {n} {estrela vermelha/estrelas vermelhas}|Noch {n} {roter Stern/rote Sterne} nötig|Il manque {n} {étoile rouge/étoiles rouges}|빨간 별 {n}개가 더 필요해요|Brakuje czerwonych gwiazdek: {n}
+Your next finish sets a new rating. Use only {n} {tile/tiles} for 3 red stars.|下次通关会确定新评分。用 {n} 格进洞可得 3 颗红星。|Tu próxima victoria fija una nueva puntuación. Termina con {n} {casilla/casillas} para ganar 3 estrellas rojas.|Следующее прохождение определит новую оценку. Пройдите за {n} {клетку/клетки/клеток} и получите 3 красные звезды.|次のクリアで新しい評価が決まります。{n}マスでクリアすると赤い星を3つ獲得。|Sua próxima vitória define uma nova avaliação. Termine com {n} {bloco/blocos} para ganhar 3 estrelas vermelhas.|Dein nächster Abschluss legt eine neue Wertung fest. Mit {n} {Feld/Feldern} gibt es 3 rote Sterne.|Votre prochaine réussite fixe un nouveau score. Terminez en {n} {case/cases} pour gagner 3 étoiles rouges.|다음에 완료할 때 새 평가가 정해져요. {n}칸으로 완료하면 빨간 별 3개를 받아요.|Kolejne ukończenie ustala nową ocenę. Ukończ z {n} {polem/polami} i zdobądź 3 czerwone gwiazdki.
 Spend 1 red star to reset this level’s rating. Your next finish sets a new one. Use only {n} {tile/tiles} to earn 3 red stars.|花费 1 颗红星重置本关评分。下次通关会确定新评分。用 {n} 格进洞可获得 3 颗红星。|Gasta 1 estrella roja para reiniciar la puntuación de este nivel. Tu próxima victoria fijará una nueva. Termina con {n} {casilla/casillas} para ganar 3 estrellas rojas.|Потратьте 1 красную звезду, чтобы сбросить оценку уровня. Следующее прохождение определит новую. Пройдите за {n} {клетку/клетки/клеток} и получите 3 красные звезды.|赤い星を1つ使って、このレベルの評価をリセットします。次のクリアで新しい評価が決まります。{n}マスでクリアすると赤い星を3つ獲得。|Use 1 estrela vermelha para zerar a avaliação desta fase. Sua próxima vitória define uma nova. Termine com {n} {bloco/blocos} para ganhar 3 estrelas vermelhas.|Setze die Wertung dieses Levels für 1 roten Stern zurück. Dein nächster Abschluss legt eine neue fest. Mit {n} {Feld/Feldern} gibt es 3 rote Sterne.|Dépensez 1 étoile rouge pour remettre à zéro le score de ce niveau. Votre prochaine réussite en fixera un nouveau. Terminez en {n} {case/cases} pour gagner 3 étoiles rouges.|빨간 별 1개로 이 레벨의 평가를 초기화해요. 다음에 완료할 때 새 평가가 정해져요. {n}칸으로 완료하면 빨간 별 3개를 받아요.|Wydaj 1 czerwoną gwiazdkę, aby wyzerować ocenę tego poziomu. Kolejne ukończenie ustali nową. Ukończ z {n} {polem/polami} i zdobądź 3 czerwone gwiazdki.
 Reboot|重启|Reinicio total|Перезапуск|リブート|Reinício total|Reboot|Redémarrer|리부트|Reset
-Spend 15 red stars to go back to Level 1 with new mazes. You keep your other stars and your balls.|花费 15 颗红星，回到第 1 关并换上新的迷宫。其余的星星和球都会保留。|Gasta 15 estrellas rojas para volver al nivel 1 con laberintos nuevos. Conservas las demás estrellas y tus pelotas.|Потратьте 15 красных звёзд, чтобы вернуться на уровень 1 с новыми лабиринтами. Остальные звёзды и мячи останутся у вас.|赤い星を15個使ってレベル 1 に戻り、新しい迷路で始めます。残りの星とボールはそのままです。|Use 15 estrelas vermelhas para voltar à fase 1 com labirintos novos. Você mantém as outras estrelas e suas bolas.|Kehre für 15 rote Sterne mit neuen Labyrinthen zu Level 1 zurück. Deine übrigen Sterne und Bälle behältst du.|Dépensez 15 étoiles rouges pour revenir au niveau 1 avec de nouveaux labyrinthes. Vous gardez vos autres étoiles et vos balles.|빨간 별 15개를 써서 새로운 미로로 레벨 1부터 다시 시작해요. 남은 별과 공은 그대로 유지돼요.|Wydaj 15 czerwonych gwiazdek, aby wrócić do poziomu 1 z nowymi labiryntami. Pozostałe gwiazdki i piłki zachowasz.
+Spend 15 red stars to go back to Level 1 with new mazes. You keep your personal bests, your other stars and your balls.|花费 15 颗红星，回到第 1 关并换上新的迷宫。个人最佳、其余的星星和球都会保留。|Gasta 15 estrellas rojas para volver al nivel 1 con laberintos nuevos. Conservas tus récords, las demás estrellas y tus pelotas.|Потратьте 15 красных звёзд, чтобы вернуться на уровень 1 с новыми лабиринтами. Рекорды, остальные звёзды и мячи останутся у вас.|赤い星を15個使ってレベル 1 に戻り、新しい迷路で始めます。自己ベスト、残りの星、ボールはそのままです。|Use 15 estrelas vermelhas para voltar à fase 1 com labirintos novos. Você mantém seus recordes, as outras estrelas e suas bolas.|Kehre für 15 rote Sterne mit neuen Labyrinthen zu Level 1 zurück. Deine Rekorde, übrigen Sterne und Bälle behältst du.|Dépensez 15 étoiles rouges pour revenir au niveau 1 avec de nouveaux labyrinthes. Vous gardez vos records, vos autres étoiles et vos balles.|빨간 별 15개를 써서 새로운 미로로 레벨 1부터 다시 시작해요. 최고 기록과 남은 별, 공은 그대로 유지돼요.|Wydaj 15 czerwonych gwiazdek, aby wrócić do poziomu 1 z nowymi labiryntami. Rekordy, pozostałe gwiazdki i piłki zachowasz.
 Already on Level 1|已在第 1 关|Ya estás en el nivel 1|Вы уже на уровне 1|すでにレベル 1 です|Você já está na fase 1|Du bist schon auf Level 1|Vous êtes déjà au niveau 1|이미 레벨 1이에요|To już poziom 1
 Ball Shop|球商店|Tienda de pelotas|Магазин мячей|ボールショップ|Loja de bolas|Ballshop|Boutique de balles|공 상점|Sklep z piłkami
 All balls roll the same way. Only the look changes.|所有球的滚动方式相同，只有外观不同。|Todas las pelotas ruedan igual. Solo cambia su aspecto.|Все мячи катятся одинаково. Отличается только внешний вид.|どのボールも転がり方は同じです。見た目だけが変わります。|Todas as bolas rolam do mesmo jeito. Só muda a aparência.|Alle Bälle rollen gleich. Nur das Aussehen ändert sich.|Toutes les balles roulent de la même façon. Seule leur apparence change.|모든 공은 똑같이 굴러가요. 모양만 달라져요.|Wszystkie piłki toczą się tak samo. Różnią się tylko wyglądem.
+{n} of {total} balls collected|已收集 {n} / {total} 个球|{n} de {total} pelotas conseguidas|Мячей собрано: {n} из {total}|集めたボール：{n} / {total}|{n} de {total} bolas na coleção|{n} von {total} Bällen gesammelt|{n} balles sur {total} collectées|공 {total}개 중 {n}개 수집|Zebrane piłki: {n} z {total}
+Exclusive rewards|专属奖励|Recompensas exclusivas|Особые награды|限定のごほうび|Recompensas exclusivas|Exklusive Belohnungen|Récompenses exclusives|특별 보상|Wyjątkowe nagrody
+New ball unlocked!|解锁新球！|¡Nueva pelota desbloqueada!|Новый мяч открыт!|新しいボールを獲得！|Nova bola liberada!|Neuer Ball freigeschaltet!|Nouvelle balle débloquée !|새 공 획득!|Nowa piłka odblokowana!
+Earn all {n} red stars in Classic Levels.|在经典关卡中集齐全部 {n} 颗红星。|Consigue las {n} estrellas rojas de los niveles clásicos.|Соберите все красные звёзды в «Классике»: {n}.|クラシックの赤い星を{n}個すべて集めよう。|Ganhe todas as {n} estrelas vermelhas das fases clássicas.|Hole alle {n} roten Sterne in den klassischen Leveln.|Gagnez les {n} étoiles rouges des niveaux classiques.|클래식 레벨의 빨간 별 {n}개를 모두 모으세요.|Zdobądź wszystkie czerwone gwiazdki w klasycznych poziomach: {n}.
+In Loops: finish {n} mazes in a row with a perfect rating.|无限循环：连续 {n} 个迷宫获得完美评分。|En bucle: supera {n} laberintos seguidos con puntuación perfecta.|По кругу: пройдите подряд на идеальную оценку {n} {лабиринт/лабиринта/лабиринтов}.|無限ループ：{n}個の迷路を連続でパーフェクトクリアしよう。|Em loop: conclua {n} labirintos seguidos com avaliação perfeita.|Endlosschleife: Schaffe {n} Labyrinthe in Folge mit perfekter Wertung.|En boucle : terminez {n} labyrinthes d’affilée avec un score parfait.|무한 루프: 미로 {n}개를 연속으로 퍼펙트로 완료하세요.|W pętli: ukończ z rzędu {n} {labirynt/labirynty/labiryntów} z idealną oceną.
+In Loops: finish {n} mazes in one run.|无限循环：在一轮中完成 {n} 个迷宫。|En bucle: supera {n} laberintos en una partida.|По кругу: пройдите {n} {лабиринт/лабиринта/лабиринтов} за один забег.|無限ループ：1回の挑戦で迷路を{n}個クリアしよう。|Em loop: conclua {n} labirintos em uma rodada.|Endlosschleife: Schaffe {n} Labyrinthe in einem Lauf.|En boucle : terminez {n} labyrinthes en une partie.|무한 루프: 한 번의 도전에서 미로 {n}개를 완료하세요.|W pętli: ukończ {n} {labirynt/labirynty/labiryntów} w jednym podejściu.
 Equip|使用|Usar|Выбрать|使う|Usar|Auswählen|Utiliser|사용하기|Wybierz
 Equipped|使用中|En uso|Выбран|使用中|Em uso|Aktiv|En jeu|사용 중|W użyciu
 Buy & equip|购买并使用|Comprar y usar|Купить и выбрать|購入して使う|Comprar e usar|Kaufen und auswählen|Acheter et utiliser|구매 후 사용|Kup i wybierz
@@ -2551,7 +2810,10 @@ Pool Ball|台球|Bola de billar|Бильярдный шар|ビリヤードボ�
 Water Polo Ball|水球|Balón de waterpolo|Мяч для водного поло|水球ボール|Bola de polo aquático|Wasserball|Ballon de water-polo|수구공|Piłka do piłki wodnej
 Golf Ball|高尔夫球|Pelota de golf|Мяч для гольфа|ゴルフボール|Bola de golfe|Golfball|Balle de golf|골프공|Piłka golfowa
 Softball|垒球|Pelota de sóftbol|Мяч для софтбола|ソフトボール|Bola de softbol|Softball|Balle de softball|소프트볼|Piłka do softballu
-Beach Ball|沙滩球|Pelota de playa|Пляжный мяч|ビーチボール|Bola de praia|Strandball|Ballon de plage|비치볼|Piłka plażowa`.split('\n').map(row=>row.split('|'))
+Beach Ball|沙滩球|Pelota de playa|Пляжный мяч|ビーチボール|Bola de praia|Strandball|Ballon de plage|비치볼|Piłka plażowa
+Golden Ball|金球|Pelota dorada|Золотой мяч|黄金のボール|Bola dourada|Goldener Ball|Balle en or|황금 공|Złota piłka
+Ruby Ball|红宝石球|Pelota de rubí|Рубиновый мяч|ルビーのボール|Bola de rubi|Rubinball|Balle rubis|루비 공|Rubinowa piłka
+Galaxy Ball|银河球|Pelota galaxia|Галактический мяч|銀河のボール|Bola galáxia|Galaxieball|Balle galaxie|은하 공|Galaktyczna piłka`.split('\n').map(row=>row.split('|'))
 const strings=new Map(rows.map(row=>[row[0],row]))
 
 const storageKey='slideGolf.lang'
@@ -2641,13 +2903,14 @@ const ballPrice=9,firstBallPrice=3,rebirthPrice=1,rebootPrice=15,starterBall='go
 // The first finish on a level sets its score in bestFilled. A paid Rebirth
 // leaves a 0 there, so the level stays complete but waits for a new rating.
 // In Loops keeps only the maze in play. filled is its rating, 0 until it is
-// finished, and red counts every maze finished with three red stars. A Reboot
-// goes back to level 1 but keeps red. rebirthSpend pays for Reboots as well.
+// finished, and red counts every maze finished with three red stars. perfect
+// and streak describe the mazes of this run before the one in play, and best
+// holds the highest figures of any run. A Reboot goes back to level 1 and
+// starts a new run, but keeps red and best. rebirthSpend pays for it as well.
 // paid keeps the price of each ball, so a new price never reopens old purchases.
 // practicing marks an unfinished tutorial, including a replay from the picker,
-// and drilling an unfinished practice maze. toldPerfect is set once the player
-// has read what losing the perfect rating means.
-let state={mode:'classic',level:0,bestFilled:{},loops:null,purchases:[],paid:{},rebirthSpend:0,ball:starterBall,sound:true,effects:true,tutorialPending:true,practicing:false,drilling:false,toldPerfect:false}
+// and drilling an unfinished practice maze.
+let state={mode:'classic',level:0,bestFilled:{},loops:null,purchases:[],paid:{},rebirthSpend:0,ball:starterBall,sound:true,effects:true,tutorialPending:true,practicing:false,drilling:false}
 try{
   const settings=JSON.parse(localStorage.getItem(storageKey))
   // All 30 boards changed in this course, so progress on the previous one no
@@ -2710,14 +2973,24 @@ state.loops=(saved=>{
   const whole=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max
   const loops={
     seed:whole(saved?.seed,0,2**32-1)?saved.seed:newSeed(),
-    level:whole(saved?.level,1,1e9)?saved.level:1,filled:0,red:0,maze:null
+    level:whole(saved?.level,1,1e9)?saved.level:1,filled:0,red:0,maze:null,
+    perfect:0,streak:0,best:{mazes:0,perfect:0,streak:0}
   }
   // After a Reboot, red can be far ahead of the level.
   if(whole(saved?.red,0,1e9))loops.red=saved.red
+  let current=null
   if(Loops.playable(saved?.maze)){
     loops.maze=saved.maze
-    if(solveLevel(loops.maze).rating(saved.filled))loops.filled=saved.filled
+    current=solveLevel(loops.maze).rating(saved.filled)
+    if(current)loops.filled=saved.filled
   }
+  // Saves from before runs were counted only know the total of perfect mazes.
+  // As long as there was no Reboot, that is the figure for this run.
+  const before=loops.level-1
+  loops.perfect=whole(saved?.perfect,0,before)?saved.perfect:
+    Math.min(before,Math.max(0,loops.red-(current?.color==='red'?1:0)))
+  loops.streak=whole(saved?.streak,0,loops.perfect)?saved.streak:loops.perfect===before?before:0
+  for(const key in loops.best)if(whole(saved?.best?.[key],0,1e9))loops.best[key]=saved.best[key]
   return loops
 })(state.loops)
 if(state.mode!=='loops')state.mode='classic'
@@ -2747,21 +3020,45 @@ if(!available(state.level))state.level=frontier()
 const savedAward=i=>courseOf(i).rating(filledOn(i))
 const perfected=i=>savedAward(i)?.color==='red'
 
+// This run of In Loops, including the maze in play once it has a rating. The
+// streak only ends for good when the player moves on from a lesser rating, so
+// a Rebirth can still save it.
+function runFigures(){
+  const {level,filled,perfect,streak}=state.loops,red=filled&&perfected(LOOP)?1:0
+  return {mazes:level-1+(filled?1:0),perfect:perfect+red,streak:filled&&!red?0:streak+red}
+}
+function keepBest(){
+  const {best}=state.loops,run=runFigures()
+  for(const key in best)best[key]=Math.max(best[key],run[key])
+}
+keepBest()
+
 // Saved scores are the earnings ledger, so stars from older saves count and
 // buying a ball never changes a level's rating. Rebirth can't reset a perfect
 // level, so earnings never go down. The tutorial pays out once too. Mazes from
 // In Loops are gone once finished, so theirs are counted as they are earned.
 const redStars=()=>courses.filter((_,i)=>perfected(i)).length*3
 const earned=()=>redStars()+state.loops.red*3+(state.tutorialPending?0:3)
+// Rewards can't be bought. They follow from saved results that never go down,
+// so nothing else has to be stored and older saves receive them as well.
+const rewards={
+  golden:{goal:levels.length*3,have:redStars,text:'Earn all {n} red stars in Classic Levels.'},
+  ruby:{goal:25,have:()=>state.loops.best.streak,text:'In Loops: finish {n} mazes in a row with a perfect rating.'},
+  galaxy:{goal:50,have:()=>state.loops.best.mazes,text:'In Loops: finish {n} mazes in one run.'}
+}
+const isReward=id=>Object.hasOwn(rewards,id)
+const achieved=id=>rewards[id].have()>=rewards[id].goal
+// 0 until all the Classic Levels are finished, then 1, and 2 if all are perfect.
+const honors=()=>levels.every((_,i)=>completed(i))?achieved('golden')?2:1:0
 const paidFor=id=>state.paid[id]??firstBallPrice
 const unspent=()=>state.purchases.reduce((left,id)=>left-paidFor(id),earned())
 const balance=()=>unspent()-state.rebirthSpend
-const owns=id=>id===starterBall||state.purchases.includes(id)
+const owns=id=>id===starterBall||(isReward(id)?achieved(id):state.purchases.includes(id))
 state.paid=Object.fromEntries(Object.entries(state.paid??{})
   .filter(([id,price])=>Object.hasOwn(Balls.catalog,id)&&Number.isSafeInteger(price)&&price>=firstBallPrice))
 // Keep only the balls that the player's stars could have paid for.
 const bought=[...new Set(Array.isArray(state.purchases)?state.purchases:[])]
-  .filter(id=>id!==starterBall&&Object.hasOwn(Balls.catalog,id))
+  .filter(id=>id!==starterBall&&Object.hasOwn(Balls.catalog,id)&&!isReward(id))
 state.purchases=[]
 for(const id of bought)if(unspent()>=paidFor(id))state.purchases.push(id)
 if(!Number.isSafeInteger(state.rebirthSpend)||state.rebirthSpend<0||state.rebirthSpend>unspent())state.rebirthSpend=0
@@ -2779,10 +3076,10 @@ function showPotential(total){
   const badge=award?stars(award,true):'<span class="stars" aria-hidden="true">'+starRow({count:0},true)+'</span>'
   row.innerHTML=badge+'<span>'+t(replay?'Replay · Best possible':'Best possible')+' · '+(award?tiles(total):'—')+'</span>'
 }
-// Explain the first lost perfect rating. After that, a nudge of the stars is
-// enough to say that a move made the best finish worse.
+// A nudge of the stars says that a move made the best finish worse. Once red
+// stars are out of reach, a line under the maze says so until the next attempt.
+const outOfReach=()=>activeLevel!==PRACTICE&&!won&&!sinking&&!stuck&&!!potential&&potential>course.minimum
 function lowerPotential(total){
-  const before=course.rating(potential),after=course.rating(total)
   const worse=potential!==total
   showPotential(total)
   if(!worse||activeLevel===PRACTICE)return
@@ -2792,12 +3089,6 @@ function lowerPotential(total){
     {transform:'none',backgroundColor:'#ffeebf',offset:.6},
     {transform:'none'}
   ],{duration:1100,easing:'ease-out'})
-  // On a replay the rating is already locked, so there is nothing to lose.
-  if(before.color==='red'&&after&&after.color!=='red'&&!replay&&!state.toldPerfect){
-    state.toldPerfect=true
-    save()
-    say('Perfect rating no longer possible. Restart for another chance.',7000)
-  }
 }
 function showTargets(){
   $('#starHeading').textContent=(activeLevel===DRILL?t('Practice maze'):t('Level {n}',{n:numberOf(activeLevel)}))+' · '+t('Star targets')
@@ -2879,6 +3170,9 @@ function label(){
       tip=phase?'Right beside a wall, swipe into it to pass through to the glowing tile.':''
     }
   }
+  const lost=!lesson&&outOfReach()
+  if(lost)lesson='Perfect rating no longer possible. Restart for free.'
+  $('#cue').classList.toggle('lost',lost)
   $('#reset').classList.toggle('recover',stuck)
   $('#cue').classList.toggle('warning',stuck||!!sinking?.miss)
   $('#lesson').textContent=t(lesson)
@@ -3032,9 +3326,9 @@ function start(n){
   document.body.classList.toggle('tutorial',practice)
   $('#guide').hidden=$('#menu').disabled=practice
   $('#shop').hidden=$('#mode').hidden=lesson
-  $('#reboot').hidden=!loop
+  $('#loopTools').hidden=!loop
   ponder()
-  payout=0
+  payout=0;prizes=[]
   updateBalance()
   showMode()
   showPotential(course.minimum)
@@ -3063,9 +3357,9 @@ function nextLoop(){
     $('#nextLabel').textContent=t('Building the next maze…')
     return
   }
+  const {perfect,streak}=runFigures()
   loops.maze=ready?upcoming.maze:Loops.make(loops.seed,level)
-  loops.level=level
-  loops.filled=0
+  Object.assign(loops,{level,filled:0,perfect,streak})
   start(LOOP)
 }
 // The button shows the mode it leads to and the level waiting there.
@@ -3202,59 +3496,77 @@ function finish(now){
     won=true
     final=falls.size
     playVictory()
-    const before=balance(),cleared=Object.keys(state.bestFilled).length
+    const before=balance(),rank=honors(),locked=Object.keys(rewards).filter(id=>!achieved(id))
     if(activeLevel===PRACTICE)state.tutorialPending=state.practicing=false
     else if(activeLevel===DRILL)state.drilling=false
     else if(!replay)record(activeLevel,final)
     payout=balance()-before
-    finale=cleared<levels.length&&Object.keys(state.bestFilled).length===levels.length
+    prizes=locked.filter(achieved)
+    // The last level to be finished ends the course. So does the last red star.
+    finale=honors()>rank
     updateBalance()
     save();label()
   }
   draw(now)
   if(time<810){frame=requestAnimationFrame(finish);return}
-  sinking=null;show('win')
+  sinking=null;show(finale?'finale':'win')
 }
 function record(i,filled){
   if(i!==LOOP){state.bestFilled[i]=filled;return}
   state.loops.filled=filled
   if(perfected(LOOP))state.loops.red++
+  keepBest()
 }
 // Browsing a saved rating from the picker never changes the running level.
 let pickedLevel=null
 // Whether this run is a free replay, whether it completed the course, and how
-// many tiles it used once the ball is in the cup.
-let replay=false,finale=false,final=0
+// many tiles it used once the ball is in the cup. prizes holds the reward balls
+// that it unlocked.
+let replay=false,finale=false,final=0,prizes=[]
+// The celebration can be seen again from the picker, and then leads back there.
+let fromPicker=false
 const padlock='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>'
 function show(mode,index=null){
   // A saved result waits for the splash, which opens it on leaving.
   if(main.inert)return
+  fromPicker=mode==='finale'&&pop.open&&pop.className==='picker'
   pickedLevel=index
   const picked=index!==null,n=index??(state.mode==='loops'?LOOP:state.level)
   const win=mode==='win',guide=mode==='guide',shop=mode==='shop',language=mode==='languages',rebooting=mode==='reboot'
+  const running=mode==='run',honoring=mode==='finale',versus=win&&replay
   const practice=activeLevel===PRACTICE,drilled=win&&activeLevel===DRILL,lesson=practice||drilled
   // The picker can swap views while a shot is paused. Keep the first pause.
   if(!win&&(flight||sinking||settleUntil)){cancelAnimationFrame(frame);pausedAt??=performance.now()}
   const diff=final-course.par
-  // A replay shows the rating it kept, not the one it would have earned.
-  const award=picked||win&&replay?savedAward(n):win?course.rating(final):null
+  const award=picked?savedAward(n):win?course.rating(final):null
   const perfect=award?.color==='red'
   const result=perfect?'Perfect!':diff<=-2?'Eagle!':diff===-1?'Birdie!':diff===0?'On par!':'In the cup!'
-  pop.className=picked?'win picked':mode
-  const winTitle=practice?'Tutorial complete!':replay?'Level complete!':finale?'Course complete!':result
+  pop.className=picked?'win picked':honoring?'win finale':mode
+  const courseTitle=honors()===2?'Perfect course!':'Course complete!'
   dialogTitle=picked?t('Level {n}',{n:n+1}):
-    t(guide?'How to play':shop?'Ball Shop':language?'Language':rebooting?'Reboot':win?winTitle:'Classic Levels')
+    t(guide?'How to play':shop?'Ball Shop':language?'Language':rebooting?'Reboot':running?'Your run':honoring?courseTitle:
+      win?practice?'Tutorial complete!':result:'Classic Levels')
   $('#title').textContent=dialogTitle
   $('#practice').hidden=mode!=='picker'
   $('#close').hidden=win&&lesson
   $('#instructions').hidden=!guide
-  $('#podium').hidden=$('#actions').hidden=!win&&!picked
+  $('#podium').hidden=$('#actions').hidden=!win&&!picked&&!honoring
+  $('#trophy').toggleAttribute('hidden',!honoring)
+  $('#winStars').hidden=honoring||versus
+  $('#versus').hidden=!versus
+  $('#figures').hidden=!honoring&&!(win&&!lesson&&n===LOOP)
+  $('#run').hidden=!running&&!rebooting
+  $('#runNote').hidden=!running
+  $('#prizes').replaceChildren(...(running?['ruby','galaxy']:honoring?['golden']:win?prizes:[]).map(prizeCard))
+  $('#confetti')?.remove()
   $('#rebirthPrompt').hidden=true
   $('#rebootPrompt').hidden=!rebooting
-  $('#stats').hidden=guide||shop||language||rebooting||win&&practice
+  $('#stats').hidden=guide||language||rebooting||running||honoring||win&&practice
   $('#scoring').hidden=!(win&&practice)
   $('#goods').hidden=!shop
-  $('#list').hidden=$('#unlockNote').hidden=mode!=='picker'
+  $('#list').hidden=mode!=='picker'
+  $('#honors').hidden=$('#list').hidden||!honors()
+  $('#unlockNote').hidden=$('#list').hidden||!!honors()
   $('#list').replaceChildren()
   $('#languages').hidden=!language
   if(language){
@@ -3263,23 +3575,32 @@ function show(mode,index=null){
     showTargets()
   }else if(shop){
     stockShelf()
-  }else if(rebooting){
-    offerReboot()
+  }else if(rebooting||running){
+    showRun()
+    if(rebooting)offerReboot()
+  }else if(honoring){
+    celebrate()
   }else if(win||picked){
     const {minimum,par}=courseOf(lesson?activeLevel:n),original=filledOn(n)
     $('#winStars').innerHTML=stars(award,true)
     $('#starNote').textContent=perfect?t('Minimum reached')+' · '+tiles(minimum):
       t('Use only {n} {tile/tiles} for three red stars',{n:minimum})
-    if(replay&&!picked)$('#starNote').innerHTML=padlock+t('Original rating')+' · '+tiles(original)
+    $('#starNote').hidden=versus&&perfected(n)&&!perfect
+    if(versus){
+      compare(n)
+      if(!perfected(n))$('#starNote').textContent=t('Free replays don’t change your rating. Use Rebirth to replace it.')
+    }
+    if(!$('#figures').hidden)showFigures(['streak','mazes'].map(runFigure))
     $('#payout').hidden=picked||!payout
-    $('#payout').innerHTML=redStar+'<span>'+t('+{n} red {star/stars}',{n:payout})+'</span>'
+    showPayout()
     $('#winLevel').textContent=picked?t('Original rating'):practice?t('Tutorial'):levelName(drilled?DRILL:n)
     $('#next').hidden=picked
     $('#next').disabled=waiting=false
     $('#againLabel').textContent=t(picked?'Replay level':'Replay')
     $('#again').hidden=practice
     $('#skip').hidden=!practice
-    $('#replayNote').hidden=lesson
+    $('#skip').onclick=resume
+    $('#replayNote').hidden=lesson||versus&&!perfected(n)
     $('#practiceNote').hidden=!lesson
     $('#practiceNote').textContent=t(practice?'Your practice rating won’t be saved, so feel free to experiment.':'Practice only. This rating isn’t saved.')
     offerRebirth(lesson?null:n)
@@ -3294,7 +3615,7 @@ function show(mode,index=null){
       $('#nextLabel').textContent=drilled?onward:t(last?'In Loops':'Next level')
       $('#next').onclick=drilled?resume:n===LOOP?nextLoop:()=>last?openLoops():start(n+1)
       $('#stats').replaceChildren()
-      const used=picked?['Original tiles',original]:[replay?'Replay tiles':'Tiles used',final]
+      const used=picked?['Original tiles',original]:versus?['Perfect',minimum]:['Tiles used',final]
       for(const [label,value] of [used,['Par',par]]){
         const stat=document.createElement('span'),num=document.createElement('b')
         num.textContent=value
@@ -3303,10 +3624,11 @@ function show(mode,index=null){
       }
     }
   }else{
+    $('#honors span').textContent=t(courseTitle)
     const count=levels.filter((_,i)=>available(i)&&completed(i)).length
     $('#stats').textContent=t('{n} of {total} complete',{n:count,total:levels.length})
-    $('#unlockNote').textContent=t(count===levels.length?'All {n} cleared':'Clear each level to unlock the next.',{n:count})
-    if(levels.every((_,i)=>rated(i)))$('#stats').textContent+=' · '+t('Total tiles')+' '+Object.values(state.bestFilled).reduce((a,b)=>a+b,0)
+    $('#unlockNote').textContent=t('Clear each level to unlock the next.')
+    if(totalTiles())$('#stats').textContent+=' · '+t('Total tiles')+' '+totalTiles()
     // Compute the collection from saved scores, so old records count and
     // replaying a perfect level never adds duplicate stars.
     const red=redStars()
@@ -3358,8 +3680,114 @@ function show(mode,index=null){
   else $('#title').focus({preventScroll:true})
   pop.scrollTop=0
 }
+// The rating a replay leaves in place, beside the one it would have earned.
+function compare(i){
+  const sides=[['Original rating',savedAward(i),filledOn(i),padlock],['This attempt',course.rating(final),final,'']]
+  $('#versus').replaceChildren(...sides.map(([label,award,filled,icon])=>{
+    const side=document.createElement('div')
+    side.innerHTML='<h3></h3>'+stars(award,true)+'<p>'+icon+tiles(filled)+'</p>'
+    side.querySelector('h3').textContent=t(label)
+    return side
+  }))
+}
+// Panels with one large figure each. A gold panel marks a record or a full set.
+function showFigures(panels){
+  $('#figures').innerHTML=panels.map(([value,label,note,gold])=>
+    '<div'+(gold?' class="gold"':'')+'><b>'+value+'</b><span>'+t(label)+'</span>'+(note?'<small>'+note+'</small>':'')+'</div>').join('')
+}
+const runLabels={mazes:'Mazes finished',perfect:'Perfect ratings',streak:'Perfect streak'}
+function runFigure(key){
+  const now=runFigures()[key],best=state.loops.best[key],top=now>0&&now===best
+  return [now,runLabels[key],t(top?'Personal best':'Best: {n}',{n:best}),top]
+}
+function showRun(){
+  const run=runFigures(),{best}=state.loops
+  $('#run tbody').innerHTML=Object.keys(runLabels).map(key=>
+    '<tr><th scope="row">'+t(runLabels[key])+'</th><td>'+run[key]+'</td><td>'+best[key]+'</td></tr>').join('')
+}
+// Every level needs a rating for a total. One that was reborn has none yet.
+const totalTiles=()=>levels.every((_,i)=>rated(i))?levels.reduce((sum,_,i)=>sum+filledOn(i),0):0
+function celebrate(){
+  const count=levels.length,all=honors()===2,least=courses.reduce((sum,{minimum})=>sum+minimum,0)
+  $('#trophy use').setAttribute('href',all?'#star-red':'#star-yellow')
+  $('#winLevel').innerHTML=fromPicker?t('Classic Levels'):levelName(activeLevel)+stars(course.rating(final))
+  $('#starNote').hidden=false
+  $('#starNote').textContent=all?t('Every level finished with a perfect rating'):t('You finished all {n} levels',{n:count})
+  $('#payout').hidden=fromPicker||!payout
+  showPayout()
+  showFigures([
+    [count+' / '+count,'Levels'],
+    [redStars()+' / '+count*3,'Red stars','',all],
+    [totalTiles()||'—','Total tiles',all?'':t('Perfect')+' '+least]
+  ])
+  $('#rebirth').hidden=$('#rebirthNote').hidden=$('#again').hidden=$('#replayNote').hidden=$('#practiceNote').hidden=true
+  $('#next').hidden=$('#skip').hidden=false
+  $('#next').disabled=waiting=false
+  $('#nextLabel').textContent=t('In Loops')
+  // Opened from a maze, the picker already covers In Loops.
+  $('#next').onclick=()=>state.mode==='loops'&&!won?pop.close():openLoops()
+  $('#skip').textContent=t('Choose level')
+  $('#skip').onclick=()=>show('picker')
+  requestAnimationFrame(throwConfetti)
+}
+function showPayout(){
+  $('#payout').innerHTML=redStar+'<span>'+t('+{n} red {star/stars}',{n:payout})+'</span>'
+}
+// Confetti falls over the celebration once, then its canvas is removed.
+function throwConfetti(){
+  if(reduced.matches||!pop.open||!pop.classList.contains('finale'))return
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),scale=Math.min(2,devicePixelRatio)
+  const width=pop.clientWidth,height=pop.clientHeight,began=performance.now(),any=Math.random
+  canvas.id='confetti'
+  canvas.width=width*scale;canvas.height=height*scale
+  canvas.setAttribute('aria-hidden','true')
+  const pieces=Array.from({length:120},(_,i)=>({
+    x:any()*width,y:-20-any()*height,fall:height*(.32+.2*any()),sway:8+20*any(),
+    turn:any()*7,spin:2+5*any(),size:5+5*any(),color:['#ffce43','#ff5a45','#4d94ff','#74d5ff','#fcfeff'][i%5]
+  }))
+  pop.append(canvas)
+  requestAnimationFrame(function fall(now){
+    const time=Math.max(0,now-began)/1000
+    if(!canvas.isConnected)return
+    if(!pop.open||time>6.5){canvas.remove();return}
+    ctx.setTransform(scale,0,0,scale,0,0)
+    ctx.clearRect(0,0,width,height)
+    for(const {x,y,fall,sway,turn,spin,size,color} of pieces){
+      const angle=turn+spin*time
+      ctx.save()
+      ctx.translate(x+sway*Math.sin(1.7*time+turn),y+fall*time)
+      ctx.rotate(angle*.6);ctx.scale(1,Math.cos(angle))
+      ctx.fillStyle=color
+      ctx.fillRect(-size/2,-size*.3,size,size*.6)
+      ctx.restore()
+    }
+    requestAnimationFrame(fall)
+  })
+}
+// A reward ball with a way to equip it, or what is still missing.
+function prizeCard(id){
+  const card=document.createElement('div'),{goal,text}=rewards[id]
+  card.className='prize'
+  card.innerHTML='<div><strong></strong><p></p></div>'
+  card.prepend(achieved(id)?Balls.rollingPreview(id,false):Balls.portrait(id))
+  card.querySelector('strong').textContent=t(Balls.catalog[id].name)
+  card.querySelector('p').textContent=prizes.includes(id)?t('New ball unlocked!'):t(text,{n:goal})
+  if(!achieved(id)){card.lastChild.insertAdjacentHTML('beforeend',progressBar(id));return card}
+  const button=document.createElement('button')
+  button.onclick=()=>{equip(id);label()}
+  function label(){
+    button.disabled=state.ball===id
+    button.textContent=t(button.disabled?'Equipped':'Equip')
+  }
+  label()
+  card.append(button)
+  return card
+}
+const rewardCount=id=>Math.min(rewards[id].goal,rewards[id].have())+' / '+rewards[id].goal
+const progressBar=id=>'<span class="progress"><i><i style="width:'+100*cap(rewards[id].have()/rewards[id].goal)+'%"></i></i><small>'+rewardCount(id)+'</small></span>'
 const levelName=i=>i===DRILL?t('Practice maze'):i===LOOP?t('In Loops')+' · '+state.loops.level:t('Level {n}',{n:String(i+1).padStart(2,'0')})
 const canRebirth=i=>rated(i)&&!perfected(i)&&balance()>=rebirthPrice
+const shortOf=price=>t('{n} more red {star/stars} needed',{n:price-balance()})
 // Rebirth trades one red star for another chance at a level's rating. Free
 // replays never raise it, and a perfect level has nothing left to earn.
 function offerRebirth(i){
@@ -3369,9 +3797,9 @@ function offerRebirth(i){
   if(button.hidden)return
   button.disabled=!canRebirth(i)
   $('#rebirthLabel').textContent=t(pickedLevel===null?'Rebirth':'Rebirth level')
-  reason.hidden=!button.disabled
-  reason.textContent=t(perfected(i)?'Perfect score':'Not enough red stars')
-  note.textContent=t('Reset your rating. Use only {n} {tile/tiles} for 3 red stars.',{n:courseOf(i).minimum})
+  reason.textContent=!button.disabled?t('Replace this rating'):perfected(i)?t('Perfect score'):shortOf(rebirthPrice)
+  note.textContent=t('Your next finish sets a new rating. Use only {n} {tile/tiles} for 3 red stars.',{n:courseOf(i).minimum})
+  if(i===LOOP&&state.loops.streak>1)note.textContent+=' '+t('A perfect rating also brings back your streak of {n}.',{n:state.loops.streak})
   if(note.hidden)button.removeAttribute('aria-describedby')
   else button.setAttribute('aria-describedby','rebirthNote')
 }
@@ -3400,15 +3828,15 @@ function rebirth(i){
 const canReboot=()=>state.loops.level>1&&balance()>=rebootPrice
 function offerReboot(){
   const confirm=$('#confirmReboot'),[label,cost]=confirm.children
-  $('#rebootText').textContent=t('Spend 15 red stars to go back to Level 1 with new mazes. You keep your other stars and your balls.')
+  $('#rebootText').textContent=t('Spend 15 red stars to go back to Level 1 with new mazes. You keep your personal bests, your other stars and your balls.')
   confirm.disabled=cost.hidden=!canReboot()
-  label.textContent=t(!confirm.disabled?'Confirm':state.loops.level===1?'Already on Level 1':'Not enough red stars')
+  label.textContent=!confirm.disabled?t('Confirm'):state.loops.level===1?t('Already on Level 1'):shortOf(rebootPrice)
 }
 function reboot(){
   if(!canReboot())return
   state.rebirthSpend+=rebootPrice
   // A new seed draws new mazes, so old routes can't be replayed for stars.
-  Object.assign(state.loops,{seed:newSeed(),level:1,filled:0,maze:null})
+  Object.assign(state.loops,{seed:newSeed(),level:1,filled:0,maze:null,perfect:0,streak:0})
   // Opening the first maze saves the payment and the reset together.
   openLoops()
 }
@@ -3416,7 +3844,7 @@ function reboot(){
 function backToPicker(){
   const i=pickedLevel
   show('picker')
-  $('#list').children[i].focus()
+  ;(i===null?$('#honors'):$('#list').children[i]).focus()
 }
 // The same red star marks earnings, prices and the spendable balance. The
 // text or label around it already gives the amount.
@@ -3445,9 +3873,12 @@ showPrice(['#reboot','#confirmReboot','#rebootRow'],rebootPrice)
 
 const shelf=$('#shelf'),purchase=$('#purchase')
 const priceTag='<b>'+ballPrice+'</b>'+redStar
+const lockIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3"/></svg>'
 function refreshShelf(){
   updateBalance()
-  for(const button of shelf.children){
+  const all=Object.keys(Balls.catalog)
+  if(pop.className==='shop')$('#stats').textContent=t('{n} of {total} balls collected',{n:all.filter(owns).length,total:all.length})
+  for(const button of shelf.querySelectorAll('button')){
     const id=button.dataset.ball,equipped=id===state.ball
     const tag=button.querySelector('small')
     button.setAttribute('aria-pressed',equipped)
@@ -3455,9 +3886,11 @@ function refreshShelf(){
     if(owns(id)){
       tag.removeAttribute('aria-label')
       tag.textContent=t(equipped?'Equipped':'Equip')
+    }else if(isReward(id)){
+      tag.innerHTML=lockIcon+rewardCount(id)
     }else{
       tag.setAttribute('aria-label',t(ballPrice+' red stars'))
-      tag.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3"/></svg>'+priceTag
+      tag.innerHTML=lockIcon+priceTag
     }
   }
 }
@@ -3475,7 +3908,7 @@ function equip(id){
   draw(pausedAt??performance.now())
 }
 function buyBall(id){
-  if(owns(id)||balance()<ballPrice)return
+  if(owns(id)||isReward(id)||balance()<ballPrice)return
   state.purchases.push(id)
   state.paid[id]=ballPrice
   equip(id)
@@ -3487,7 +3920,7 @@ function offer(button){
   purchase.innerHTML='<h3></h3><button class="action" id="buy"></button><button id="cancelBuy"></button>'
   purchase.prepend(Balls.rollingPreview(id))
   purchase.querySelector('h3').textContent=t(Balls.catalog[id].name)
-  const buy=$('#buy'),cancel=$('#cancelBuy')
+  const buy=$('#buy'),cancel=$('#cancelBuy'),reward=isReward(id)
   function back(){
     purchase.replaceChildren()
     purchase.hidden=true
@@ -3495,10 +3928,17 @@ function offer(button){
     goods.scrollTop=scroll
     button.focus({preventScroll:true})
   }
-  cancel.textContent=t('Cancel')
+  cancel.textContent=t(reward?'Got it':'Cancel')
   cancel.onclick=back
+  buy.hidden=reward
+  if(reward){
+    const goal=document.createElement('p')
+    goal.textContent=t(rewards[id].text,{n:rewards[id].goal})
+    buy.before(goal)
+    goal.insertAdjacentHTML('afterend',progressBar(id))
+  }
   buy.disabled=balance()<ballPrice
-  if(buy.disabled)buy.textContent=t('Not enough red stars')
+  if(buy.disabled)buy.textContent=shortOf(ballPrice)
   else{
     buy.innerHTML=t('Buy & equip')+'<span class="cost">'+priceTag+'</span>'
     buy.setAttribute('aria-label',t('Buy & equip')+' · '+t(ballPrice+' red stars'))
@@ -3509,6 +3949,10 @@ function offer(button){
 }
 function stockShelf(){
   clearShop()
+  const extras=document.createElement('div'),heading=document.createElement('h3')
+  extras.id='rewards'
+  heading.textContent=t('Exclusive rewards')
+  extras.append(heading)
   for(const id of [starterBall,...Object.keys(Balls.catalog).filter(id=>id!==starterBall)]){
     const button=document.createElement('button')
     button.dataset.ball=id
@@ -3524,8 +3968,14 @@ function stockShelf(){
     button.onpointerleave=button.onblur=()=>{
       if(button!==document.activeElement)button.querySelector('canvas').replaceWith(Balls.portrait(id))
     }
-    shelf.append(button)
+    if(isReward(id)){
+      const goal=document.createElement('span')
+      goal.textContent=t(rewards[id].text,{n:rewards[id].goal})
+      button.querySelector('strong').after(goal)
+      extras.append(button)
+    }else shelf.append(button)
   }
+  shelf.append(extras)
   refreshShelf()
 }
 function clearShop(){
@@ -3552,7 +4002,7 @@ pop.addEventListener('close',()=>{
 // normal dialog behavior.
 function dismiss(e){
   if(!$('#rebirthPrompt').hidden)confirmRebirth(false)
-  else if(pickedLevel!==null)backToPicker()
+  else if(pickedLevel!==null||fromPicker)backToPicker()
   else if((activeLevel===PRACTICE||activeLevel===DRILL)&&won&&pop.className==='win')resume()
   else return
   e.preventDefault()
@@ -3601,8 +4051,9 @@ $('#tabs').onkeydown=e=>{
   tab.focus()
 }
 $('#hint').onclick=()=>{hinted=true;label()}
-$('#skip').onclick=resume
-$('#close').onclick=()=>pickedLevel===null?pop.close():backToPicker()
+$('#honors').onclick=()=>show('finale')
+$('#record').onclick=()=>{waiting=false;show('run')}
+$('#close').onclick=()=>pickedLevel===null&&!fromPicker?pop.close():backToPicker()
 $('#reset').onclick=restart
 $('#again').onclick=()=>start(pickedLevel??activeLevel)
 $('#rebirth').onclick=()=>{if(canRebirth(pickedLevel??activeLevel))confirmRebirth(true)}
