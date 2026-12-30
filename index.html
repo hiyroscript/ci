@@ -2142,13 +2142,15 @@ if(typeof WorkerGlobalScope!=='undefined' && self instanceof WorkerGlobalScope){
   In Loops draws every maze at random and has no last level. Difficulty is
   measured exactly as for the Classic Levels: the average swipes, restarts
   included, for a player who looks three swipes ahead. Level 1 starts at 5.0
-  like Classic, and each level is 1.03 times as hard as the one before.
+  like Classic, and each level is 1.03 times as hard as the one before. From
+  level 95 on they stay as hard as the last Classic level, 79.6. Without that
+  limit, level 200 would take 1,800 swipes and nobody could finish it.
 */
 const Loops=(()=>{
-  const start=5,growth=1.03
+  const start=5,growth=1.03,peak=Math.log(79.6)
   // The search stops within 0.2% of its target, so every step rounds to 3%.
-  // From around level 400 it can use up its budget first. It then settles for
-  // the closest maze it found.
+  // If it ever used up its budget first, it would settle for the closest maze
+  // it found. It never stops without one that has a way to the cup.
   const slack=.002,limit=1500,patience=4000,budget=2e5
 
   // The player's seed and level select a fresh stream of random numbers.
@@ -2248,7 +2250,7 @@ const Loops=(()=>{
   // is as hard as the level calls for. Like the Classic boards, it needs room
   // to roll, a longer route as levels climb and finishes for all four ratings.
   function make(seed,level){
-    const random=stream(seed,level),goal=Math.log(start)+(level-1)*Math.log(growth)
+    const random=stream(seed,level),goal=Math.min(peak,Math.log(start)+(level-1)*Math.log(growth))
     const hard=Math.exp(goal),size=[8,12.5,22,42].filter(d=>hard>=d).length
     const longest=Math.min(16,Math.round(4+1.8*(goal-Math.log(start))/Math.LN2))
     function miss(maze){
@@ -2258,7 +2260,7 @@ const Loops=(()=>{
         4*Math.max(0,.4-result.floor)+.25*Math.max(0,longest-result.swipes)+(result.finishes<4?.5:0)
     }
     let best,error=Infinity,tried=0
-    while(error>0&&tried<budget){
+    while(!best||error>0&&tried<budget){
       const smaller=size&&random()<.5?1:0,W=7+size-smaller,H=W-1,any=()=>Math.floor(random()*W*H)
       const density=.42+random()*.2
       let maze={W,H,tee:any(),cup:any(),walls:Uint8Array.from({length:W*H},()=>random()<density?1:0)}
@@ -2290,15 +2292,17 @@ const Loops=(()=>{
     const rows=Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>visited[y*W+x]?'.':'#').join(''))
     return [rows,tee,cup]
   }
-  // Whether a saved maze has the right shape and a way to the cup.
-  function playable(maze){
-    if(!Array.isArray(maze)||!Array.isArray(maze[0]))return false
+  // The difficulty of a saved maze, or 0 if it has the wrong shape or no way to
+  // the cup.
+  function measure(maze){
+    if(!Array.isArray(maze)||!Array.isArray(maze[0]))return 0
     const [rows,tee,cup]=maze,H=rows.length,W=rows[0]?.length,all=rows.join('')
-    if(!(H<=10&&W<=11)||rows.some(row=>row?.length!==W)||/[^.#]/.test(all))return false
-    if(tee===cup||all[tee]!=='.'||all[cup]!=='.')return false
-    return !!assess({W,H,tee,cup,walls:Uint8Array.from(all,c=>c==='#')})
+    if(!(H<=10&&W<=11)||rows.some(row=>row?.length!==W)||/[^.#]/.test(all))return 0
+    if(tee===cup||all[tee]!=='.'||all[cup]!=='.')return 0
+    return assess({W,H,tee,cup,walls:Uint8Array.from(all,c=>c==='#')})?.difficulty??0
   }
-  return {make,assess,playable}
+  const tooHard=difficulty=>Math.log(difficulty)-peak>slack
+  return {make,assess,measure,tooHard}
 })()
 </script>
 <script>// Local 3D coordinates share the board camera. X runs along the pennant,
@@ -2986,10 +2990,14 @@ state.loops=(saved=>{
   // After a Reboot, red can be far ahead of the level.
   if(whole(saved?.red,0,1e9))loops.red=saved.red
   let current=null
-  if(Loops.playable(saved?.maze)){
+  const difficulty=Loops.measure(saved?.maze)
+  if(difficulty){
     loops.maze=saved.maze
     current=solveLevel(loops.maze).rating(saved.filled)
     if(current)loops.filled=saved.filled
+    // Difficulty had no limit at first. Swap a maze from back then for one that
+    // can be done, unless it's finished and its result is still waiting.
+    else if(Loops.tooHard(difficulty))loops.maze=null
   }
   // Saves from before runs were counted only know the total of perfect mazes.
   // As long as there was no Reboot, that is the figure for this run.
